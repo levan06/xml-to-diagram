@@ -17,4 +17,6 @@ public class Methode {
     public String getRetour() { return retour; }
     public String getVisibilite() { return visibilite; }
     public List<Parametre> getParametres() { return parametres; }
+    public Boolean equals(Methode methode) { return this.nom    == methode.getNom() &&
+                                                    this.retour == methode.getRetour() ? false : true; }
 }

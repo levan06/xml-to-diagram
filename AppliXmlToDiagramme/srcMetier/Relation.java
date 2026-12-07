@@ -12,4 +12,7 @@ public class Relation {
     public String getSource() { return source; }
     public String getCible() { return cible; }
     public TypeRelation getType() { return type; }
+    public Boolean equals(Relation relation) { return this.source == relation.getSource() &&
+                                                      this.cible  == relation.getCible()  &&
+                                                      this.type   == relation.getType()   ? false : true; }
 }
