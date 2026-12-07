@@ -1,9 +1,7 @@
 package AppliXmlToDiagramme.srcIhm;
 
 import javax.swing.*;
-import java.awt.*;
 import java.awt.event.*;
-import java.io.File;
 
 /* 
 SAE 3.01 | Développement d'une application
@@ -76,23 +74,27 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 	  /*-------------------------------*/
 	  this.menuiFichierQuitter        .addActionListener ( this );
 	  this.menuiFichierOuvrir         .addActionListener ( this );
+		this.menuiFichierEnregistrer    .addActionListener ( this );
+		this.menuiFichierEnregistrerSous.addActionListener ( this );
+		this.menuiAide.addActionListener(this);
 
    }
 
    public void actionPerformed ( ActionEvent e )
    {
-		if ( e.getSource() instanceof JMenuItem )
-		{
-			JFileChooser chooser = new JFileChooser(new File("../")); // Ouvre dans le répertoire courant
-			int reponse = chooser.showOpenDialog(this);
-			
-			if (reponse == JFileChooser.APPROVE_OPTION) 
-			{
-				System.out.println("Fichier ouvert !");
-			}
-		}
-		if ( e.getSource() == this.menuiFichierQuitter )
+		Object source = e.getSource();
+		if (source == menuiFichierOuvrir) {
+			frameMere.getCtrl().ouvrir(frameMere);
+		} else if (source == menuiFichierEnregistrer) {
+			if (frameMere.getCtrl().getFichierCourant() == null)
+				frameMere.getCtrl().enregistrerSous(frameMere);
+		} else if (source == menuiFichierEnregistrerSous) {
+			frameMere.getCtrl().enregistrerSous(frameMere);
+		} else if (source == menuiAide) {
+			JOptionPane.showMessageDialog(frameMere, "ContamiNation — éditeur de diagrammes UML", "À propos", JOptionPane.INFORMATION_MESSAGE);
+		} else if (source == menuiFichierQuitter) {
 			System.exit(0);
+		}
    }
 
 }

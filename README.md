@@ -13,7 +13,7 @@ Projet Java de lecture et de représentation de diagrammes UML décrits en XML.
 - `lib/` : dépendance JDOM 2.
 - `bin/` : classes compilées générées.
 
-Les classes de `srcControleur`, `srcMetier`, `srcXML` et `srcService` utilisent le package correspondant à leur dossier. `srcIhm` est conservé dans son état précédent.
+Les classes de chaque dossier utilisent le package correspondant. L'interface Swing de `srcIhm` utilise `ControleurPrincipal` dans `srcControleur`.
 
 ## Compiler et lancer
 

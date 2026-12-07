@@ -1,8 +1,9 @@
 package AppliXmlToDiagramme.srcIhm;
 
+import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import java.awt.*;
-import javax.swing.*;
 import java.awt.event.*;
+import javax.swing.*;
 
 /* 
 SAE 3.01 | Développement d'une application
@@ -13,35 +14,87 @@ SAE 3.01 | Développement d'une application
 public class PanelTop extends JPanel implements ActionListener
 {
 	private FrameAppli frameMere;
-	private Controleur ctrl;
+	private ControleurPrincipal ctrl;
 	
 	private JButton btnOuvrir;
 	private JButton btnEnregistrer;
 	private JButton btnAjouterClasse;
 	private JButton btnAjouterRelation;
 	private JButton btnSupprimer;
+
+	private JLabel  statut;
 	
-	public PanelTop(FrameAppli frameMere, Controleur ctrl) 
+	public PanelTop(FrameAppli frameMere, ControleurPrincipal ctrl) 
 	{
 		this.frameMere = frameMere;
 		this.ctrl      = ctrl;
 		
-		this.setLayout(new GridLayout(0, 10));
+		this.setLayout(new BorderLayout(12, 0));
+		this.setBorder(BorderFactory.createCompoundBorder(
+			BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(220, 226, 234)),
+			BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+
+		this.setBackground(Color.WHITE);
+
+		JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+		actions.setOpaque(false);
 		
 		this.btnOuvrir          = new JButton("Ouvrir XML");
 		this.btnEnregistrer     = new JButton("Enregistrer");
 		this.btnAjouterClasse   = new JButton("Ajouter Classe");
 		this.btnAjouterRelation = new JButton("Ajouter Relation");
 		this.btnSupprimer       = new JButton("Supprimer");
+		this.statut = new JLabel("Prêt");
+		this.statut.setForeground(new Color(105, 117, 132));
 		
-		this.add(this.btnOuvrir         );
-		this.add(this.btnEnregistrer    );
-		this.add(this.btnAjouterClasse  );
-		this.add(this.btnAjouterRelation);
-		this.add(this.btnSupprimer      );
+		for (JButton bouton : new JButton[] {btnOuvrir, btnEnregistrer, btnAjouterClasse, btnAjouterRelation, btnSupprimer}) {
+			bouton.setFocusPainted(false);
+			bouton.setMargin(new Insets(8, 12, 8, 12));
+		}
+
+		btnOuvrir.addActionListener(this);
+		btnEnregistrer.addActionListener(this);
+		btnAjouterClasse.addActionListener(this);
+		btnAjouterRelation.addActionListener(this);
+		btnSupprimer.addActionListener(this);
+		
+		actions.add(this.btnOuvrir);
+		actions.add(this.btnEnregistrer);
+		actions.add(this.btnAjouterClasse);
+		actions.add(this.btnAjouterRelation);
+		actions.add(this.btnSupprimer);
+		this.add(actions, BorderLayout.CENTER);
+		this.add(this.statut, BorderLayout.EAST);
 	}
 	
 	public void actionPerformed ( ActionEvent e )
 	{
+		Object source = e.getSource();
+		
+		if (source == btnOuvrir)
+		{
+			java.io.File fichier = ctrl.ouvrir(frameMere);
+
+			if (fichier != null) statut.setText("Fichier : " + fichier.getName());
+		} 
+		else if (source == btnEnregistrer)
+		{
+			java.io.File fichier = ctrl.getFichierCourant();
+
+			if (fichier == null) fichier = ctrl.enregistrerSous(frameMere);
+			if (fichier != null) statut.setText("Enregistrement prévu : " + fichier.getName());
+		} 
+	    else if (source == btnAjouterClasse)
+		{
+			statut.setText("Ajout de classe : bientôt disponible");
+		}
+		else if (source == btnAjouterRelation)
+		{
+			statut.setText("Ajout de relation : bientôt disponible");
+		}
+		else if (source == btnSupprimer)
+		{
+			statut.setText("Sélectionnez un élément à supprimer");
+		}
 	}
 }
