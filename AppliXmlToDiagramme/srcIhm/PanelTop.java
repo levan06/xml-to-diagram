@@ -14,7 +14,6 @@ SAE 3.01 | Développement d'une application
 public class PanelTop extends JPanel implements ActionListener
 {
 	private FrameAppli frameMere;
-	private ControleurPrincipal ctrl;
 	
 	private JButton btnOuvrir;
 	private JButton btnEnregistrer;
@@ -24,10 +23,9 @@ public class PanelTop extends JPanel implements ActionListener
 
 	private JLabel  statut;
 	
-	public PanelTop(FrameAppli frameMere, ControleurPrincipal ctrl) 
+	public PanelTop(FrameAppli frameMere ) 
 	{
 		this.frameMere = frameMere;
-		this.ctrl      = ctrl;
 		
 		this.setLayout(new BorderLayout(12, 0));
 		this.setBorder(BorderFactory.createCompoundBorder(
@@ -77,9 +75,9 @@ public class PanelTop extends JPanel implements ActionListener
 		} 
 		else if (source == btnEnregistrer)
 		{
-			java.io.File fichier = ctrl.getFichierCourant();
+			java.io.File fichier = this.frameMere.getCtrl().getFichierCourant();
 
-			if (fichier == null) fichier = ctrl.enregistrerSous(frameMere);
+			if (fichier == null) fichier = this.frameMere.getCtrl().enregistrerSous(frameMere);
 			if (fichier != null) statut.setText("Enregistrement prévu : " + fichier.getName());
 		} 
 	    else if (source == btnAjouterClasse)

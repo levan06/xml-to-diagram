@@ -47,8 +47,12 @@ public class PanelPropriete extends JPanel implements ActionListener, FocusListe
 	private JButton btnAjouter;
 	private JButton btnSupprimer;
 
-	public PanelPropriete()
+	private FrameAppli frameMere;
+
+	public PanelPropriete( FrameAppli frameMere )
 	{
+		this.frameMere = frameMere;
+
 		this.setLayout(new BorderLayout());
 		this.setBackground(new Color(242, 242, 240));
 
