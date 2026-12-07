@@ -18,6 +18,9 @@ public class FrameAppli extends JFrame
 	private JMenuItem     menuiFichierOuvrir;
 	private JMenuItem     menuiFichierQuitter;
 	
+	private JMenuBar menuBarDown;
+	private JLabel   nomFichierOuvert;
+	
 	private String fichierXML;
 
 	private ControleurPrincipal ctrl;
@@ -33,12 +36,17 @@ public class FrameAppli extends JFrame
 		this.panel           = new PanelTravail();
 		this.panelTop        = new PanelTop(this, this.ctrl);
 		
-		this.setJMenuBar( new MaBarreMenu(this) );
+		this.setJMenuBar      ( new MaBarreMenu(this) );
+		this.menuBarDown      = new JMenuBar()         ;
+		this.nomFichierOuvert = new JLabel("Aucun fichier ouvert");
 
 		this.setLayout(new BorderLayout());
 		
-		this.add(this.panelTop, BorderLayout.NORTH );
-		this.add(this.panel   , BorderLayout.CENTER);
+		this.menuBarDown.add(this.nomFichierOuvert);
+		
+		this.add(this.panelTop   , BorderLayout.NORTH );
+		this.add(this.panel      , BorderLayout.CENTER);
+		this.add(this.menuBarDown, BorderLayout.SOUTH );
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		this.setVisible(true);
@@ -68,7 +76,9 @@ public class FrameAppli extends JFrame
 	
 	public void lireXml()
 	{
-		this.fichierXML = this.ctrl.lireXml(this.ctrl.ouvrir(this));
+		String[] rep = this.ctrl.lireXml(this.ctrl.ouvrir(this));
+		this.fichierXML = rep[0];
+		this.nomFichierOuvert.setText(rep[1]);
 		
 		if ( this.fichierXML == null ) { JOptionPane.showMessageDialog(this, "Erreur lors de la tentative d'ouverture ou de lecture du fichier", "Erreur", JOptionPane.ERROR_MESSAGE); }
 		

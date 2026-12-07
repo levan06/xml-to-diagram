@@ -26,7 +26,7 @@ public class ControleurPrincipal
 
 	public File enregistrerSous(Component parent)
 	{
-		JFileChooser choix = new JFileChooser();
+		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
 		if (choix.showSaveDialog(parent) == JFileChooser.APPROVE_OPTION) {
 			fichierCourant = choix.getSelectedFile();
 			return fichierCourant;
@@ -34,9 +34,12 @@ public class ControleurPrincipal
 		return null;
 	}
 	
-	public String lireXml(File fichierXml)
+	public String[] lireXml(File fichierXml)
 	{
 		LecteurXML lecteur = new LecteurXML(fichierXml);
-		return lecteur.lireXml();
+		String[] tab_rep = new String[2];
+		tab_rep[0] = lecteur.lireXml();
+		tab_rep[1] = fichierXml.getName();
+		return tab_rep;
 	}
 }
