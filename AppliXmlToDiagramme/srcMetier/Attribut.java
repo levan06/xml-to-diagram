@@ -1,18 +1,18 @@
 package AppliXmlToDiagramme.srcMetier;
 
 /** Attribut d'une classe UML. */
-public class Attribut {
-    private String nom;
-    private String type;
-    private String visibilite;
-
-    public Attribut(String nom, String type, String visibilite) {
-        this.nom = nom; this.type = type; this.visibilite = visibilite;
+public class Attribut extends Membre
+{
+	public Attribut(String nom, String type, Visibilite visibilite, boolean statique, boolean affiche)
+	{
+        super ( nom, type, visibilite, statique, affiche );
     }
-    public String  getNom() { return nom; }
-    public String  getType() { return type; }
-    public String  getVisibilite() { return visibilite; }
-    public Boolean equals(Attribut attribut) { return this.nom == attribut.getNom() &&
-                                                      this.type == attribut.getType() ? false : true; }
-    public String toString() { return "" + this.visibilite + " : " + this.nom + " : " + this.type;}
+
+	public Attribut(String nom, String type, Visibilite visibilite )
+	{
+		this ( nom, type, visibilite, false, true);
+	}
+
+	
+
 }
