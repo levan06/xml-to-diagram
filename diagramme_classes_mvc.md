@@ -20,7 +20,7 @@ namespace modele {
     -boolean modifie
     -ElementDiagramme selection
     +ajouterClasse(Classe c) void
-    +ajouterLien(Lien l) void
+    +ajouterRelation(Relation l) void
     +supprimer(ElementDiagramme e) void
     +selectionner(ElementDiagramme e) void
     +getClasse(String nom) Classe
@@ -61,8 +61,8 @@ namespace modele {
     -String nom
     -String type
   }
-  class Lien {
-    -TypeLien type
+  class Relation {
+    -TypeRelation type
     -Classe classeAssociation
   }
   class Extremite {
@@ -77,7 +77,7 @@ namespace modele {
     INTERFACE
     ENUMERATION
   }
-  class TypeLien {
+  class TypeRelation {
     <<enumeration>>
     ASSOCIATION
     AGREGATION
@@ -123,7 +123,7 @@ namespace vue {
     +contient(Point p) boolean
     +getPointAncrage(VueClasse autre) Point
   }
-  class VueLien {
+  class VueRelation {
     +dessiner(Graphics2D g, boolean selectionne) void
     +contient(Point p) boolean
   }
@@ -140,10 +140,7 @@ namespace vue {
   }
   class FormulaireClasse
   class FormulaireMembre
-  class FormulaireLien
-  class ExporteurPDF {
-    +exporter(PanneauGraphique p, File f) void
-  }
+  class FormulaireRelation
 }
 
 namespace controleur {
@@ -161,7 +158,7 @@ namespace controleur {
     +modifier(ElementDiagramme e, Formulaire f) void
     +ajouterClasse() void
     +ajouterMembre(Classe c) void
-    +ajouterLien() void
+    +ajouterRelation() void
     +disposerAuto() void
   }
   class EcouteurSouris {
@@ -177,19 +174,19 @@ namespace controleur {
 Sujet <|-- Diagramme
 Sujet "1" o-- "*" Observateur
 Diagramme "1" *-- "*" Classe
-Diagramme "1" *-- "*" Lien
+Diagramme "1" *-- "*" Relation
 Diagramme --> "0..1" ElementDiagramme : selection
 ElementDiagramme <|.. Classe
 ElementDiagramme <|.. Membre
-ElementDiagramme <|.. Lien
+ElementDiagramme <|.. Relation
 Classe "1" *-- "*" Membre
 Membre <|-- Attribut
 Membre <|-- Methode
 Methode "1" *-- "*" Parametre
-Lien "1" *-- "2" Extremite
+Relation "1" *-- "2" Extremite
 Extremite --> "1" Classe
 Classe --> TypeClasse
-Lien --> TypeLien
+Relation --> TypeRelation
 Membre --> Visibilite
 GestionnaireFichiers ..> Diagramme
 PlacementAuto ..> Diagramme
@@ -201,23 +198,22 @@ Observateur <|.. PanneauParametrage
 FenetrePrincipale *-- PanneauGraphique
 FenetrePrincipale *-- PanneauParametrage
 PanneauGraphique "1" *-- "*" VueClasse
-PanneauGraphique "1" *-- "*" VueLien
+PanneauGraphique "1" *-- "*" VueRelation
 VueClasse --> Classe
-VueLien --> Lien
+VueRelation --> Relation
 PanneauGraphique --> Diagramme : lit
 PanneauParametrage --> Diagramme : lit
 PanneauParametrage *-- Formulaire
 Formulaire <|-- FormulaireClasse
 Formulaire <|-- FormulaireMembre
-Formulaire <|-- FormulaireLien
+Formulaire <|-- FormulaireRelation
 
 %% ---------- Contrôleur ----------
 Application ..> Controleur : cree
 Controleur --> Diagramme : modifie
 Controleur --> FenetrePrincipale
-Controleur ..> LecteurXML
-Controleur ..> EcrivainXML
-Controleur ..> ExporteurPDF
+Controleur ..> GestionnaireFichiers
+Controleur ..> GestionnaireFichiers
 Controleur ..> PlacementAuto
 EcouteurSouris --> Controleur
 EcouteurArbre --> Controleur
