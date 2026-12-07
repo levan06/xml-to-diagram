@@ -1,4 +1,4 @@
-package AppliXmlToDiagramme.srcMetier;
+package AppliXmlToDiagramme.srcXML;
 
 import org.jdom2.Document;
 import org.jdom2.Element;
@@ -18,7 +18,7 @@ public class LecteurXML {
 
         // Chemin du fichier XML depuis la racine du projet
         File fichierXML = new File(
-            "AppliXmlToDiagramme/srcMetier/diagramme.xml"
+            "AppliXmlToDiagramme/resources/diagramme.xml"
         );
 
         try {

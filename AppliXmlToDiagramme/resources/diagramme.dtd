@@ -1,0 +1,11 @@
+<!ELEMENT diagramme (classe*, relation*)>
+<!ELEMENT classe (attribut*, methode*)>
+<!ATTLIST classe nom CDATA #REQUIRED x CDATA #IMPLIED y CDATA #IMPLIED>
+<!ELEMENT attribut EMPTY>
+<!ATTLIST attribut nom CDATA #REQUIRED type CDATA #REQUIRED visibilite CDATA #IMPLIED>
+<!ELEMENT methode (parametre*)>
+<!ATTLIST methode nom CDATA #REQUIRED retour CDATA #IMPLIED visibilite CDATA #IMPLIED>
+<!ELEMENT parametre EMPTY>
+<!ATTLIST parametre nom CDATA #REQUIRED type CDATA #REQUIRED>
+<!ELEMENT relation EMPTY>
+<!ATTLIST relation type CDATA #REQUIRED source CDATA #REQUIRED cible CDATA #REQUIRED>
