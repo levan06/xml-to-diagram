@@ -10,11 +10,11 @@ abstract class Membre
 
 	public Membre(String nom, String type, Visibilite visi, boolean statique, boolean affiche)
 	{
-		this.nom = nom;
-		this.type = type;
+		this.nom        = nom;
+		this.type       = type;
 		this.visibilite = visi;
-		this.statique = statique;
-		this.affiche = affiche;
+		this.statique   = statique;
+		this.affiche    = affiche;
 	}
 
 	public String     getNom       () { return this.nom;        }
@@ -29,5 +29,5 @@ abstract class Membre
 	public void setStatique  (boolean stq)     { this.statique = stq;    }
 	public void setAffiche   (boolean afch)    { this.affiche = afch;    }
 
-	
+
 }
