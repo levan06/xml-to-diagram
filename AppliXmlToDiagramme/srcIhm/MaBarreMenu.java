@@ -25,15 +25,15 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 		
 		this.frameMere = frameMere;
 
-	  /*----------------------------*/
-	  /* Création des composants    */
-	  /*----------------------------*/
+		/*----------------------------*/
+		/* Création des composants    */
+		/*----------------------------*/
 
-	  // les JMenu
+		// les JMenu
 		JMenu menuFichier   = new JMenu("Fichier");
 		JMenu menuAide      = new JMenu("Aide"   );
 
-      // les JItemMenu
+		// les JItemMenu
 		this.menuiFichierOuvrir           = new JMenuItem ("Ouvrir"           );
 		this.menuiFichierEnregistrer      = new JMenuItem ("Enregistrer"      );
 		this.menuiFichierEnregistrerSous  = new JMenuItem ("Enregistrer Sous" );
@@ -41,9 +41,9 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 		
 		this.menuiAide                    = new JMenuItem ("Chercher"         );
 
-      /*-------------------------------*/
-      /* positionnement des composants */
-      /*-------------------------------*/
+		/*-------------------------------*/
+		/* positionnement des composants */
+		/*-------------------------------*/
 
 		menuFichier.add( this.menuiFichierOuvrir          );
 		menuFichier.addSeparator();
@@ -65,15 +65,15 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 		this.menuiFichierEnregistrer.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
 		this.menuiFichierQuitter.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
 
-	  // Des JMenu dans la JMenuBar
-	  this.add( menuFichier   );
-	  this.add( menuAide   );
+		// Des JMenu dans la JMenuBar
+		this.add( menuFichier   );
+		this.add( menuAide   );
 
-	  /*-------------------------------*/
-	  /* Activation des composants     */
-	  /*-------------------------------*/
-	  this.menuiFichierQuitter        .addActionListener ( this );
-	  this.menuiFichierOuvrir         .addActionListener ( this );
+		/*-------------------------------*/
+		/* Activation des composants     */
+		/*-------------------------------*/
+		this.menuiFichierQuitter        .addActionListener ( this );
+		this.menuiFichierOuvrir         .addActionListener ( this );
 		this.menuiFichierEnregistrer    .addActionListener ( this );
 		this.menuiFichierEnregistrerSous.addActionListener ( this );
 		this.menuiAide.addActionListener(this);
@@ -91,7 +91,7 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 		} else if (source == menuiFichierEnregistrerSous) {
 			frameMere.getCtrl().enregistrerSous(frameMere);
 		} else if (source == menuiAide) {
-			JOptionPane.showMessageDialog(frameMere, "ContamiNation — éditeur de diagrammes UML", "À propos", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(frameMere, "Aide — éditeur de diagrammes UML", "À propos", JOptionPane.INFORMATION_MESSAGE);
 		} else if (source == menuiFichierQuitter) {
 			System.exit(0);
 		}

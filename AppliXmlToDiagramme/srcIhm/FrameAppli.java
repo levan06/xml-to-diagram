@@ -22,7 +22,7 @@ public class FrameAppli extends JFrame
 
 	public FrameAppli(ControleurPrincipal ctrl) 
 	{
-		this.setTitle   ("ContamiNation");
+		this.setTitle   ("XmlToDiagram");
 		this.setMinimumSize(new Dimension(900, 600));
 		this.setSize(900, 600);
 		this.setLocationRelativeTo(null);              //Pour faire appraitre la frame au millieu de l'écran.

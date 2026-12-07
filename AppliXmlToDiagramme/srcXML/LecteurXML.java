@@ -11,108 +11,112 @@ import java.util.List;
 
 public class LecteurXML {
 
-    public static void main(String[] args) {
+	private File fichierXML;
 
-        // Création du lecteur XML
-        SAXBuilder saxBuilder = new SAXBuilder();
+	public LecteurXML( File fichier )
+	{
+		this.fichierXML = fichier;
+	}
 
-        // Chemin du fichier XML depuis la racine du projet
-        File fichierXML = new File(
-            "AppliXmlToDiagramme/resources/diagramme.xml"
-        );
+	public void lireXml(){
 
-        try {
+		// Création du lecteur XML
+		SAXBuilder saxBuilder = new SAXBuilder();
 
-            // Vérifier l'existence du fichier
-            if (!fichierXML.exists()) {
-                System.out.println("Erreur : fichier XML introuvable !");
-                System.out.println(
-                    "Chemin recherché : " +
-                    fichierXML.getAbsolutePath()
-                );
-                return;
-            }
+		// Chemin du fichier XML depuis la racine du projet
 
-            // Lecture du fichier XML
-            Document document = saxBuilder.build(fichierXML);
+		try {
 
-            // Récupération de la racine
-            Element racine = document.getRootElement();
+			// Vérifier l'existence du fichier
+			if (!this.fichierXML.exists()) {
+				System.out.println("Erreur : fichier XML introuvable !");
+				System.out.println(
+					"Chemin recherché : " +
+					this.fichierXML.getAbsolutePath()
+				);
+				return;
+			}
 
-            System.out.println("===== DIAGRAMME UML =====");
+			// Lecture du fichier XML
+			Document document = saxBuilder.build(this.fichierXML);
 
-            // Récupération des classes
-            List<Element> classes = racine.getChildren("classe");
+			// Récupération de la racine
+			Element racine = document.getRootElement();
 
-            for (Element classe : classes) {
+			System.out.println("===== DIAGRAMME UML =====");
 
-                String nomClasse = classe.getAttributeValue("nom");
-                String x = classe.getAttributeValue("x");
-                String y = classe.getAttributeValue("y");
+			// Récupération des classes
+			List<Element> classes = racine.getChildren("classe");
 
-                System.out.println("\nClasse : " + nomClasse);
-                System.out.println("Position : X=" + x + ", Y=" + y);
+			for (Element classe : classes) {
 
-                // Récupération des attributs
-                List<Element> attributs =
-                    classe.getChildren("attribut");
+				String nomClasse = classe.getAttributeValue("nom");
+				String x = classe.getAttributeValue("x");
+				String y = classe.getAttributeValue("y");
 
-                System.out.println("Attributs :");
+				System.out.println("\nClasse : " + nomClasse);
+				System.out.println("Position : X=" + x + ", Y=" + y);
 
-                for (Element attribut : attributs) {
+				// Récupération des attributs
+				List<Element> attributs =
+					classe.getChildren("attribut");
 
-                    String nom = attribut.getAttributeValue("nom");
-                    String type = attribut.getAttributeValue("type");
-                    String visibilite =
-                        attribut.getAttributeValue("visibilite");
+				System.out.println("Attributs :");
 
-                    System.out.println(
-                        "  " + visibilite + " " + nom + " : " + type
-                    );
-                }
+				for (Element attribut : attributs) {
 
-                // Récupération des méthodes
-                List<Element> methodes =
-                    classe.getChildren("methode");
+					String nom = attribut.getAttributeValue("nom");
+					String type = attribut.getAttributeValue("type");
+					String visibilite =
+						attribut.getAttributeValue("visibilite");
 
-                System.out.println("Méthodes :");
+					System.out.println(
+						"  " + visibilite + " " + nom + " : " + type
+					);
+				}
 
-                for (Element methode : methodes) {
+				// Récupération des méthodes
+				List<Element> methodes =
+					classe.getChildren("methode");
 
-                    String nom = methode.getAttributeValue("nom");
-                    String retour = methode.getAttributeValue("retour");
-                    String visibilite =
-                        methode.getAttributeValue("visibilite");
+				System.out.println("Méthodes :");
 
-                    System.out.println(
-                        "  " + visibilite + " " + nom + "() : " + retour
-                    );
-                }
-            }
+				for (Element methode : methodes) {
 
-            // Récupération des relations
-            List<Element> relations = racine.getChildren("relation");
+					String nom = methode.getAttributeValue("nom");
+					String retour = methode.getAttributeValue("retour");
+					String visibilite =
+						methode.getAttributeValue("visibilite");
 
-            System.out.println("\n===== RELATIONS =====");
+					System.out.println(
+						"  " + visibilite + " " + nom + "() : " + retour
+					);
+				}
+			}
 
-            for (Element relation : relations) {
+			// Récupération des relations
+			List<Element> relations = racine.getChildren("relation");
 
-                String type = relation.getAttributeValue("type");
-                String source = relation.getAttributeValue("source");
-                String cible = relation.getAttributeValue("cible");
+			System.out.println("\n===== RELATIONS =====");
 
-                System.out.println(
-                    source + " --(" + type + ")--> " + cible
-                );
-            }
+			for (Element relation : relations) {
 
-            System.out.println("\nLecture XML terminée avec succès !");
+				String type = relation.getAttributeValue("type");
+				String source = relation.getAttributeValue("source");
+				String cible = relation.getAttributeValue("cible");
 
-        } catch (JDOMException | IOException e) {
+				System.out.println(
+					source + " --(" + type + ")--> " + cible
+				);
+			}
 
-            System.out.println(
-                "Erreur lors de la lecture du XML : " + e.getMessage()
-            );
-        }
-    }
+			System.out.println("\nLecture XML terminée avec succès !");
+
+		} catch (JDOMException | IOException e) {
+
+			System.out.println(
+				"Erreur lors de la lecture du XML : " + e.getMessage()
+			);
+		}
+	}
 }
