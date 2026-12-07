@@ -13,7 +13,7 @@ public class PanelZoneDessin extends JPanel
 	{
 		setLayout(new BorderLayout());
 
-		JLabel titre = new JLabel("Zone de Dessin (UML)");
+		JLabel titre = new JLabel("Zone de generation (UML)");
 		titre.setFont(new Font("SansSerif", Font.BOLD, 13));
 
 		JPanel entete = new JPanel(new BorderLayout());
