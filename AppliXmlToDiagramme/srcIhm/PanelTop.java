@@ -44,7 +44,7 @@ public class PanelTop extends JPanel implements ActionListener
 		this.btnAjouterClasse   = new JButton("Ajouter Classe");
 		this.btnAjouterRelation = new JButton("Ajouter Relation");
 		this.btnSupprimer       = new JButton("Supprimer");
-		this.statut = new JLabel("Prêt");
+		this.statut = new JLabel("");
 		this.statut.setForeground(new Color(105, 117, 132));
 		
 		for (JButton bouton : new JButton[] {btnOuvrir, btnEnregistrer, btnAjouterClasse, btnAjouterRelation, btnSupprimer}) {

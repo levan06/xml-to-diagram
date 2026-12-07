@@ -72,7 +72,7 @@ public class FrameAppli extends JFrame
 		
 		if ( this.fichierXML == null ) { JOptionPane.showMessageDialog(this, "Erreur lors de la tentative d'ouverture ou de lecture du fichier", "Erreur", JOptionPane.ERROR_MESSAGE); }
 		
-		System.out.println(fichierXML);
+		System.out.println(this.fichierXML);
 	}
 	
 	public static void main(String[] args)
