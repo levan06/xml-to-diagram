@@ -23,4 +23,9 @@ fi
 javac -encoding UTF-8 -cp "$JDOM" -d "$BIN" "${SOURCES[@]}"
 echo "Compilation réussie."
 
-java -cp "$BIN:$JDOM" AppliXmlToDiagramme.srcIhm.FrameAppli
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) SEP=";" ;;
+    *)                    SEP=":" ;;
+esac
+
+java -cp "${BIN}${SEP}${JDOM}" AppliXmlToDiagramme.srcIhm.FrameAppli

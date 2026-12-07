@@ -15,9 +15,6 @@ public class FrameAppli extends JFrame
 	private PanelTravail   panel;
 	private PanelTop       panelTop;
 	
-	private JMenuItem     menuiFichierOuvrir;
-	private JMenuItem     menuiFichierQuitter;
-	
 	private JMenuBar menuBarDown;
 	private JLabel   nomFichierOuvert;
 	
