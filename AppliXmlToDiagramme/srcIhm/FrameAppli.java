@@ -17,6 +17,8 @@ public class FrameAppli extends JFrame
 	
 	private JMenuItem     menuiFichierOuvrir;
 	private JMenuItem     menuiFichierQuitter;
+	
+	private String fichierXML;
 
 	private ControleurPrincipal ctrl;
 
@@ -62,6 +64,15 @@ public class FrameAppli extends JFrame
 		this.add(this.panel, BorderLayout.CENTER);
 		this.revalidate();
 		this.repaint();
+	}
+	
+	public void lireXml()
+	{
+		this.fichierXML = this.ctrl.lireXml(this.ctrl.ouvrir(this));
+		
+		if ( this.fichierXML == null ) { JOptionPane.showMessageDialog(this, "Erreur lors de la tentative d'ouverture ou de lecture du fichier", "Erreur", JOptionPane.ERROR_MESSAGE); }
+		
+		System.out.println(fichierXML);
 	}
 	
 	public static void main(String[] args)

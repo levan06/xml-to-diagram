@@ -84,7 +84,7 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
    {
 		Object source = e.getSource();
 		if (source == menuiFichierOuvrir) {
-			frameMere.getCtrl().ouvrir(frameMere);
+			frameMere.lireXml();
 		} else if (source == menuiFichierEnregistrer) {
 			if (frameMere.getCtrl().getFichierCourant() == null)
 				frameMere.getCtrl().enregistrerSous(frameMere);

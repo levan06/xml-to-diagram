@@ -73,9 +73,7 @@ public class PanelTop extends JPanel implements ActionListener
 		
 		if (source == btnOuvrir)
 		{
-			java.io.File fichier = ctrl.ouvrir(frameMere);
-
-			if (fichier != null) statut.setText("Fichier : " + fichier.getName());
+			frameMere.lireXml();
 		} 
 		else if (source == btnEnregistrer)
 		{

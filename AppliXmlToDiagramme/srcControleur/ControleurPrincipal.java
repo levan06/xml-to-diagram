@@ -14,12 +14,11 @@ public class ControleurPrincipal
 
 	public File ouvrir(Component parent)
 	{
-		JFileChooser choix = new JFileChooser();
+		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
 
 		if (choix.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION)
 		{
 			fichierCourant = choix.getSelectedFile();
-			this.lireXml(fichierCourant);
 			return fichierCourant;
 		}
 		return null;
@@ -35,9 +34,9 @@ public class ControleurPrincipal
 		return null;
 	}
 	
-	public void lireXml(File fichierXml)
+	public String lireXml(File fichierXml)
 	{
 		LecteurXML lecteur = new LecteurXML(fichierXml);
-		lecteur.lireXml();
+		return lecteur.lireXml();
 	}
 }

@@ -18,7 +18,9 @@ public class LecteurXML {
 		this.fichierXML = fichier;
 	}
 
-	public void lireXml(){
+	public String lireXml(){
+	
+		String sRet = "";
 
 		// Création du lecteur XML
 		SAXBuilder saxBuilder = new SAXBuilder();
@@ -28,14 +30,7 @@ public class LecteurXML {
 		try {
 
 			// Vérifier l'existence du fichier
-			if (!this.fichierXML.exists()) {
-				System.out.println("Erreur : fichier XML introuvable !");
-				System.out.println(
-					"Chemin recherché : " +
-					this.fichierXML.getAbsolutePath()
-				);
-				return;
-			}
+			if (this.fichierXML == null) { return null; }
 
 			// Lecture du fichier XML
 			Document document = saxBuilder.build(this.fichierXML);
@@ -43,7 +38,7 @@ public class LecteurXML {
 			// Récupération de la racine
 			Element racine = document.getRootElement();
 
-			System.out.println("===== DIAGRAMME UML =====");
+			sRet += "===== DIAGRAMME UML ===== \n";
 
 			// Récupération des classes
 			List<Element> classes = racine.getChildren("classe");
@@ -54,14 +49,14 @@ public class LecteurXML {
 				String x = classe.getAttributeValue("x");
 				String y = classe.getAttributeValue("y");
 
-				System.out.println("\nClasse : " + nomClasse);
-				System.out.println("Position : X=" + x + ", Y=" + y);
+				sRet += "\nClasse : " + nomClasse + "\n";
+				sRet += "Position : X=" + x + ", Y=" + y + "\n";
 
 				// Récupération des attributs
 				List<Element> attributs =
 					classe.getChildren("attribut");
 
-				System.out.println("Attributs :");
+				sRet += "Attributs :\n";
 
 				for (Element attribut : attributs) {
 
@@ -70,16 +65,14 @@ public class LecteurXML {
 					String visibilite =
 						attribut.getAttributeValue("visibilite");
 
-					System.out.println(
-						"  " + visibilite + " " + nom + " : " + type
-					);
+					sRet += "  " + visibilite + " " + nom + " : " + type + "\n";
 				}
 
 				// Récupération des méthodes
 				List<Element> methodes =
 					classe.getChildren("methode");
 
-				System.out.println("Méthodes :");
+				sRet += "Méthodes :\n";
 
 				for (Element methode : methodes) {
 
@@ -88,16 +81,14 @@ public class LecteurXML {
 					String visibilite =
 						methode.getAttributeValue("visibilite");
 
-					System.out.println(
-						"  " + visibilite + " " + nom + "() : " + retour
-					);
+					sRet += "  " + visibilite + " " + nom + "() : " + retour + "\n";
 				}
 			}
 
 			// Récupération des relations
 			List<Element> relations = racine.getChildren("relation");
 
-			System.out.println("\n===== RELATIONS =====");
+			sRet += "\n===== RELATIONS ===== \n";
 
 			for (Element relation : relations) {
 
@@ -105,18 +96,16 @@ public class LecteurXML {
 				String source = relation.getAttributeValue("source");
 				String cible = relation.getAttributeValue("cible");
 
-				System.out.println(
-					source + " --(" + type + ")--> " + cible
-				);
+				sRet += source + " --(" + type + ")--> " + cible + "\n";
 			}
 
-			System.out.println("\nLecture XML terminée avec succès !");
+			sRet += "\nLecture XML terminée avec succès !\n";
 
 		} catch (JDOMException | IOException e) {
 
-			System.out.println(
-				"Erreur lors de la lecture du XML : " + e.getMessage()
-			);
+			return null;
 		}
+		
+		return sRet;
 	}
 }
