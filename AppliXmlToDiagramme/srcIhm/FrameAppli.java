@@ -12,8 +12,8 @@ SAE 3.01 | Développement d'une application
 
 public class FrameAppli extends JFrame
 {
-	private JPanel       panel;
-	private JPanel       panelTop;
+	private PanelTravail   panel;
+	private PanelTop       panelTop;
 	
 	private JMenuItem     menuiFichierOuvrir;
 	private JMenuItem     menuiFichierQuitter;
@@ -65,7 +65,7 @@ public class FrameAppli extends JFrame
 	}
 
 	// Méthode permettant de changer le panel de la frame avec celui rentré en paramètre
-	public void changerPanel(JPanel panel)
+	public void changerPanel(PanelTravail panel)
 	{
 		this.remove(this.panel);
 		this.panel = panel;
@@ -76,13 +76,17 @@ public class FrameAppli extends JFrame
 	
 	public void lireXml()
 	{
-		String[] rep = this.ctrl.lireXml(this.ctrl.ouvrir(this));
-		this.fichierXML = rep[0];
-		this.nomFichierOuvert.setText(rep[1]);
-		
-		if ( this.fichierXML == null ) { JOptionPane.showMessageDialog(this, "Erreur lors de la tentative d'ouverture ou de lecture du fichier", "Erreur", JOptionPane.ERROR_MESSAGE); }
-		
-		System.out.println(this.fichierXML);
+		java.io.File fichier = this.ctrl.ouvrir(this);
+		if (fichier == null) return;
+		this.fichierXML = fichier.getName();
+		if (this.ctrl.chargerDiagramme(fichier) == null) {
+			JOptionPane.showMessageDialog(this, "Erreur lors de la lecture du fichier XML", "Erreur", JOptionPane.ERROR_MESSAGE);
+			return;
+		}
+		this.nomFichierOuvert.setText(this.fichierXML);
+		PanelTravail nouveauPanel = new PanelTravail();
+		nouveauPanel.setDiagramme(this.ctrl.getDiagramme());
+		this.changerPanel(nouveauPanel);
 	}
 	
 	public static void main(String[] args)

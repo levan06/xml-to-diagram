@@ -1,14 +1,22 @@
 package AppliXmlToDiagramme.srcControleur;
 
+import AppliXmlToDiagramme.srcMetier.ClasseUML;
+import AppliXmlToDiagramme.srcMetier.Diagramme;
+import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.io.File;
 import javax.swing.JFileChooser;
-import AppliXmlToDiagramme.srcXML.LecteurXML;
 
 /** Coordonne les actions principales de l'application. */
 public class ControleurPrincipal
 {
 	private File fichierCourant;
+	private Diagramme diagramme;
+
+	public ControleurPrincipal()
+	{
+		this.diagramme = new Diagramme();
+	}
 
 	public File getFichierCourant() { return fichierCourant; }
 
@@ -41,5 +49,17 @@ public class ControleurPrincipal
 		tab_rep[0] = lecteur.lireXml();
 		tab_rep[1] = fichierXml.getName();
 		return tab_rep;
+	}
+
+	public void ajouterClasse(ClasseUML classe)
+	{
+		this.diagramme.setClasse(classe);
+	}
+
+	public Diagramme getDiagramme() { return diagramme; }
+
+	public Diagramme chargerDiagramme(File fichier) {
+		this.diagramme = new LecteurXML(fichier).lireDiagramme();
+		return this.diagramme;
 	}
 }
