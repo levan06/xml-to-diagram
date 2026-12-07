@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<diagramme>
+    <classe nom="Personne" x="100" y="100">
+        <attribut nom="nom" type="String" visibilite="-"/>
+        <attribut nom="age" type="int" visibilite="-"/>
+        <methode nom="parler" retour="void" visibilite="+"/>
+        <methode nom="sePresenter" retour="String" visibilite="+"/>
+    </classe>
+
+    <classe nom="Etudiant" x="300" y="250">
+        <attribut nom="numeroEtudiant" type="int" visibilite="-"/>
+        <methode nom="etudier" retour="void" visibilite="+"/>
+        <methode nom="passerExamen" retour="boolean" visibilite="+"/>
+    </classe>
+
+    <relation type="HERITAGE"
+              source="Etudiant"
+              cible="Personne"/>
+</diagramme>
