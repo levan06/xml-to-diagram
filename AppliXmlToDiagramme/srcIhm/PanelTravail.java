@@ -3,20 +3,29 @@ package AppliXmlToDiagramme.srcIhm;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Relation;
+import java.util.List;
 import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
 
 /** Espace central affiché en attendant le chargement d'un diagramme. */
 public class PanelTravail extends JPanel
 {
 	private Diagramme diagramme;
+	private final Map<ClasseUML, Rectangle> boitesClasses;
+	private ClasseUML classeSelectionnee;
+
 
 	public PanelTravail()
 	{
 		super(new GridBagLayout());
 		setBackground(new Color(245, 247, 250));
+
+		this.boitesClasses = new HashMap<>();
 
 		JPanel carte = new JPanel();
 		carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
@@ -36,6 +45,35 @@ public class PanelTravail extends JPanel
 		carte.add(titre);
 		carte.add(aide);
 		add(carte);
+
+		addMouseListener(new MouseAdapter() {
+			@Override
+			public void mousePressed(MouseEvent e) {
+				if (diagramme == null) return;
+
+				Point clic = e.getPoint();
+				classeSelectionnee = null;
+
+				// Parcourir à l'envers (de la dernière classe dessinée à la première) pour prioriser celle au premier plan
+				List<ClasseUML> classes = diagramme.getClasses();
+				for (int i = classes.size() - 1; i >= 0; i--) {
+					ClasseUML c = classes.get(i);
+					Rectangle rect = boitesClasses.get(c);
+					if (rect != null && rect.contains(clic)) {
+						classeSelectionnee = c;
+						System.out.println("Clic sur la classe : " + c.getNom()
+								+ " en (" + clic.x + ", " + clic.y + ")");
+						break;
+					}
+				}
+
+				if (classeSelectionnee == null) {
+					System.out.println("Clic dans le vide en (" + clic.x + ", " + clic.y + ")");
+				}
+
+				repaint();
+			}
+		});
 	}
 
 	public void dessinerUML()
@@ -46,6 +84,7 @@ public class PanelTravail extends JPanel
 	public void setDiagramme(Diagramme diagramme) {
 		this.diagramme = diagramme;
 		removeAll();
+		revalidate();
 		repaint();
 	}
 
@@ -56,6 +95,8 @@ public class PanelTravail extends JPanel
         // Always call super.paintComponent(g) first to clear the background
         super.paintComponent(g);
 
+		boitesClasses.clear();
+		
 		if (diagramme == null) return;
 
 		Graphics2D g2 = (Graphics2D) g.create();
@@ -65,7 +106,9 @@ public class PanelTravail extends JPanel
 		for (ClasseUML classe : diagramme.getClasses())
 		{
 			int hauteur = 54 + classe.getAttributs().size() * 22 + classe.getMethodes().size() * 22;
-			boites.put(classe.getNom(), new Rectangle(classe.getX(), classe.getY(), 190, hauteur));
+			Rectangle rect = new Rectangle(classe.getX(), classe.getY(), 190, hauteur);
+			boites.put(classe.getNom(), rect);
+			boitesClasses.put(classe, rect);
 		}
 
 		// Les relations sont dessinées avant les classes pour rester derrière les boîtes.
@@ -92,8 +135,19 @@ public class PanelTravail extends JPanel
 
 			g2.setColor(Color.WHITE);
 			g2.fillRect(boite.x, boite.y, boite.width, boite.height);
-			g2.setColor(new Color(75, 110, 160));
+
+			if (classe == classeSelectionnee)
+			{
+				g2.setColor(new Color(220, 90, 40));
+				g2.setStroke(new BasicStroke(2.5f));
+			}
+			else
+			{
+				g2.setColor(new Color(75, 110, 160));
+				g2.setStroke(new BasicStroke(1.5f));
+			}
 			g2.drawRect(boite.x, boite.y, boite.width, boite.height);
+			g2.setStroke(new BasicStroke(1.5f));
 			
 			int y = boite.y + 22;
 
@@ -109,7 +163,7 @@ public class PanelTravail extends JPanel
 				g2.drawString(a.getVisibilite() + " " + a.getNom() + " : " + a.getType(), boite.x + 10, y); y += 22;
 			}
 
-			g2.drawLine(boite.x, y - 10, boite.x + boite.width, y - 10);
+			g2.drawLine(boite.x, y - 15, boite.x + boite.width, y - 15);
 
 			for (AppliXmlToDiagramme.srcMetier.Methode m : classe.getMethodes()) {
 				g2.drawString(m.getVisibilite() + " " + m.getNom() + "() : " + m.getRetour(), boite.x + 10, y); y += 22;
@@ -118,4 +172,5 @@ public class PanelTravail extends JPanel
 		g2.dispose();
 		
     }
+
 }
