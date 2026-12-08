@@ -1,9 +1,9 @@
 package AppliXmlToDiagramme.srcMetier;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Collections;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /** Modèle d'un diagramme UML. */
 public class Diagramme
@@ -30,6 +30,12 @@ public class Diagramme
 	public ElementDiagramme getSelection() { return this.selection; }
 
 
-	public void ajouterClasse  ( ClasseUML cls) { classes  .add(cls); }
-	public void ajouterRelation( Relation  rel) { relations.add(rel); }
+	public void ajouterClasse    ( ClasseUML cls) { this.classes.add(cls);      }
+	public void ajouterRelation  ( Relation  rel) { this.relations.add(rel);    }
+
+	public void supprimerClasse  ( ClasseUML cls) { this.classes.remove(cls);   }
+	public void supprimerClasse  ( int i)         { this.classes.remove(i);     }
+	public void supprimerRelation( Relation rel)  { this.relations.remove(rel); }
+	public void supprimerRelation( int i)         { this.relations.remove(i);   }
+
 }
