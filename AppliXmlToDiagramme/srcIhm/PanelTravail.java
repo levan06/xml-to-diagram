@@ -3,13 +3,13 @@ package AppliXmlToDiagramme.srcIhm;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Relation;
-import java.util.List;
 import java.awt.*;
-import java.util.HashMap;
-import java.util.Map;
-import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.*;
 
 
 /** Espace central affiché en attendant le chargement d'un diagramme. */
@@ -18,14 +18,15 @@ public class PanelTravail extends JPanel
 	private Diagramme diagramme;
 	private final Map<ClasseUML, Rectangle> boitesClasses;
 	private ClasseUML classeSelectionnee;
+	private FrameAppli frameMere;
 
-
-	public PanelTravail()
+	public PanelTravail(FrameAppli frameMere)
 	{
 		super(new GridBagLayout());
 		setBackground(new Color(245, 247, 250));
 
 		this.boitesClasses = new HashMap<>();
+		this.frameMere     = frameMere;
 
 		JPanel carte = new JPanel();
 		carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
@@ -61,15 +62,11 @@ public class PanelTravail extends JPanel
 					Rectangle rect = boitesClasses.get(c);
 					if (rect != null && rect.contains(clic)) {
 						classeSelectionnee = c;
-						System.out.println("Clic sur la classe : " + c.getNom()
-								+ " en (" + clic.x + ", " + clic.y + ")");
 						break;
 					}
 				}
 
-				if (classeSelectionnee == null) {
-					System.out.println("Clic dans le vide en (" + clic.x + ", " + clic.y + ")");
-				}
+				if (classeSelectionnee != null) { frameMere.setClasse(classeSelectionnee); }
 
 				repaint();
 			}
