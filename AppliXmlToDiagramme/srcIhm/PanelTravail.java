@@ -80,27 +80,15 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			{
 				this.classeSelectionnee = c;
 				this.decalageSouris = new Point((int) Math.round(xLogique - rect.x), (int) Math.round(yLogique - rect.y));
-				System.out.println("Clic sur la classe : " + c.getNom()
-						+ " en (" + e.getX() + ", " + e.getY() + ")");
 				break;
-				// Parcourir à l'envers (de la dernière classe dessinée à la première) pour prioriser celle au premier plan
-				List<ClasseUML> classes = diagramme.getClasses();
-				for (int i = classes.size() - 1; i >= 0; i--) {
-					ClasseUML c = classes.get(i);
-					Rectangle rect = boitesClasses.get(c);
-					if (rect != null && rect.contains(clic)) {
-						classeSelectionnee = c;
-						decalageSouris = new Point(clic.x - rect.x, clic.y - rect.y);
-						break;
-					}
-				}
-
-				if (classeSelectionnee != null) { frameMere.setClasse(classeSelectionnee); }
-
-				if (classeSelectionnee == null) decalageSouris = null;
-				
-				repaint();
 			}
+				
+			if (classeSelectionnee != null) { frameMere.setClasse(classeSelectionnee); }
+
+			if (classeSelectionnee == null) decalageSouris = null;
+				
+			repaint();
+			
 		}
 
 		if (this.classeSelectionnee != null)
