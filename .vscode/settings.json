@@ -1,6 +1,0 @@
-{
-    "java.project.referencedLibraries": [
-        "lib/**/*.jar",
-        "/home/etudiant/aa251867/TP/java/paquetage_class/jdom-2.0.6.jar"
-    ]
-}
