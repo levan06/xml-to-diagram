@@ -15,7 +15,7 @@ public class ControleurPrincipal
 
 	public ControleurPrincipal()
 	{
-		this.diagramme = new Diagramme();
+		this.diagramme = new Diagramme(null);
 	}
 
 	public File getFichierCourant() { return fichierCourant; }
@@ -53,7 +53,7 @@ public class ControleurPrincipal
 
 	public void ajouterClasse(ClasseUML classe)
 	{
-		this.diagramme.setClasse(classe);
+		this.diagramme.ajouterClasse(classe);
 	}
 
 	public Diagramme getDiagramme() { return diagramme; }

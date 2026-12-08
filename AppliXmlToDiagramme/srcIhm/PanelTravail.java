@@ -216,10 +216,16 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.scale(this.zoom, this.zoom);
 
 		Map<String, Rectangle> boites = new HashMap<>();
+		FontMetrics mesures = g2.getFontMetrics(getFont().deriveFont(Font.PLAIN));
 		for (ClasseUML classe : this.diagramme.getClasses())
 		{
 			int hauteur = 54 + classe.getAttributs().size() * 22 + classe.getMethodes().size() * 22;
-			Rectangle rect = new Rectangle(classe.getX(), classe.getY(), 190, hauteur);
+			int largeur = Math.max(190, mesures.stringWidth(classe.getNom()) + 20);
+			for (AppliXmlToDiagramme.srcMetier.Methode methode : classe.getMethodes())
+			{
+				largeur = Math.max(largeur, mesures.stringWidth(methode.toString()) + 20);
+			}
+			Rectangle rect = new Rectangle(classe.getX(), classe.getY(), largeur, hauteur);
 			boites.put(classe.getNom(), rect);
 			this.boitesClasses.put(classe, rect);
 		}
@@ -230,8 +236,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		for (Relation relation : this.diagramme.getRelations())
 		{
-			Rectangle source = boites.get(relation.getSource());
-			Rectangle cible = boites.get(relation.getCible());
+			Rectangle source = boites.get(relation.getSource().getNom());
+			Rectangle cible = boites.get(relation.getCible().getNom());
 
 			if (source == null || cible == null)
 			{
@@ -284,7 +290,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 			for (AppliXmlToDiagramme.srcMetier.Methode m : classe.getMethodes())
 			{
-				g2.drawString(m.getVisibilite() + " " + m.getNom() + "() : " + m.getRetour(), boite.x + 10, y);
+				g2.drawString(m.toString(), boite.x + 10, y);
 				y += 22;
 			}
 		}

@@ -3,6 +3,7 @@ package AppliXmlToDiagramme.srcIhm;
 import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Methode;
+import AppliXmlToDiagramme.srcMetier.Visibilite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -217,19 +218,20 @@ public class PanelPropriete extends JPanel implements ActionListener
 		{
 			String nom = this.txtNomAttribut.getText().trim();
 			String type = this.cbType.getText().trim();
-			String visibilite = (String) this.cbVisibiliteAttribut.getSelectedItem();
-			switch (visibilite) {
+			String visibiliteTexte = (String) this.cbVisibiliteAttribut.getSelectedItem();
+			Visibilite visibilite;
+			switch (visibiliteTexte) {
 				case "Public":
-					visibilite = "+";
+					visibilite = Visibilite.PUBLIQUE;
 					break;
 				case "Private":
-					visibilite = "-";
+					visibilite = Visibilite.PRIVEE;
 					break;
 				case "Protected":
-					visibilite = "#";
+					visibilite = Visibilite.PROTEGEE;
 					break;
 				default:
-					visibilite = "";
+					visibilite = Visibilite.PAQUETAGE;
 					break;
 			}
 

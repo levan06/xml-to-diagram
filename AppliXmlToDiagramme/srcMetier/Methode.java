@@ -1,17 +1,20 @@
 package AppliXmlToDiagramme.srcMetier;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Méthode d'une classe UML. */
 public class Methode extends Membre
 {
 	private boolean   abstraite;
-	private Parametre parametre;
+	private final List<Parametre> parametres = new ArrayList<>();
 
 
     public Methode(String nom, String type, Visibilite visibilite, boolean statique, boolean affiche, boolean abstraite, Parametre param)
 	{
         super ( nom, type, visibilite, statique, affiche );
 		this.abstraite = abstraite;
-		this.parametre = param;
+		if (param != null) this.parametres.add(param);
     }
 
 	public Methode(String nom, String type, Visibilite visibilite, Parametre param)
@@ -19,11 +22,39 @@ public class Methode extends Membre
 		this ( nom, type, visibilite, false, true, false, param);
 	}
 
+	public Methode(String nom, String type, String visibilite)
+	{
+		this(nom, type, convertirVisibilite(visibilite), (Parametre) null);
+	}
+
 	public boolean   isAbstraite () { return this.abstraite; }
-	public Parametre getParametre() { return this.parametre; }
+	public Parametre getParametre() { return this.parametres.isEmpty() ? null : this.parametres.get(0); }
+	public List<Parametre> getParametres() { return this.parametres; }
 
 	public void setAbstraite(boolean abs)     { this.abstraite = abs;   }
-	public void setParametre(Parametre param) { this.parametre = param; }
+	public void setParametre(Parametre param) { this.parametres.clear(); if (param != null) this.parametres.add(param); }
+
+	@Override
+	public String toString()
+	{
+		StringBuilder signature = new StringBuilder();
+		signature.append(getVisibilite().getSymbole()).append(" ").append(getNom()).append("(");
+		for (int i = 0; i < parametres.size(); i++)
+		{
+			if (i > 0) signature.append(", ");
+			Parametre parametre = parametres.get(i);
+			signature.append(parametre.getNom()).append(" : ").append(parametre.getType());
+		}
+		return signature.append(") : ").append(getType()).toString();
+	}
+
+	private static Visibilite convertirVisibilite(String texte)
+	{
+		if ("-".equals(texte)) return Visibilite.PRIVEE;
+		if ("#".equals(texte)) return Visibilite.PROTEGEE;
+		if ("~".equals(texte)) return Visibilite.PAQUETAGE;
+		return Visibilite.PUBLIQUE;
+	}
 
 	
 

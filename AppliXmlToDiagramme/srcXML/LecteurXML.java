@@ -17,6 +17,8 @@ import AppliXmlToDiagramme.srcMetier.Methode;
 import AppliXmlToDiagramme.srcMetier.Parametre;
 import AppliXmlToDiagramme.srcMetier.Relation;
 import AppliXmlToDiagramme.srcMetier.TypeRelation;
+import AppliXmlToDiagramme.srcMetier.Visibilite;
+import AppliXmlToDiagramme.srcMetier.Extremite;
 
 public class LecteurXML {
 
@@ -127,7 +129,7 @@ public class LecteurXML {
 		{
 			// Recupere la racine du diagramme
 			Element racine = new SAXBuilder().build(fichierXML).getRootElement();
-			Diagramme diagramme = new Diagramme();
+			Diagramme diagramme = new Diagramme(fichierXML);
 
 			// Hashmap : nom de la calsse => ClasseUML
 			Map<String, ClasseUML> classes = new HashMap<>();
@@ -148,7 +150,7 @@ public class LecteurXML {
 				{
 					classe.getAttributs().add(new Attribut(element.getAttributeValue("nom"), 
 														   element.getAttributeValue("type"),
-														   valeur(element.getAttributeValue("visibilite"), "")));
+										   visibilite(element.getAttributeValue("visibilite"))));
 				}
 
 				// Boucle sur les methodes de la classe
@@ -170,7 +172,7 @@ public class LecteurXML {
 				}
 
 				// Ajouter la calsse dans le diagramme
-				diagramme.setClasse(classe);
+				diagramme.ajouterClasse(classe);
 				classes.put(nom, classe);
 			}
 
@@ -185,8 +187,10 @@ public class LecteurXML {
 				{
 					if (classes.containsKey(source) && classes.containsKey(cible))
 					{
-						diagramme.setRelation(new Relation(
-							source, cible, TypeRelation.valueOf(element.getAttributeValue("type").toUpperCase())
+						diagramme.ajouterRelation(new Relation(
+							new Extremite(classes.get(source), "1", "", false),
+							new Extremite(classes.get(cible), "1", "", false),
+							TypeRelation.valueOf(element.getAttributeValue("type").toUpperCase())
 						));
 					}
 				} catch (IllegalArgumentException e) { /* Type inconnu : on ignore cette relation. */ }
@@ -205,4 +209,12 @@ public class LecteurXML {
 	}
 
 	private String valeur(String valeur, String defaut) { return valeur == null ? defaut : valeur; }
+
+	private Visibilite visibilite(String texte)
+	{
+		if ("-".equals(texte)) return Visibilite.PRIVEE;
+		if ("#".equals(texte)) return Visibilite.PROTEGEE;
+		if ("~".equals(texte)) return Visibilite.PAQUETAGE;
+		return Visibilite.PUBLIQUE;
+	}
 }

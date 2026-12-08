@@ -3,21 +3,36 @@
     <classe nom="Personne" x="100" y="100">
         <attribut nom="nom" type="String" visibilite="-"/>
         <attribut nom="age" type="int" visibilite="-"/>
-        <methode nom="parler" retour="void" visibilite="+"/>
-        <methode nom="sePresenter" retour="String" visibilite="+"/>
+        <methode nom="parler" retour="void" visibilite="+">
+            <parametre nom="message" type="String"/>
+        </methode>
+        <methode nom="sePresenter" retour="String" visibilite="+">
+            <parametre nom="avecAge" type="boolean"/>
+        </methode>
     </classe>
 
     <classe nom="Etudiant" x="300" y="250">
         <attribut nom="numeroEtudiant" type="int" visibilite="-"/>
-        <methode nom="etudier" retour="void" visibilite="+"/>
-        <methode nom="passerExamen" retour="boolean" visibilite="+"/>
+        <methode nom="etudier" retour="void" visibilite="+">
+            <parametre nom="matiere" type="String"/>
+            <parametre nom="dureeHeures" type="int"/>
+        </methode>
+        <methode nom="passerExamen" retour="boolean" visibilite="+">
+            <parametre nom="matiere" type="String"/>
+        </methode>
     </classe>
 
     <classe nom="Professeur" x="400" y="50">
         <attribut nom="numeroProfesseur" type="int" visibilite="-"/>
         <attribut nom="salaire" type="int" visibilite="-"/>
-        <methode nom="faireCour" retour="void" visibilite="+"/>
-        <methode nom="creerExamen" retour="boolean" visibilite="+"/>
+        <methode nom="faireCour" retour="void" visibilite="+">
+            <parametre nom="matiere" type="String"/>
+            <parametre nom="salle" type="String"/>
+        </methode>
+        <methode nom="creerExamen" retour="boolean" visibilite="+">
+            <parametre nom="matiere" type="String"/>
+            <parametre nom="coefficient" type="int"/>
+        </methode>
         <methode nom="calmerClasse" retour="boolean" visibilite="+"/>
         <methode nom="controleSurprise" retour="void" visibilite="+"/>
     </classe>
