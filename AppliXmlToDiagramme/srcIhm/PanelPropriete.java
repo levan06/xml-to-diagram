@@ -19,7 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 
-public class PanelPropriete extends JPanel implements ActionListener, FocusListener, KeyListener
+public class PanelPropriete extends JPanel implements ActionListener
 {
 	private JPanel pnlEntete;
 	private JLabel lblTitre;
@@ -41,8 +41,6 @@ public class PanelPropriete extends JPanel implements ActionListener, FocusListe
 	private DefaultListModel<String> modeleAttributs;
 	private JList<String> listeAttributs;
 
-	private JPanel pnlBasAttributs;
-	private JTextField txtAttribut;
 	private JPanel pnlBtn;
 	private JButton btnAjouter;
 	private JButton btnSupprimer;
@@ -90,22 +88,15 @@ public class PanelPropriete extends JPanel implements ActionListener, FocusListe
 		this.modeleAttributs = new DefaultListModel<>();
 		this.listeAttributs = new JList<>(this.modeleAttributs);
 
-		this.pnlBasAttributs = new JPanel(new GridLayout(2, 1, 4, 4));
-
-		this.txtAttribut = new JTextField();
-
 		this.pnlBtn = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
 		this.btnAjouter = new JButton("ajouter");
 		this.btnSupprimer = new JButton("Supprimer");
 		this.pnlBtn.add(this.btnAjouter);
 		this.pnlBtn.add(this.btnSupprimer);
 
-		this.pnlBasAttributs.add(this.txtAttribut);
-		this.pnlBasAttributs.add(this.pnlBtn);
-
 		this.pnlAttributs.add(this.lblAttributs, BorderLayout.NORTH);
 		this.pnlAttributs.add(new JScrollPane(this.listeAttributs), BorderLayout.CENTER);
-		this.pnlAttributs.add(this.pnlBasAttributs, BorderLayout.SOUTH);
+		this.pnlAttributs.add(this.pnlBtn, BorderLayout.SOUTH);
 
 		JPanel pnlCentre = new JPanel(new BorderLayout(0, 8));
 		pnlCentre.add(this.pnlHaut, BorderLayout.NORTH);
@@ -114,9 +105,6 @@ public class PanelPropriete extends JPanel implements ActionListener, FocusListe
 		this.add(this.pnlEntete, BorderLayout.NORTH);
 		this.add(pnlCentre, BorderLayout.CENTER);
 
-		this.txtNom.addActionListener(this);
-		this.txtNom.addFocusListener(this);
-		this.txtNom.addKeyListener(this);
 		this.btnAjouter.addActionListener(this);
 		this.btnSupprimer.addActionListener(this);
 	}
@@ -125,12 +113,14 @@ public class PanelPropriete extends JPanel implements ActionListener, FocusListe
 	{
 		if (e.getSource() == this.btnAjouter)
 		{
-			String attribut = this.txtAttribut.getText().trim();
+			String nom = this.txtNom.getText().trim();
+			String visibilite = (String) this.cbVisibilite.getSelectedItem();
 
-			if (!attribut.isEmpty())
+			if (!nom.isEmpty())
 			{
+				String attribut = visibilite + ":" + nom;
 				this.modeleAttributs.addElement(attribut);
-				this.txtAttribut.setText("");
+				this.txtNom.setText("");
 			}
 		}
 
@@ -148,48 +138,6 @@ public class PanelPropriete extends JPanel implements ActionListener, FocusListe
 					this.listeAttributs.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
 				}
 			}
-		}
-	}
-
-	public void focusGained(FocusEvent e)
-	{
-	}
-
-	public void focusLost(FocusEvent e)
-	{
-		if (e.getSource() == this.txtNom)
-		{
-			mettreAJourTitrePropriete();
-		}
-	}
-
-	public void keyTyped(KeyEvent e)
-	{
-	}
-
-	public void keyPressed(KeyEvent e)
-	{
-	}
-
-	public void keyReleased(KeyEvent e)
-	{
-		if (e.getSource() == this.txtNom)
-		{
-			mettreAJourTitrePropriete();
-		}
-	}
-
-	private void mettreAJourTitrePropriete()
-	{
-		String nom = this.txtNom.getText().trim();
-
-		if (nom.isEmpty())
-		{
-			this.lblPropriete.setText("Propriétés :");
-		}
-		else
-		{
-			this.lblPropriete.setText("Propriétés : " + nom);
 		}
 	}
 }
