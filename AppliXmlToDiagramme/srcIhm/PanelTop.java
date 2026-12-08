@@ -17,6 +17,7 @@ public class PanelTop extends JPanel implements ActionListener
 	
 	private JButton btnOuvrir;
 	private JButton btnEnregistrer;
+	private JButton btnEnregistrerSous;
 	private JButton btnAjouterClasse;
 	private JButton btnAjouterRelation;
 	private JButton btnSupprimer;
@@ -39,25 +40,28 @@ public class PanelTop extends JPanel implements ActionListener
 		
 		this.btnOuvrir          = new JButton("Ouvrir XML");
 		this.btnEnregistrer     = new JButton("Enregistrer");
+		this.btnEnregistrerSous = new JButton("EnregistrerSous");
 		this.btnAjouterClasse   = new JButton("Ajouter Classe");
 		this.btnAjouterRelation = new JButton("Ajouter Relation");
 		this.btnSupprimer       = new JButton("Supprimer");
 		this.statut = new JLabel("");
 		this.statut.setForeground(new Color(105, 117, 132));
 		
-		for (JButton bouton : new JButton[] {btnOuvrir, btnEnregistrer, btnAjouterClasse, btnAjouterRelation, btnSupprimer}) {
+		for (JButton bouton : new JButton[] {btnOuvrir, btnEnregistrer, btnEnregistrerSous, btnAjouterClasse, btnAjouterRelation, btnSupprimer}) {
 			bouton.setFocusPainted(false);
 			bouton.setMargin(new Insets(8, 12, 8, 12));
 		}
 
 		btnOuvrir.addActionListener(this);
 		btnEnregistrer.addActionListener(this);
+		btnEnregistrerSous.addActionListener(this);
 		btnAjouterClasse.addActionListener(this);
 		btnAjouterRelation.addActionListener(this);
 		btnSupprimer.addActionListener(this);
 		
 		actions.add(this.btnOuvrir);
 		actions.add(this.btnEnregistrer);
+		actions.add(this.btnEnregistrerSous);
 		actions.add(this.btnAjouterClasse);
 		actions.add(this.btnAjouterRelation);
 		actions.add(this.btnSupprimer);
