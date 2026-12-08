@@ -21,5 +21,4 @@ Depuis la racine du dépôt :
 
 ```bash
 ./compile.sh       # compile et affiche le diagramme XML d'exemple
-./compile.sh --gui # compile et ouvre la fenêtre Swing
 ```
