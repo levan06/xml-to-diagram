@@ -1,18 +1,47 @@
 package AppliXmlToDiagramme.srcMetier;
 
 /** Relation entre deux classes UML. */
-public class Relation {
-    private final String source;
-    private final String cible;
-    private final TypeRelation type;
+public class Relation implements ElementDiagramme
+{
+    private String       nom;
+	private Extremite    source;
+    private Extremite    cible;
+    private TypeRelation type;
+	
 
-    public Relation(String source, String cible, TypeRelation type) {
-        this.source = source; this.cible = cible; this.type = type;
+    public Relation(Extremite source, Extremite cible, TypeRelation type)
+	{
+        this.source = source;
+		this.cible  = cible;
+		this.type   = type;
+
+		this.setNom();
     }
-    public String getSource() { return source; }
-    public String getCible() { return cible; }
-    public TypeRelation getType() { return type; }
-    public Boolean equals(Relation relation) { return this.source == relation.getSource() &&
-                                                      this.cible  == relation.getCible()  &&
-                                                      this.type   == relation.getType()   ? false : true; }
+	
+	
+	@Override
+	public String       getNom   () { return this.nom;    }
+    public Extremite    getSource() { return this.source; }
+    public Extremite    getCible () { return this.cible;  }
+    public TypeRelation getType  () { return this.type;   }
+
+	public void setSource(Extremite source)
+	{
+		this.source = source;
+		this.setNom(); 
+	}
+	public void setCible(Extremite cible)
+	{
+		this.cible = cible;
+		this.setNom();
+	} 
+	public void setType(TypeRelation type)
+	{
+		this.type = type;
+	}
+
+	private void setNom()
+	{
+		this.nom = this.source.getNom() + "To" + this.cible.getNom();
+	}
 }

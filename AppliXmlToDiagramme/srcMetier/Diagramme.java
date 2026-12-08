@@ -2,24 +2,34 @@ package AppliXmlToDiagramme.srcMetier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
+import java.io.File;
 
 /** Modèle d'un diagramme UML. */
 public class Diagramme
 {
-    private final List<ClasseUML> classes = new ArrayList<>();
-    private final List<Relation> relations = new ArrayList<>();
+    private final List<ClasseUML> classes;
+    private final List<Relation>  relations;
+	
+	private File fichier;
+	private boolean modifie;
+	private ElementDiagramme selection;
 
-    public List<ClasseUML> getClasses() { return classes; }
-    public List<Relation> getRelations() { return relations; }
+	public Diagramme( File fichier )
+	{
+		this.fichier = fichier;
+		
+		this.classes   = new ArrayList<>();
+		this.relations = new ArrayList<>();
+	}
 
-    public void setClasse(ClasseUML classe)
-    {
-        if (classe != null) classes.add(classe);
-    }
 
-    public void setRelation(Relation relation)
-    {
-        if (relation != null) relations.add(relation);
-    }
+    public List<ClasseUML>  getClasses  () { return Collections.unmodifiableList(classes);   }
+    public List<Relation>   getRelations() { return Collections.unmodifiableList(relations); }
+	public boolean          isModifie   () { return this.modifie;   }
+	public ElementDiagramme getSelection() { return this.selection; }
 
+
+	public void ajouterClasse  ( ClasseUML cls) { classes  .add(cls); }
+	public void ajouterRelation( Relation  rel) { relations.add(rel); }
 }

@@ -3,16 +3,21 @@ package AppliXmlToDiagramme.srcMetier;
 /** Attribut d'une classe UML. */
 public class Attribut extends Membre
 {
-	public Attribut(String nom, String type, Visibilite visibilite, boolean statique, boolean affiche)
+	private boolean constante;
+	
+	public Attribut(String nom, String type, Visibilite visibilite, boolean statique, boolean affiche, boolean constante)
 	{
         super ( nom, type, visibilite, statique, affiche );
+		this.constante = constante;
     }
 
 	public Attribut(String nom, String type, Visibilite visibilite )
 	{
-		this ( nom, type, visibilite, false, true);
+		this ( nom, type, visibilite, false, true, false);
 	}
 
-	
+	public boolean isConstante() { return this.constante; }
+
+	public void setConstante(boolean constante) { this.constante = constante; }
 
 }

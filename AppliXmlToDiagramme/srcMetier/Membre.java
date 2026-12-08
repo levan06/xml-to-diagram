@@ -1,6 +1,6 @@
 package AppliXmlToDiagramme.srcMetier;
 
-abstract class Membre
+abstract class Membre implements ElementDiagramme
 {
 	String nom;
 	String type;
@@ -17,12 +17,15 @@ abstract class Membre
 		this.affiche    = affiche;
 	}
 
+
+	@Override
 	public String     getNom       () { return this.nom;        }
     public String     getType      () { return this.type;       }
     public Visibilite getVisibilite() { return this.visibilite; }
 	public boolean    isStatique   () { return this.statique;   }
 	public boolean    isAffiche    () { return this.affiche;    }
 
+	
 	public void setNom       (String nom)      { this.nom = nom;         }
 	public void setType      (String type)     { this.type = type;       }
 	public void setVisibilite(Visibilite visi) { this.visibilite = visi; }
