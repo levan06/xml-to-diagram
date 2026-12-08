@@ -15,6 +15,7 @@ public class FrameAppli extends JFrame
 	private PanelTravail   panel;
 	private PanelTop       panelTop;
 	private PanelPropriete panelPropriete;
+	private PanelStructure panelStructure;
 	
 	private JMenuBar menuBarDown;
 	private JLabel   nomFichierOuvert;
@@ -34,6 +35,7 @@ public class FrameAppli extends JFrame
 		this.panel           = new PanelTravail();
 		this.panelTop        = new PanelTop(this);
 		this.panelPropriete  = new PanelPropriete(this);
+		this.panelStructure  = new PanelStructure(this);
 		
 		this.setJMenuBar      ( new MaBarreMenu(this) );
 		this.menuBarDown      = new JMenuBar()         ;
@@ -46,6 +48,7 @@ public class FrameAppli extends JFrame
 		this.add(this.panelTop      , BorderLayout.NORTH );
 		this.add(this.panel         , BorderLayout.CENTER);
 		this.add(this.panelPropriete, BorderLayout.EAST  );
+		this.add(this.panelStructure, BorderLayout.WEST  );
 		this.add(this.menuBarDown   , BorderLayout.SOUTH );
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
