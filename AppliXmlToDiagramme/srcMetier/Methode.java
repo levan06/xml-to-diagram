@@ -1,22 +1,32 @@
 package AppliXmlToDiagramme.srcMetier;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /** Méthode d'une classe UML. */
-public class Methode {
-    private String nom;
-    private String retour;
-    private String visibilite;
-    private final List<Parametre> parametres = new ArrayList<>();
+public class Methode extends Membre
+{
+	private boolean   abstraite;
+	private Parametre parametre;
 
-    public Methode(String nom, String retour, String visibilite) {
-        this.nom = nom; this.retour = retour; this.visibilite = visibilite;
+
+    public Methode(String nom, String type, Visibilite visibilite, boolean statique, boolean affiche, boolean abstraite, Parametre param)
+	{
+        super ( nom, type, visibilite, statique, affiche );
+		this.abstraite = abstraite;
+		this.parametre = param;
     }
-    public String getNom() { return nom; }
-    public String getRetour() { return retour; }
-    public String getVisibilite() { return visibilite; }
-    public List<Parametre> getParametres() { return parametres; }
-    public Boolean equals(Methode methode) { return this.nom    == methode.getNom() &&
-                                                    this.retour == methode.getRetour() ? false : true; }
+
+	public Methode(String nom, String type, Visibilite visibilite, Parametre param)
+	{
+		this ( nom, type, visibilite, false, true, false, param);
+	}
+
+	public boolean   isAbstraite () { return this.abstraite; }
+	public Parametre getParametre() { return this.parametre; }
+
+	public void setAbstraite(boolean abs)     { this.abstraite = abs;   }
+	public void setParametre(Parametre param) { this.parametre = param; }
+
+	
+
+
+
 }

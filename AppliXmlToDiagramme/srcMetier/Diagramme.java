@@ -1,25 +1,41 @@
 package AppliXmlToDiagramme.srcMetier;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** Modèle d'un diagramme UML. */
 public class Diagramme
 {
-    private final List<ClasseUML> classes = new ArrayList<>();
-    private final List<Relation> relations = new ArrayList<>();
+    private final List<ClasseUML> classes;
+    private final List<Relation>  relations;
+	
+	private File fichier;
+	private boolean modifie;
+	private ElementDiagramme selection;
 
-    public List<ClasseUML> getClasses() { return classes; }
-    public List<Relation> getRelations() { return relations; }
+	public Diagramme( File fichier )
+	{
+		this.fichier = fichier;
+		
+		this.classes   = new ArrayList<>();
+		this.relations = new ArrayList<>();
+	}
 
-    public void setClasse(ClasseUML classe)
-    {
-        if (classe != null) classes.add(classe);
-    }
 
-    public void setRelation(Relation relation)
-    {
-        if (relation != null) relations.add(relation);
-    }
+    public List<ClasseUML>  getClasses  () { return Collections.unmodifiableList(classes);   }
+    public List<Relation>   getRelations() { return Collections.unmodifiableList(relations); }
+	public boolean          isModifie   () { return this.modifie;   }
+	public ElementDiagramme getSelection() { return this.selection; }
+
+
+	public void ajouterClasse    ( ClasseUML cls) { this.classes.add(cls);      }
+	public void ajouterRelation  ( Relation  rel) { this.relations.add(rel);    }
+
+	public void supprimerClasse  ( ClasseUML cls) { this.classes.remove(cls);   }
+	public void supprimerClasse  ( int i)         { this.classes.remove(i);     }
+	public void supprimerRelation( Relation rel)  { this.relations.remove(rel); }
+	public void supprimerRelation( int i)         { this.relations.remove(i);   }
 
 }
