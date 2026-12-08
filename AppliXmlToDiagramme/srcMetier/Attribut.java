@@ -20,4 +20,6 @@ public class Attribut extends Membre
 
 	public void setConstante(boolean constante) { this.constante = constante; }
 
+	public String toString(){ return "" + this.visibilite + " " + this.nom + " : " + this.type;}
+
 }
