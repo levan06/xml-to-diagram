@@ -1,6 +1,6 @@
 package AppliXmlToDiagramme.srcMetier;
 
-abstract class Membre implements ElementDiagramme
+public abstract class Membre implements ElementDiagramme
 {
 	String nom;
 	String type;

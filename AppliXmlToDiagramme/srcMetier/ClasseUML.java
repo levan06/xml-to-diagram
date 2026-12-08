@@ -41,8 +41,9 @@ public class ClasseUML implements ElementDiagramme
 
     public void setNom(String nom) { this.nom = nom; }
 
-	public void ajouterMembre(Membre mbr)
-	{
-		this.membres.add(mbr);
-	}
+
+	public void ajouterMembre(Membre mbr)   { this.membres.add(mbr);    }
+	
+	public void supprimerMembre(Membre mbr) { this.membres.remove(mbr); }
+	public void supprimerMembre(int i)      { this.membres.remove(i);   }
 }
