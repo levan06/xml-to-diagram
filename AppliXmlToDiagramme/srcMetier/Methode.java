@@ -3,7 +3,7 @@ package AppliXmlToDiagramme.srcMetier;
 /** Méthode d'une classe UML. */
 public class Methode extends Membre
 {
-	private boolean abstraite;
+	private boolean   abstraite;
 	private Parametre parametre;
 
 
@@ -19,7 +19,7 @@ public class Methode extends Membre
 		this ( nom, type, visibilite, false, true, false, param);
 	}
 
-	public boolean isAbstraite   () { return this.abstraite; }
+	public boolean   isAbstraite () { return this.abstraite; }
 	public Parametre getParametre() { return this.parametre; }
 
 	public void setAbstraite(boolean abs)     { this.abstraite = abs;   }

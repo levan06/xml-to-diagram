@@ -50,7 +50,6 @@ namespace modele {
     -boolean affiche
   }
   class Attribut {
-    -String valeurInitiale
     -boolean constant
   }
   class Methode {

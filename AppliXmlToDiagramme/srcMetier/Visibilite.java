@@ -4,7 +4,7 @@ public enum Visibilite
 {
 	PUBLIQUE ('+'),
 	PRIVEE   ('-'),
-	PROTEGEE ('$'),
+	PROTEGEE ('#'),
 	PAQUETAGE('~');
 
 	private final char symbole;
