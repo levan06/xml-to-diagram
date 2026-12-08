@@ -64,8 +64,6 @@ public class PanelTravail extends JPanel
 					if (rect != null && rect.contains(clic)) {
 						classeSelectionnee = c;
 						decalageSouris = new Point(clic.x - rect.x, clic.y - rect.y);
-						System.out.println("Clic sur la classe : " + c.getNom()
-								+ " en (" + clic.x + ", " + clic.y + ")");
 						break;
 					}
 				}
@@ -73,6 +71,7 @@ public class PanelTravail extends JPanel
 				if (classeSelectionnee != null) { frameMere.setClasse(classeSelectionnee); }
 
 				if (classeSelectionnee == null) decalageSouris = null;
+				
 				repaint();
 			}
 
