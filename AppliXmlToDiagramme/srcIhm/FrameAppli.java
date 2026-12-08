@@ -89,9 +89,8 @@ public class FrameAppli extends JFrame
 			return;
 		}
 		this.nomFichierOuvert.setText(this.fichierXML);
-		PanelTravail nouveauPanel = new PanelTravail(this);
 		this.panelStructure.afficherArborescenceXml(fichier);
-		PanelTravail nouveauPanel = new PanelTravail();
+		PanelTravail nouveauPanel = new PanelTravail(this);
 		nouveauPanel.setDiagramme(this.ctrl.getDiagramme());
 		this.changerPanel(nouveauPanel);
 	}
