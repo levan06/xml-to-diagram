@@ -3,13 +3,13 @@ package AppliXmlToDiagramme.srcIhm;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Relation;
-import java.util.List;
 import java.awt.*;
-import java.util.HashMap;
-import java.util.Map;
-import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.*;
 
 
 /** Espace central affiché en attendant le chargement d'un diagramme. */
@@ -18,6 +18,7 @@ public class PanelTravail extends JPanel
 	private Diagramme diagramme;
 	private final Map<ClasseUML, Rectangle> boitesClasses;
 	private ClasseUML classeSelectionnee;
+	private Point decalageSouris;
 
 
 	public PanelTravail()
@@ -61,6 +62,7 @@ public class PanelTravail extends JPanel
 					Rectangle rect = boitesClasses.get(c);
 					if (rect != null && rect.contains(clic)) {
 						classeSelectionnee = c;
+						decalageSouris = new Point(clic.x - rect.x, clic.y - rect.y);
 						System.out.println("Clic sur la classe : " + c.getNom()
 								+ " en (" + clic.x + ", " + clic.y + ")");
 						break;
@@ -71,6 +73,24 @@ public class PanelTravail extends JPanel
 					System.out.println("Clic dans le vide en (" + clic.x + ", " + clic.y + ")");
 				}
 
+				if (classeSelectionnee == null) decalageSouris = null;
+				repaint();
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				decalageSouris = null;
+			}
+		});
+
+		addMouseMotionListener(new MouseAdapter() {
+			@Override
+			public void mouseDragged(MouseEvent e) {
+				if (classeSelectionnee == null || decalageSouris == null) return;
+
+				int x = e.getX() - decalageSouris.x;
+				int y = e.getY() - decalageSouris.y;
+				classeSelectionnee.setPosition(x, y);
 				repaint();
 			}
 		});
