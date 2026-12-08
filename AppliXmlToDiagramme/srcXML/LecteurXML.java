@@ -119,43 +119,88 @@ public class LecteurXML {
 	}
 
 	/** Construit le modèle du diagramme à partir du fichier XML. */
-	public Diagramme lireDiagramme() {
+	public Diagramme lireDiagramme()
+	{
 		if (fichierXML == null) return null;
-		try {
+
+		try
+		{
+			// Recupere la racine du diagramme
 			Element racine = new SAXBuilder().build(fichierXML).getRootElement();
 			Diagramme diagramme = new Diagramme();
+
+			// Hashmap : nom de la calsse => ClasseUML
 			Map<String, ClasseUML> classes = new HashMap<>();
-			for (Element elementClasse : racine.getChildren("classe")) {
+
+			// Boucke sur les elements de la racine (classes)
+			for (Element elementClasse : racine.getChildren("classe"))
+			{
+				// Recupere le nom de la classe
 				String nom = elementClasse.getAttributeValue("nom");
 				if (nom == null) continue;
+
+				// Creer l'objet classe avec le nom recuperee
 				ClasseUML classe = new ClasseUML(nom);
 				classe.setPosition(entier(elementClasse.getAttributeValue("x")), entier(elementClasse.getAttributeValue("y")));
-				for (Element element : elementClasse.getChildren("attribut")) {
-					classe.getAttributs().add(new Attribut(element.getAttributeValue("nom"), element.getAttributeValue("type"), valeur(element.getAttributeValue("visibilite"), "")));
+
+				// Boucle sur les attribut de la classe
+				for (Element element : elementClasse.getChildren("attribut"))
+				{
+					classe.getAttributs().add(new Attribut(element.getAttributeValue("nom"), 
+														   element.getAttributeValue("type"),
+														   valeur(element.getAttributeValue("visibilite"), "")));
 				}
-				for (Element element : elementClasse.getChildren("methode")) {
-					Methode methode = new Methode(element.getAttributeValue("nom"), valeur(element.getAttributeValue("retour"), "void"), valeur(element.getAttributeValue("visibilite"), ""));
-					for (Element param : element.getChildren("parametre")) methode.getParametres().add(new Parametre(param.getAttributeValue("nom"), param.getAttributeValue("type")));
+
+				// Boucle sur les methodes de la classe
+				for (Element element : elementClasse.getChildren("methode"))
+				{
+					Methode methode = new Methode( element.getAttributeValue("nom"),
+											       valeur(element.getAttributeValue("retour"), "void"),
+												   valeur(element.getAttributeValue("visibilite"), ""));
+
+					// Boucle sur les parametres de la methode
+					for (Element param : element.getChildren("parametre"))
+					{
+						methode.getParametres().add( new Parametre(param.getAttributeValue("nom"), 
+													 param.getAttributeValue("type")));
+					}
+
+					// Ajouter la methode a la liste dans classe
 					classe.getMethodes().add(methode);
 				}
+
+				// Ajouter la calsse dans le diagramme
 				diagramme.setClasse(classe);
 				classes.put(nom, classe);
 			}
-			for (Element element : racine.getChildren("relation")) {
+
+			// Boucle sur les relations entre les classes
+			for (Element element : racine.getChildren("relation"))
+			{
+				// Classe source et cible
 				String source = element.getAttributeValue("source");
-				String cible = element.getAttributeValue("cible");
-				try {
+				String cible  = element.getAttributeValue("cible");
+
+				try
+				{
 					if (classes.containsKey(source) && classes.containsKey(cible))
-						diagramme.setRelation(new Relation(source, cible, TypeRelation.valueOf(element.getAttributeValue("type").toUpperCase())));
+					{
+						diagramme.setRelation(new Relation(
+							source, cible, TypeRelation.valueOf(element.getAttributeValue("type").toUpperCase())
+						));
+					}
 				} catch (IllegalArgumentException e) { /* Type inconnu : on ignore cette relation. */ }
 			}
+
 			return diagramme;
+
 		} catch (JDOMException | IOException e) {
 			return null;
 		}
 	}
 
-	private int entier(String valeur) {
+	private int entier(String valeur) 
+	{
 		try { return Integer.parseInt(valeur); } catch (NumberFormatException e) { return 0; }
 	}
 

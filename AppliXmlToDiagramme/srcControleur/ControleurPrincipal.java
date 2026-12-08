@@ -58,7 +58,8 @@ public class ControleurPrincipal
 
 	public Diagramme getDiagramme() { return diagramme; }
 
-	public Diagramme chargerDiagramme(File fichier) {
+	public Diagramme chargerDiagramme(File fichier)
+	{
 		this.diagramme = new LecteurXML(fichier).lireDiagramme();
 		return this.diagramme;
 	}
