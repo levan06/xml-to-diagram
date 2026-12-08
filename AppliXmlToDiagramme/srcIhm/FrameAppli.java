@@ -81,12 +81,14 @@ public class FrameAppli extends JFrame
 	{
 		java.io.File fichier = this.ctrl.ouvrir(this);
 		if (fichier == null) return;
-		this.fichierXML = fichier.getName();
-		if (this.ctrl.chargerDiagramme(fichier) == null) {
+			this.fichierXML = fichier.getName();
+		if (this.ctrl.chargerDiagramme(fichier) == null)
+		{
 			JOptionPane.showMessageDialog(this, "Erreur lors de la lecture du fichier XML", "Erreur", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		this.nomFichierOuvert.setText(this.fichierXML);
+		this.panelStructure.afficherArborescenceXml(fichier);
 		PanelTravail nouveauPanel = new PanelTravail();
 		nouveauPanel.setDiagramme(this.ctrl.getDiagramme());
 		this.changerPanel(nouveauPanel);
