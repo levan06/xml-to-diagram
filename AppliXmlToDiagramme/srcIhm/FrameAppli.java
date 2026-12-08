@@ -16,6 +16,7 @@ public class FrameAppli extends JFrame
 	private PanelTravail   panel;
 	private PanelTop       panelTop;
 	private PanelPropriete panelPropriete;
+	private PanelStructure panelStructure;
 	
 	private JMenuBar menuBarDown;
 	private JLabel   nomFichierOuvert;
@@ -35,6 +36,7 @@ public class FrameAppli extends JFrame
 		this.panel           = new PanelTravail(this);
 		this.panelTop        = new PanelTop(this);
 		this.panelPropriete  = new PanelPropriete(this);
+		this.panelStructure  = new PanelStructure(this);
 		
 		this.setJMenuBar      ( new MaBarreMenu(this) );
 		this.menuBarDown      = new JMenuBar()         ;
@@ -47,6 +49,7 @@ public class FrameAppli extends JFrame
 		this.add(this.panelTop      , BorderLayout.NORTH );
 		this.add(this.panel         , BorderLayout.CENTER);
 		this.add(this.panelPropriete, BorderLayout.EAST  );
+		this.add(this.panelStructure, BorderLayout.WEST  );
 		this.add(this.menuBarDown   , BorderLayout.SOUTH );
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -79,13 +82,16 @@ public class FrameAppli extends JFrame
 	{
 		java.io.File fichier = this.ctrl.ouvrir(this);
 		if (fichier == null) return;
-		this.fichierXML = fichier.getName();
-		if (this.ctrl.chargerDiagramme(fichier) == null) {
+			this.fichierXML = fichier.getName();
+		if (this.ctrl.chargerDiagramme(fichier) == null)
+		{
 			JOptionPane.showMessageDialog(this, "Erreur lors de la lecture du fichier XML", "Erreur", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		this.nomFichierOuvert.setText(this.fichierXML);
 		PanelTravail nouveauPanel = new PanelTravail(this);
+		this.panelStructure.afficherArborescenceXml(fichier);
+		PanelTravail nouveauPanel = new PanelTravail();
 		nouveauPanel.setDiagramme(this.ctrl.getDiagramme());
 		this.changerPanel(nouveauPanel);
 	}

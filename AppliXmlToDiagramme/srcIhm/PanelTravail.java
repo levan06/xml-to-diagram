@@ -19,6 +19,7 @@ public class PanelTravail extends JPanel
 	private final Map<ClasseUML, Rectangle> boitesClasses;
 	private ClasseUML classeSelectionnee;
 	private FrameAppli frameMere;
+	private Point decalageSouris;
 
 	public PanelTravail(FrameAppli frameMere)
 	{
@@ -62,12 +63,33 @@ public class PanelTravail extends JPanel
 					Rectangle rect = boitesClasses.get(c);
 					if (rect != null && rect.contains(clic)) {
 						classeSelectionnee = c;
+						decalageSouris = new Point(clic.x - rect.x, clic.y - rect.y);
+						System.out.println("Clic sur la classe : " + c.getNom()
+								+ " en (" + clic.x + ", " + clic.y + ")");
 						break;
 					}
 				}
 
 				if (classeSelectionnee != null) { frameMere.setClasse(classeSelectionnee); }
 
+				if (classeSelectionnee == null) decalageSouris = null;
+				repaint();
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				decalageSouris = null;
+			}
+		});
+
+		addMouseMotionListener(new MouseAdapter() {
+			@Override
+			public void mouseDragged(MouseEvent e) {
+				if (classeSelectionnee == null || decalageSouris == null) return;
+
+				int x = e.getX() - decalageSouris.x;
+				int y = e.getY() - decalageSouris.y;
+				classeSelectionnee.setPosition(x, y);
 				repaint();
 			}
 		});

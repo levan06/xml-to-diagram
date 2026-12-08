@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "diagramme.dtd">
+
 <diagramme>
     <classe nom="Personne" x="100" y="100">
         <attribut nom="nom" type="String" visibilite="-"/>

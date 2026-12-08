@@ -1,11 +1,41 @@
-<!ELEMENT diagramme (classe*, relation*)>
-<!ELEMENT classe (attribut*, methode*)>
-<!ATTLIST classe nom CDATA #REQUIRED x CDATA #IMPLIED y CDATA #IMPLIED>
+<!--
+    Format XML utilise par LecteurXML pour decrire un diagramme UML.
+    Un diagramme peut etre vide. Les positions sont facultatives :
+    LecteurXML les initialise a 0 lorsqu'elles sont absentes ou invalides.
+-->
+<!ELEMENT diagramme (classe | relation)*>
+
+<!-- Les attributs et methodes peuvent etre melanges ; le lecteur les recupere separement. -->
+<!ELEMENT classe (attribut | methode)*>
+<!ATTLIST classe
+    nom CDATA #REQUIRED
+    x CDATA #IMPLIED
+    y CDATA #IMPLIED
+>
+
 <!ELEMENT attribut EMPTY>
-<!ATTLIST attribut nom CDATA #REQUIRED type CDATA #REQUIRED visibilite CDATA #IMPLIED>
+<!ATTLIST attribut
+    nom CDATA #REQUIRED
+    type CDATA #REQUIRED
+    visibilite CDATA #IMPLIED
+>
+
 <!ELEMENT methode (parametre*)>
-<!ATTLIST methode nom CDATA #REQUIRED retour CDATA #IMPLIED visibilite CDATA #IMPLIED>
+<!ATTLIST methode
+    nom CDATA #REQUIRED
+    retour CDATA #IMPLIED
+    visibilite CDATA #IMPLIED
+>
+
 <!ELEMENT parametre EMPTY>
-<!ATTLIST parametre nom CDATA #REQUIRED type CDATA #REQUIRED>
+<!ATTLIST parametre
+    nom CDATA #REQUIRED
+    type CDATA #REQUIRED
+>
+
 <!ELEMENT relation EMPTY>
-<!ATTLIST relation type CDATA #REQUIRED source CDATA #REQUIRED cible CDATA #REQUIRED>
+<!ATTLIST relation
+    type (ASSOCIATION | HERITAGE | AGREGATION | COMPOSITION | DEPENDANCE) #REQUIRED
+    source CDATA #REQUIRED
+    cible CDATA #REQUIRED
+>
