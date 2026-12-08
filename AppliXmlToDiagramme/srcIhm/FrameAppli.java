@@ -1,6 +1,7 @@
 package AppliXmlToDiagramme.srcIhm;
 
 import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
+import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import java.awt.*;
 import javax.swing.*;
 
@@ -32,7 +33,7 @@ public class FrameAppli extends JFrame
 		this.setLocationRelativeTo(null);              //Pour faire appraitre la frame au millieu de l'écran.
 		
 		this.ctrl            = ctrl;
-		this.panel           = new PanelTravail();
+		this.panel           = new PanelTravail(this);
 		this.panelTop        = new PanelTop(this);
 		this.panelPropriete  = new PanelPropriete(this);
 		this.panelStructure  = new PanelStructure(this);
@@ -88,10 +89,16 @@ public class FrameAppli extends JFrame
 			return;
 		}
 		this.nomFichierOuvert.setText(this.fichierXML);
+		PanelTravail nouveauPanel = new PanelTravail(this);
 		this.panelStructure.afficherArborescenceXml(fichier);
 		PanelTravail nouveauPanel = new PanelTravail();
 		nouveauPanel.setDiagramme(this.ctrl.getDiagramme());
 		this.changerPanel(nouveauPanel);
+	}
+
+	public void setClasse( ClasseUML classe )
+	{
+		this.panelPropriete.setClasse(classe);
 	}
 	
 	public static void main(String[] args)

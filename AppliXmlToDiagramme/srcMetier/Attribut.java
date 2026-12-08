@@ -14,4 +14,5 @@ public class Attribut {
     public String  getVisibilite() { return visibilite; }
     public Boolean equals(Attribut attribut) { return this.nom == attribut.getNom() &&
                                                       this.type == attribut.getType() ? false : true; }
+    public String toString() { return "" + this.visibilite + " : " + this.nom + " : " + this.type;}
 }

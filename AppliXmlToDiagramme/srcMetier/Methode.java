@@ -19,4 +19,5 @@ public class Methode {
     public List<Parametre> getParametres() { return parametres; }
     public Boolean equals(Methode methode) { return this.nom    == methode.getNom() &&
                                                     this.retour == methode.getRetour() ? false : true; }
+    public String toString() { return this.visibilite + " " + this.nom + this.parametres + " : " + this.retour; }
 }

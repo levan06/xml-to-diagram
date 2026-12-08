@@ -18,15 +18,16 @@ public class PanelTravail extends JPanel
 	private Diagramme diagramme;
 	private final Map<ClasseUML, Rectangle> boitesClasses;
 	private ClasseUML classeSelectionnee;
+	private FrameAppli frameMere;
 	private Point decalageSouris;
 
-
-	public PanelTravail()
+	public PanelTravail(FrameAppli frameMere)
 	{
 		super(new GridBagLayout());
 		setBackground(new Color(245, 247, 250));
 
 		this.boitesClasses = new HashMap<>();
+		this.frameMere     = frameMere;
 
 		JPanel carte = new JPanel();
 		carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
@@ -69,9 +70,7 @@ public class PanelTravail extends JPanel
 					}
 				}
 
-				if (classeSelectionnee == null) {
-					System.out.println("Clic dans le vide en (" + clic.x + ", " + clic.y + ")");
-				}
+				if (classeSelectionnee != null) { frameMere.setClasse(classeSelectionnee); }
 
 				if (classeSelectionnee == null) decalageSouris = null;
 				repaint();
