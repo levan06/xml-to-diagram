@@ -75,7 +75,7 @@ public class PanelStructure extends JPanel
 			Document doc = builder.parse(fichier);
 			doc.getDocumentElement().normalize();
 
-			DefaultMutableTreeNode racine = construireNoeud(doc.getDocumentElement());
+			DefaultMutableTreeNode racine = this.construireNoeud(doc.getDocumentElement());
 			this.treeArbreXml.setModel(new DefaultTreeModel(racine));
 		}
 		catch (Exception ex)

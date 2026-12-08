@@ -23,21 +23,38 @@ public class PanelPropriete extends JPanel implements ActionListener
 	private JPanel pnlEntete;
 	private JLabel lblTitre;
 
-	private JPanel pnlHaut;
+	private JPanel pnlCreationAttribut;
 	private JPanel pnlPropriete;
 	private JLabel lblPropriete;
 
-	private JPanel pnlNom;
-	private JLabel lblNom;
-	private JTextField txtNom;
+	private JPanel pnlNomAttribut;
+	private JLabel lblNomAttribut;
+	private JTextField txtNomAttribut;
+
+	private JPanel pnlNomMethode;
+	private JLabel lblNomMethode;
+	private JTextField txtNomMethode;
+
+	private JPanel pnlCreationMethode;
+	private JPanel pnlParametres;
+	private JLabel lblParametres;
+	private JTextField txtParametres;
 
 	private JPanel pnlType;
 	private JLabel lblType;
-	private JComboBox<String> cbType;
+	private JTextField cbType;
 
-	private JPanel pnlVisibilite;
-	private JLabel lblVisibilite;
-	private JComboBox<String> cbVisibilite;
+	private JPanel pnlReturnType;
+	private JLabel lblReturnType;
+	private JTextField cbReturnType;
+
+	private JPanel pnlVisibiliteAttribut;
+	private JLabel lblVisibiliteAttribut;
+	private JComboBox<String> cbVisibiliteAttribut;
+
+	private JPanel pnlVisibiliteMethode;
+	private JLabel lblVisibiliteMethode;
+	private JComboBox<String> cbVisibiliteMethode;
 
 	private JPanel pnlAttributs;
 	private JLabel lblAttributs;
@@ -49,11 +66,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 	private DefaultListModel<Methode> modeleMethodes;
 	private JList<Methode> listeMethodes;
 
-	private JPanel pnlBtnAttribut;
+	private JPanel  pnlBtnAttribut;
 	private JButton btnAjouterAttribut;
 	private JButton btnSupprimerAttribut;
 
-	private JPanel pnlBtnMethode;
+	private JPanel  pnlBtnMethode;
 	private JButton btnAjouterMethode;
 	private JButton btnSupprimerMethode;
 
@@ -70,30 +87,50 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		this.pnlEntete = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 
-		this.pnlHaut = new JPanel(new GridLayout(4, 1, 4, 4));
+		this.pnlCreationAttribut = new JPanel(new GridLayout(4, 1, 4, 4));
 
 		this.pnlPropriete = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblPropriete = new JLabel("Classe :");
 		this.pnlPropriete.add(this.lblPropriete);
 
-		this.pnlNom = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-		this.lblNom = new JLabel("Nom :       ");
-		this.txtNom = new JTextField(10);
+		this.pnlNomAttribut = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.lblNomAttribut = new JLabel("Nom :       ");
+		this.txtNomAttribut = new JTextField(10);
 
 		this.pnlType = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblType = new JLabel("Type :      ");
-		this.cbType = new JComboBox<>(new String[]{"String", "int", "boolean"});
+		this.cbType = new JTextField(10);
+		this.cbType.setText("String");
 
-		this.pnlVisibilite = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-		this.lblVisibilite = new JLabel("Visibilité :");
+		this.pnlVisibiliteAttribut = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.lblVisibiliteAttribut = new JLabel("Visibilité :");
 		String[] options = { "Public", "Private", "Protected" };
-		this.cbVisibilite = new JComboBox<>(options);
+		this.cbVisibiliteAttribut = new JComboBox<>(options);
 
 		this.pnlAttributs = new JPanel(new BorderLayout(4, 4));
 
 		this.lblAttributs = new JLabel("Attributs");
 		this.modeleAttributs = new DefaultListModel<>();
 		this.listeAttributs = new JList<>(this.modeleAttributs);
+
+		this.pnlCreationMethode = new JPanel(new GridLayout(4, 1, 4, 4));
+
+		this.pnlNomMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.lblNomMethode = new JLabel("Nom :       ");
+		this.txtNomMethode = new JTextField(10);
+
+		this.pnlVisibiliteMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.lblVisibiliteMethode = new JLabel("Visibilité :");
+		this.cbVisibiliteMethode = new JComboBox<>(options);
+
+		this.pnlParametres = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.lblParametres = new JLabel("Paramètres ( séparés par des virgules ) : ");
+		this.txtParametres = new JTextField(10);
+
+		this.pnlReturnType = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.lblReturnType = new JLabel("Type de retour :");
+		this.cbReturnType = new JTextField(10);
+		this.cbReturnType.setText("String");
 
 		this.pnlMethodes = new JPanel(new BorderLayout(4, 4));
 
@@ -111,19 +148,39 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		this.pnlEntete.add(this.lblTitre);
 
-		this.pnlNom.add(this.lblNom);
-		this.pnlNom.add(this.txtNom);
+		this.pnlNomAttribut.add(this.lblNomAttribut);
+		this.pnlNomAttribut.add(this.txtNomAttribut);
 
 		this.pnlType.add(this.lblType);
 		this.pnlType.add(this.cbType);
 
-		this.pnlVisibilite.add(this.lblVisibilite);
-		this.pnlVisibilite.add(this.cbVisibilite);
+		this.pnlVisibiliteAttribut.add(this.lblVisibiliteAttribut);
+		this.pnlVisibiliteAttribut.add(this.cbVisibiliteAttribut);
 
-		this.pnlHaut.add(this.pnlPropriete);
-		this.pnlHaut.add(this.pnlNom);
-		this.pnlHaut.add(this.pnlType);
-		this.pnlHaut.add(this.pnlVisibilite);
+		this.pnlNomMethode.add(this.lblNomMethode);
+		this.pnlNomMethode.add(this.txtNomMethode);
+
+		this.pnlParametres.add(this.lblParametres);
+		this.pnlParametres.add(this.txtParametres);
+
+		this.pnlReturnType.add(this.lblReturnType);
+		this.pnlReturnType.add(this.cbReturnType);
+
+		this.pnlVisibiliteAttribut.add(this.lblVisibiliteAttribut);
+		this.pnlVisibiliteAttribut.add(this.cbVisibiliteAttribut);
+
+		this.pnlVisibiliteMethode.add(this.lblVisibiliteMethode);
+		this.pnlVisibiliteMethode.add(this.cbVisibiliteMethode);
+
+		this.pnlCreationAttribut.add(this.pnlPropriete);
+		this.pnlCreationAttribut.add(this.pnlNomAttribut);
+		this.pnlCreationAttribut.add(this.pnlType);
+		this.pnlCreationAttribut.add(this.pnlVisibiliteAttribut);
+
+		this.pnlCreationMethode.add(this.pnlNomMethode);
+		this.pnlCreationMethode.add(this.pnlVisibiliteMethode);
+		this.pnlCreationMethode.add(this.pnlParametres);
+		this.pnlCreationMethode.add(this.pnlReturnType);
 
 		this.pnlBtnAttribut.add(this.btnAjouterAttribut);
 		this.pnlBtnAttribut.add(this.btnSupprimerAttribut);
@@ -139,10 +196,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlMethodes.add(new JScrollPane(this.listeMethodes), BorderLayout.CENTER);
 		this.pnlMethodes.add(this.pnlBtnMethode, BorderLayout.SOUTH);
 
-		JPanel pnlCentre = new JPanel(new GridLayout(3, 1, 0, 8));
-		pnlCentre.add(this.pnlHaut, BorderLayout.NORTH);
-		pnlCentre.add(this.pnlAttributs, BorderLayout.CENTER);
-		pnlCentre.add(this.pnlMethodes, BorderLayout.SOUTH);
+		JPanel pnlCentre = new JPanel(new GridLayout(4, 1, 0, 8));
+		pnlCentre.add(this.pnlCreationAttribut);
+		pnlCentre.add(this.pnlAttributs       );
+		pnlCentre.add(this.pnlCreationMethode );
+		pnlCentre.add(this.pnlMethodes        );
 
 		this.add(this.pnlEntete, BorderLayout.NORTH);
 		this.add(pnlCentre, BorderLayout.CENTER);
@@ -157,9 +215,9 @@ public class PanelPropriete extends JPanel implements ActionListener
 	{
 		if (e.getSource() == this.btnAjouterAttribut)
 		{
-			String nom = this.txtNom.getText().trim();
-			String type = (String) this.cbType.getSelectedItem();
-			String visibilite = (String) this.cbVisibilite.getSelectedItem();
+			String nom = this.txtNomAttribut.getText().trim();
+			String type = this.cbType.getText().trim();
+			String visibilite = (String) this.cbVisibiliteAttribut.getSelectedItem();
 			switch (visibilite) {
 				case "Public":
 					visibilite = "+";
@@ -179,25 +237,47 @@ public class PanelPropriete extends JPanel implements ActionListener
 			{
 				Attribut attribut = new Attribut(nom, type,visibilite);
 				this.modeleAttributs.addElement(attribut);
-				this.txtNom.setText("");
-				this.cbType.setSelectedIndex(0);
-				this.cbVisibilite.setSelectedIndex(0);
+				this.txtNomAttribut.setText("");
+				this.cbType.setText("String");
+				this.cbVisibiliteAttribut.setSelectedIndex(0);
 			}
 		}
 
 		if (e.getSource() == this.btnAjouterMethode)
 		{
-			String nom = this.txtNom.getText().trim();
-			String type = (String) this.cbType.getSelectedItem();
-			String visibilite = (String) this.cbVisibilite.getSelectedItem();
+			String nom = this.txtNomMethode.getText().trim();
+			String type = this.cbReturnType.getText().trim();
+			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
+			String parametresText = this.txtParametres.getText().trim();
+			/*
+			List<String> parametres = new ArrayList<>();
+			for (String parametre : parametresText.split(",")) {
+				parametres.add(parametre.trim());
+			}
+			*/
+
+			switch (visibilite) {
+				case "Public":
+					visibilite = "+";
+					break;
+				case "Private":
+					visibilite = "-";
+					break;
+				case "Protected":
+					visibilite = "#";
+					break;
+				default:
+					visibilite = "";
+					break;
+			}
 
 			if (!nom.isEmpty())
 			{
-				Methode methode = new Methode(nom, type,visibilite);
+				Methode methode = new Methode(nom, type, visibilite);
 				this.modeleMethodes.addElement(methode);
-				this.txtNom.setText("");
-				this.cbType.setSelectedIndex(0);
-				this.cbVisibilite.setSelectedIndex(0);
+				this.txtNomMethode.setText("");
+				this.cbReturnType.setText("String");
+				this.cbVisibiliteMethode.setSelectedIndex(0);
 			}
 		}
 
