@@ -3,35 +3,35 @@
 <!ELEMENT classe (attribut | methode)*>
 <!ATTLIST classe
     nom CDATA #REQUIRED
-    x CDATA #IMPLIED
-    y CDATA #IMPLIED
+    x   CDATA #IMPLIED
+    y   CDATA #IMPLIED
 >
 
 <!ELEMENT attribut EMPTY>
 <!ATTLIST attribut
-    nom CDATA #REQUIRED
-    type CDATA #REQUIRED
+    nom        CDATA #REQUIRED
+    type       CDATA #REQUIRED
     visibilite CDATA #IMPLIED
 >
 
 <!ELEMENT methode (parametre*)>
 <!ATTLIST methode
-    nom CDATA #REQUIRED
-    retour CDATA #IMPLIED
+    nom        CDATA #REQUIRED
+    retour     CDATA #IMPLIED
     visibilite CDATA #IMPLIED
 >
 
 <!ELEMENT parametre EMPTY>
 <!ATTLIST parametre
-    nom CDATA #REQUIRED
+    nom  CDATA #REQUIRED
     type CDATA #REQUIRED
 >
 
 <!ELEMENT relation EMPTY>
 <!ATTLIST relation
-    type (ASSOCIATION | HERITAGE | IMPLEMENTATION) #REQUIRED
-    source CDATA #REQUIRED
-    cible CDATA #REQUIRED
-    multipliciteSource CDATA #IMPLIED
-    multipliciteCible CDATA #IMPLIED
+    type   (ASSOCIATION | HERITAGE | IMPLEMENTATION) #REQUIRED
+    source CDATA                                     #REQUIRED
+    cible  CDATA                                     #REQUIRED
+    multipliciteSource ( "*" | "1" | "0" | "1..*")   #IMPLIED
+    multipliciteCible  ( "*" | "1" | "0" | "1..*")   #IMPLIED
 >
