@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Classe représentée dans le diagramme. */
-public class ClasseUML
+public class ClasseUML implements ElementDiagramme
 {
     private String nom;
     private int x;
@@ -14,6 +14,7 @@ public class ClasseUML
 
     public ClasseUML(String nom) { this.nom = nom; }
 
+	@Override
     public String getNom() { return nom; }
     public int getX() { return x; }
     public int getY() { return y; }
