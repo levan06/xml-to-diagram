@@ -1,10 +1,14 @@
 package AppliXmlToDiagramme.srcControleur;
 
+import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
+import AppliXmlToDiagramme.srcMetier.Methode;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JFileChooser;
 
 /** Coordonne les actions principales de l'application. */
@@ -12,6 +16,7 @@ public class ControleurPrincipal
 {
 	private File fichierCourant;
 	private Diagramme diagramme;
+	private int classeSelectionnee = -1;
 
 	public ControleurPrincipal()
 	{
@@ -56,11 +61,97 @@ public class ControleurPrincipal
 		this.diagramme.ajouterClasse(classe);
 	}
 
-	public Diagramme getDiagramme() { return diagramme; }
+	public int getNombreClasses()
+	{
+		return this.diagramme == null ? 0 : this.diagramme.getClasses().size();
+	}
 
-	public Diagramme chargerDiagramme(File fichier)
+	public String getNomClasse(int index)
+	{
+		return this.classe(index).getNom();
+	}
+
+	public int getXClasse(int index)
+	{
+		return this.classe(index).getX();
+	}
+
+	public int getYClasse(int index)
+	{
+		return this.classe(index).getY();
+	}
+
+	public void deplacerClasse(int index, int x, int y)
+	{
+		this.classe(index).setPosition(x, y);
+	}
+
+	public List<String> getAttributsClasse(int index)
+	{
+		List<String> attributs = new ArrayList<>();
+		for (Attribut attribut : this.classe(index).getAttributs())
+		{
+			attributs.add(attribut.toString());
+		}
+		return attributs;
+	}
+
+	public List<String> getMethodesClasse(int index)
+	{
+		List<String> methodes = new ArrayList<>();
+		for (Methode methode : this.classe(index).getMethodes())
+		{
+			methodes.add(methode.toString());
+		}
+		return methodes;
+	}
+
+	public void selectionnerClasse(int index)
+	{
+		this.classe(index);
+		this.classeSelectionnee = index;
+	}
+
+	public int getClasseSelectionnee()
+	{
+		return this.classeSelectionnee;
+	}
+
+	public int getNombreRelations()
+	{
+		return this.diagramme == null ? 0 : this.diagramme.getRelations().size();
+	}
+
+	public int getIndexClasseSourceRelation(int relationIndex)
+	{
+		return this.diagramme.getClasses().indexOf(
+			this.diagramme.getRelations().get(relationIndex).getSource().getClasse());
+	}
+
+	public int getIndexClasseCibleRelation(int relationIndex)
+	{
+		return this.diagramme.getClasses().indexOf(
+			this.diagramme.getRelations().get(relationIndex).getCible().getClasse());
+	}
+
+	public String getTypeRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getType().toString();
+	}
+
+	private ClasseUML classe(int index)
+	{
+		if (this.diagramme == null || index < 0 || index >= this.diagramme.getClasses().size())
+		{
+			throw new IllegalArgumentException("Indice de classe invalide : " + index);
+		}
+		return this.diagramme.getClasses().get(index);
+	}
+
+	public boolean chargerDiagramme(File fichier)
 	{
 		this.diagramme = new LecteurXML(fichier).lireDiagramme();
-		return this.diagramme;
+		this.classeSelectionnee = -1;
+		return this.diagramme != null;
 	}
 }

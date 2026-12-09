@@ -1,7 +1,6 @@
 package AppliXmlToDiagramme.srcIhm;
 
 import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
-import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import java.awt.*;
 import javax.swing.*;
 
@@ -83,21 +82,29 @@ public class FrameAppli extends JFrame
 		java.io.File fichier = this.ctrl.ouvrir(this);
 		if (fichier == null) return;
 			this.fichierXML = fichier.getName();
-		if (this.ctrl.chargerDiagramme(fichier) == null)
+		if (!this.ctrl.chargerDiagramme(fichier))
 		{
+				this.panelPropriete.setClasse(-1);
+				this.panel.repaint();
 			JOptionPane.showMessageDialog(this, "Erreur lors de la lecture du fichier XML", "Erreur", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 		this.nomFichierOuvert.setText(this.fichierXML);
 		this.panelStructure.afficherArborescenceXml(fichier);
 		PanelTravail nouveauPanel = new PanelTravail(this);
-		nouveauPanel.setDiagramme(this.ctrl.getDiagramme());
+		nouveauPanel.rafraichir();
 		this.changerPanel(nouveauPanel);
 	}
 
-	public void setClasse( ClasseUML classe )
+	public void setClasse(int indexClasse)
 	{
-		this.panelPropriete.setClasse(classe);
+		this.ctrl.selectionnerClasse(indexClasse);
+		this.panelPropriete.setClasse(indexClasse);
+	}
+
+	public int getClasseSelectionnee()
+	{
+		return this.ctrl.getClasseSelectionnee();
 	}
 	
 	public static void main(String[] args)
