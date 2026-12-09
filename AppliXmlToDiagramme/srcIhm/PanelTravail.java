@@ -73,6 +73,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			{
 				this.classeSelectionnee = i;
 				this.decalageSouris = new Point((int) Math.round(xLogique - rect.x), (int) Math.round(yLogique - rect.y));
+				this.frameMere.afficherProprietes();
 				break;
 			}
 		}
@@ -84,6 +85,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		else
 		{
 			this.decalageSouris = null;
+			this.frameMere.cacherProprietes();
 		}
 		repaint();
 	}

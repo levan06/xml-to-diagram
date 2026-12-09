@@ -35,6 +35,7 @@ public class FrameAppli extends JFrame
 		this.panel           = new PanelTravail(this);
 		this.panelTop        = new PanelTop(this);
 		this.panelPropriete  = new PanelPropriete(this);
+		this.panelPropriete.setVisible(false);
 		this.panelStructure  = new PanelStructure(this);
 		
 		this.setJMenuBar      ( new MaBarreMenu(this) );
@@ -76,7 +77,17 @@ public class FrameAppli extends JFrame
 		this.revalidate();
 		this.repaint();
 	}
-	
+
+	public void afficherProprietes()
+	{
+		this.panelPropriete.setVisible(true);
+	}
+
+	public void cacherProprietes()
+	{
+		this.panelPropriete.setVisible(false);
+	}
+
 	public void lireXml()
 	{
 		java.io.File fichier = this.ctrl.ouvrir(this);
