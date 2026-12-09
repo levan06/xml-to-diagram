@@ -216,11 +216,9 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String type = this.cbType.getText().trim();
 			String visibiliteTexte = (String) this.cbVisibiliteAttribut.getSelectedItem();
 
-			if (!nom.isEmpty() && this.frameMere.getClasseSelectionnee() >= 0)
+			if (!nom.isEmpty())
 			{
-				this.frameMere.getCtrl().ajouterAttributClasse(this.frameMere.getClasseSelectionnee(), nom, type, visibiliteTexte);
-				this.setClasse(this.frameMere.getClasseSelectionnee());
-				this.frameMere.getPanel().repaint();
+				this.modeleAttributs.addElement(formaterAttribut(nom, type, visibiliteTexte));
 				this.txtNomAttribut.setText("");
 				this.cbType.setText("String");
 				this.cbVisibiliteAttribut.setSelectedIndex(0);
@@ -235,11 +233,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (!nom.isEmpty())
 			{
-				int classeIndex = this.frameMere.getClasseSelectionnee();
-				if (classeIndex < 0) return;
-				this.frameMere.getCtrl().ajouterMethodeClasse(classeIndex, nom, type, visibilite);
-				this.setClasse(classeIndex);
-				this.frameMere.getPanel().repaint();
+				this.modeleMethodes.addElement(formaterMethode(nom, type, visibilite));
 				this.txtNomMethode.setText("");
 				this.cbReturnType.setText("String");
 				this.cbVisibiliteMethode.setSelectedIndex(0);
@@ -252,10 +246,12 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
-				int classeIndex = this.frameMere.getClasseSelectionnee();
-				this.frameMere.getCtrl().supprimerAttributClasse(classeIndex, index);
-				this.setClasse(classeIndex);
-				this.frameMere.getPanel().repaint();
+				this.modeleAttributs.remove(index);
+				int nouvelleTaille = this.modeleAttributs.getSize();
+				if (nouvelleTaille > 0)
+				{
+					this.listeAttributs.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
+				}
 			}
 		}
 
@@ -265,20 +261,52 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
-				int classeIndex = this.frameMere.getClasseSelectionnee();
-				this.frameMere.getCtrl().supprimerMethodeClasse(classeIndex, index);
-				this.setClasse(classeIndex);
-				this.frameMere.getPanel().repaint();
+				this.modeleMethodes.remove(index);
+				int nouvelleTaille = this.modeleMethodes.getSize();
+				if (nouvelleTaille > 0)
+				{
+					this.listeMethodes.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
+				}
 			}
 		}
 	}
 
+	private String formaterAttribut(String nom, String type, String visibilite)
+	{
+		String valeurVisibilite;
+		switch (visibilite)
+		{
+			case "Public": valeurVisibilite = "PUBLIQUE"; break;
+			case "Private": valeurVisibilite = "PRIVEE"; break;
+			case "Protected": valeurVisibilite = "PROTEGEE"; break;
+			default: valeurVisibilite = "PAQUETAGE"; break;
+		}
+		return valeurVisibilite + " " + nom + " : " + type;
+	}
+
+	private String formaterMethode(String nom, String type, String visibilite)
+	{
+		String symbole;
+		switch (visibilite)
+		{
+			case "Public": symbole = "+"; break;
+			case "Private": symbole = "-"; break;
+			case "Protected": symbole = "#"; break;
+			default: symbole = ""; break;
+		}
+		return symbole + " " + nom + "() : " + type;
+	}
+
 	public void setClasse(int indexClasse)
 	{
-		if (indexClasse < 0 || indexClasse >= this.frameMere.getCtrl().getNombreClasses()) return;
-
 		this.modeleAttributs.clear();
 		this.modeleMethodes.clear();
+
+		if (indexClasse < 0 || indexClasse >= this.frameMere.getCtrl().getNombreClasses())
+		{
+			this.lblPropriete.setText("Classe :");
+			return;
+		}
 
 		this.lblPropriete.setText("Classe : " + this.frameMere.getCtrl().getNomClasse(indexClasse));
 

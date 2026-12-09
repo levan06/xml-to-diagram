@@ -4,7 +4,6 @@ import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Methode;
-import AppliXmlToDiagramme.srcMetier.Visibilite;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.io.File;
@@ -64,7 +63,7 @@ public class ControleurPrincipal
 
 	public int getNombreClasses()
 	{
-		return this.diagramme.getClasses().size();
+		return this.diagramme == null ? 0 : this.diagramme.getClasses().size();
 	}
 
 	public String getNomClasse(int index)
@@ -107,26 +106,6 @@ public class ControleurPrincipal
 		return methodes;
 	}
 
-	public void ajouterAttributClasse(int index, String nom, String type, String visibilite)
-	{
-		this.classe(index).getAttributs().add(new Attribut(nom, type, convertirVisibilite(visibilite)));
-	}
-
-	public void ajouterMethodeClasse(int index, String nom, String type, String visibilite)
-	{
-		this.classe(index).getMethodes().add(new Methode(nom, type, symboleVisibilite(visibilite)));
-	}
-
-	public void supprimerAttributClasse(int classeIndex, int attributIndex)
-	{
-		this.classe(classeIndex).getAttributs().remove(attributIndex);
-	}
-
-	public void supprimerMethodeClasse(int classeIndex, int methodeIndex)
-	{
-		this.classe(classeIndex).getMethodes().remove(methodeIndex);
-	}
-
 	public void selectionnerClasse(int index)
 	{
 		this.classe(index);
@@ -140,7 +119,7 @@ public class ControleurPrincipal
 
 	public int getNombreRelations()
 	{
-		return this.diagramme.getRelations().size();
+		return this.diagramme == null ? 0 : this.diagramme.getRelations().size();
 	}
 
 	public int getIndexClasseSourceRelation(int relationIndex)
@@ -162,38 +141,17 @@ public class ControleurPrincipal
 
 	private ClasseUML classe(int index)
 	{
-		if (index < 0 || index >= this.diagramme.getClasses().size())
+		if (this.diagramme == null || index < 0 || index >= this.diagramme.getClasses().size())
 		{
 			throw new IllegalArgumentException("Indice de classe invalide : " + index);
 		}
 		return this.diagramme.getClasses().get(index);
 	}
 
-	private Visibilite convertirVisibilite(String texte)
-	{
-		if ("Public".equals(texte) || "+".equals(texte)) return Visibilite.PUBLIQUE;
-		if ("Private".equals(texte) || "-".equals(texte)) return Visibilite.PRIVEE;
-		if ("Protected".equals(texte) || "#".equals(texte)) return Visibilite.PROTEGEE;
-		return Visibilite.PAQUETAGE;
-	}
-
-	private String symboleVisibilite(String texte)
-	{
-		if ("Public".equals(texte)) return "+";
-		if ("Private".equals(texte)) return "-";
-		if ("Protected".equals(texte)) return "#";
-		return "";
-	}
-
 	public boolean chargerDiagramme(File fichier)
 	{
-		Diagramme diagrammeCharge = new LecteurXML(fichier).lireDiagramme();
-		if (diagrammeCharge == null)
-		{
-			return false;
-		}
-		this.diagramme = diagrammeCharge;
+		this.diagramme = new LecteurXML(fichier).lireDiagramme();
 		this.classeSelectionnee = -1;
-		return true;
+		return this.diagramme != null;
 	}
 }

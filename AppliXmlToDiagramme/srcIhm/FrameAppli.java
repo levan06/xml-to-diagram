@@ -84,6 +84,8 @@ public class FrameAppli extends JFrame
 			this.fichierXML = fichier.getName();
 		if (!this.ctrl.chargerDiagramme(fichier))
 		{
+				this.panelPropriete.setClasse(-1);
+				this.panel.repaint();
 			JOptionPane.showMessageDialog(this, "Erreur lors de la lecture du fichier XML", "Erreur", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
