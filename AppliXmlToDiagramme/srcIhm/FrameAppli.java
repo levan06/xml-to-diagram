@@ -92,6 +92,7 @@ public class FrameAppli extends JFrame
 		java.io.File fichier = this.ctrl.ouvrir(this);
 		if (fichier == null) return;
 			this.fichierXML = fichier.getName();
+			this.panelPropriete.setVisible(false);
 		if (!this.ctrl.chargerDiagramme(fichier))
 		{
 				this.panelPropriete.setClasse(-1);
