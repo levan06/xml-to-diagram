@@ -28,8 +28,7 @@ public class FrameAppli extends JFrame
 	{
 		this.setTitle   ("XmlToDiagram");
 		this.setMinimumSize(new Dimension(900, 600));
-		this.setSize(900, 600);
-		this.setLocationRelativeTo(null);              //Pour faire appraitre la frame au millieu de l'écran.
+		this.setExtendedState(JFrame.MAXIMIZED_BOTH);
 		
 		this.ctrl            = ctrl;
 		this.panel           = new PanelTravail(this);
