@@ -1,24 +1,38 @@
-<!ELEMENT diagramme (classe | relation)*>
+<?xml version="1.0" encoding="UTF-8"?>
+<!ELEMENT diagramme ((classe | relation)*)>
 
-<!ELEMENT classe (attribut | methode)*>
+<!ELEMENT classe (stereotype*, propriete*, attribut*, methode*)>
 <!ATTLIST classe
+    nom        CDATA                                                        #REQUIRED
+    x          CDATA                                                        #IMPLIED
+    y          CDATA                                                        #IMPLIED
+    visibilite (public | private | protected | package) "public"
+>
+
+<!ELEMENT stereotype EMPTY>
+<!ATTLIST stereotype
     nom CDATA #REQUIRED
-    x   CDATA #IMPLIED
-    y   CDATA #IMPLIED
 >
 
-<!ELEMENT attribut EMPTY>
+<!ELEMENT propriete EMPTY>
+<!ATTLIST propriete
+    nom    CDATA #REQUIRED
+    valeur CDATA #IMPLIED
+>
+
+<!ELEMENT attribut (stereotype*, propriete*)>
 <!ATTLIST attribut
-    nom        CDATA #REQUIRED
-    type       CDATA #REQUIRED
-    visibilite CDATA #IMPLIED
+    nom          CDATA                                                        #REQUIRED
+    type         CDATA                                                        #REQUIRED
+    multiplicite CDATA                                                        #IMPLIED
+    visibilite   (public | private | protected | package) "public"
 >
 
-<!ELEMENT methode (parametre*)>
+<!ELEMENT methode (stereotype*, propriete*, parametre*)>
 <!ATTLIST methode
-    nom        CDATA #REQUIRED
-    retour     CDATA #IMPLIED
-    visibilite CDATA #IMPLIED
+    nom        CDATA                                                        #REQUIRED
+    retour     CDATA                                                        #IMPLIED
+    visibilite (public | private | protected | package) "private"
 >
 
 <!ELEMENT parametre EMPTY>
@@ -27,11 +41,11 @@
     type CDATA #REQUIRED
 >
 
-<!ELEMENT relation EMPTY>
+<!ELEMENT relation (stereotype*, propriete*)>
 <!ATTLIST relation
-    type   (ASSOCIATION | HERITAGE | IMPLEMENTATION) #REQUIRED
-    source CDATA                                     #REQUIRED
-    cible  CDATA                                     #REQUIRED
-    multipliciteSource ( "*" | "1" | "0" | "1..*")   #IMPLIED
-    multipliciteCible  ( "*" | "1" | "0" | "1..*")   #IMPLIED
+    type               (association | heritage | implementation) #REQUIRED
+    source             CDATA                                     #REQUIRED
+    cible              CDATA                                     #REQUIRED
+    multipliciteSource CDATA                                     #IMPLIED
+    multipliciteCible  CDATA                                     #IMPLIED
 >
