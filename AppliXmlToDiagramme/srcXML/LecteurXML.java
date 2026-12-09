@@ -16,6 +16,7 @@ import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Methode;
 import AppliXmlToDiagramme.srcMetier.Parametre;
 import AppliXmlToDiagramme.srcMetier.Relation;
+import AppliXmlToDiagramme.srcMetier.Stereotype;
 import AppliXmlToDiagramme.srcMetier.TypeRelation;
 import AppliXmlToDiagramme.srcMetier.Visibilite;
 import AppliXmlToDiagramme.srcMetier.Extremite;
@@ -145,6 +146,17 @@ public class LecteurXML {
 				ClasseUML classe = new ClasseUML(nom);
 				classe.setPosition(entier(elementClasse.getAttributeValue("x")), entier(elementClasse.getAttributeValue("y")));
 
+				// Les stéréotypes sont stockés sous la forme <stereotype nom="..."/>.
+				for (Element elementStereotype : elementClasse.getChildren("stereotype"))
+				{
+					Stereotype stereotype = stereotype(elementStereotype.getAttributeValue("nom"));
+					if (stereotype != null)
+					{
+						classe.setStereotype(stereotype);
+						break;
+					}
+				}
+				
 				// Boucle sur les attribut de la classe
 				for (Element element : elementClasse.getChildren("attribut"))
 				{
@@ -216,5 +228,23 @@ public class LecteurXML {
 		if ("#".equals(texte)) return Visibilite.PROTEGEE;
 		if ("~".equals(texte)) return Visibilite.PAQUETAGE;
 		return Visibilite.PUBLIQUE;
+	}
+
+	private Stereotype stereotype(String texte)
+	{
+		if (texte == null) return null;
+		String normalise = texte.trim().toLowerCase().replace("é", "e").replace("è", "e");
+		switch (normalise)
+		{
+			case "abstract": case "abstraite": case "abstrait": return Stereotype.ABSTRAITE;
+			case "interface": return Stereotype.INTERFACE;
+			case "enumeration": case "enum": return Stereotype.ENUMERATION;
+			case "entity": return Stereotype.ENTITY;
+			case "control": return Stereotype.CONTROL;
+			case "boundary": return Stereotype.BOUNDARY;
+			case "service": return Stereotype.SERVICE;
+			case "repository": return Stereotype.REPOSITORY;
+			default: return null;
+		}
 	}
 }

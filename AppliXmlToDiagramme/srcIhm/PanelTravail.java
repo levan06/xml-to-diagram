@@ -211,10 +211,13 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		for (int i = 0; i < nombreClasses; i++)
 		{
 			String nom = this.frameMere.getCtrl().getNomClasse(i);
+			String stereotype = this.frameMere.getCtrl().getStereotypeClasse(i);
 			java.util.List<String> attributs = this.frameMere.getCtrl().getAttributsClasse(i);
 			java.util.List<String> methodes = this.frameMere.getCtrl().getMethodesClasse(i);
-			int hauteur = 54 + attributs.size() * 22 + methodes.size() * 22;
-			int largeur = Math.max(190, mesures.stringWidth(nom) + 20);
+			int entete = stereotype.isEmpty() ? 30 : 48;
+			int hauteur = entete + 24 + attributs.size() * 22 + methodes.size() * 22;
+			int largeur = Math.max(250, mesures.stringWidth(nom) + 20);
+			if (!stereotype.isEmpty()) largeur = Math.max(largeur, mesures.stringWidth("«" + stereotype + "»") + 20);
 			for (String methode : methodes)
 			{
 				largeur = Math.max(largeur, mesures.stringWidth(methode) + 20);
@@ -253,6 +256,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		for (int i = 0; i < nombreClasses; i++)
 		{
 			String nom = this.frameMere.getCtrl().getNomClasse(i);
+			String stereotype = this.frameMere.getCtrl().getStereotypeClasse(i);
 			Rectangle boite = this.boitesClasses.get(i);
 			java.util.List<String> attributs = this.frameMere.getCtrl().getAttributsClasse(i);
 			java.util.List<String> methodes = this.frameMere.getCtrl().getMethodesClasse(i);
@@ -274,13 +278,22 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			g2.setStroke(new BasicStroke(1.5f));
 
 			int y = boite.y + 22;
+			if (!stereotype.isEmpty())
+			{
+				g2.setFont(getFont().deriveFont(Font.PLAIN, 12f));
+				FontMetrics fm = g2.getFontMetrics();
+				String libelle = "«" + stereotype + "»";
+				g2.drawString(libelle, boite.x + (boite.width - fm.stringWidth(libelle)) / 2, y);
+				y += 20;
+			}
 
 			g2.setFont(getFont().deriveFont(Font.BOLD));
 			g2.drawString(nom, boite.x + 10, y);
 			g2.setFont(getFont().deriveFont(Font.PLAIN));
-			g2.drawLine(boite.x, boite.y + 30, boite.x + boite.width, boite.y + 30);
+			int separateur = boite.y + (stereotype.isEmpty() ? 30 : 48);
+			g2.drawLine(boite.x, separateur, boite.x + boite.width, separateur);
 
-			y = boite.y + 48;
+			y = boite.y + (stereotype.isEmpty() ? 48 : 66);
 
 			for (String attribut : attributs)
 			{

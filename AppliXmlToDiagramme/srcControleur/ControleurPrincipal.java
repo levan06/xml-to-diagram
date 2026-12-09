@@ -4,6 +4,7 @@ import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Methode;
+import AppliXmlToDiagramme.srcMetier.Stereotype;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.io.File;
@@ -69,6 +70,12 @@ public class ControleurPrincipal
 	public String getNomClasse(int index)
 	{
 		return this.classe(index).getNom();
+	}
+
+	public String getStereotypeClasse(int index)
+	{
+		Stereotype stereotype = this.classe(index).getStereotype();
+		return stereotype == null ? "" : stereotype.getLibelle();
 	}
 
 	public int getXClasse(int index)
