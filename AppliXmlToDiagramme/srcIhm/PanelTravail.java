@@ -1,8 +1,5 @@
 package AppliXmlToDiagramme.srcIhm;
 
-import AppliXmlToDiagramme.srcMetier.ClasseUML;
-import AppliXmlToDiagramme.srcMetier.Diagramme;
-import AppliXmlToDiagramme.srcMetier.Relation;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -10,16 +7,14 @@ import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import javax.swing.*;
 
 /** Espace central affiché en attendant le chargement d'un diagramme. */
 public class PanelTravail extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
-	private Diagramme diagramme;
-	private final Map<ClasseUML, Rectangle> boitesClasses;
-	private ClasseUML classeSelectionnee;
+	private final Map<Integer, Rectangle> boitesClasses;
+	private int classeSelectionnee = -1;
 	private FrameAppli frameMere;
 	private Point decalageSouris;
 
@@ -62,41 +57,31 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public void mousePressed(MouseEvent e)
 	{
-		if (this.diagramme == null)
+		if (this.frameMere.getCtrl().getNombreClasses() == 0)
 		{
 			return;
 		}
 
 		double xLogique = e.getX() / this.zoom;
 		double yLogique = e.getY() / this.zoom;
-		this.classeSelectionnee = null;
+		this.classeSelectionnee = -1;
 
-		List<ClasseUML> classes = this.diagramme.getClasses();
-		for (int i = classes.size() - 1; i >= 0; i--)
+		for (int i = this.frameMere.getCtrl().getNombreClasses() - 1; i >= 0; i--)
 		{
-			ClasseUML c = classes.get(i);
-			Rectangle rect = this.boitesClasses.get(c);
+			Rectangle rect = this.boitesClasses.get(i);
 			if (rect != null && rect.contains(xLogique, yLogique))
 			{
-				this.classeSelectionnee = c;
+				this.classeSelectionnee = i;
 				this.decalageSouris = new Point((int) Math.round(xLogique - rect.x), (int) Math.round(yLogique - rect.y));
 				break;
 			}
-				
-			if (classeSelectionnee != null) { frameMere.setClasse(classeSelectionnee); }
-
-			if (classeSelectionnee == null) decalageSouris = null;
-				
-			repaint();
-			
 		}
 
-		if (this.classeSelectionnee != null)
+		if (this.classeSelectionnee >= 0)
 		{
 			this.frameMere.setClasse(this.classeSelectionnee);
 		}
-
-		if (this.classeSelectionnee == null)
+		else
 		{
 			this.decalageSouris = null;
 		}
@@ -120,7 +105,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public void mouseDragged(MouseEvent e)
 	{
-		if (this.classeSelectionnee == null || this.decalageSouris == null)
+		if (this.classeSelectionnee < 0 || this.decalageSouris == null)
 		{
 			return;
 		}
@@ -129,7 +114,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		double yLogique = e.getY() / this.zoom;
 		int x = (int) Math.round(xLogique - this.decalageSouris.x);
 		int y = (int) Math.round(yLogique - this.decalageSouris.y);
-		this.classeSelectionnee.setPosition(x, y);
+		this.frameMere.getCtrl().deplacerClasse(this.classeSelectionnee, x, y);
 		repaint();
 	}
 
@@ -139,7 +124,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public void mouseWheelMoved(MouseWheelEvent e)
 	{
-		if (this.diagramme == null || !e.isControlDown())
+		if (this.frameMere.getCtrl().getNombreClasses() == 0 || !e.isControlDown())
 		{
 			return;
 		}
@@ -191,9 +176,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		repaint();
 	}
 
-	public void setDiagramme(Diagramme diagramme)
+	public void rafraichir()
 	{
-		this.diagramme = diagramme;
 		this.zoom = 1.0;
 		removeAll();
 		revalidate();
@@ -206,7 +190,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		this.boitesClasses.clear();
 
-		if (this.diagramme == null)
+		int nombreClasses = this.frameMere.getCtrl().getNombreClasses();
+		if (nombreClasses == 0)
 		{
 			return;
 		}
@@ -215,29 +200,36 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.scale(this.zoom, this.zoom);
 
-		Map<String, Rectangle> boites = new HashMap<>();
 		FontMetrics mesures = g2.getFontMetrics(getFont().deriveFont(Font.PLAIN));
-		for (ClasseUML classe : this.diagramme.getClasses())
+		for (int i = 0; i < nombreClasses; i++)
 		{
-			int hauteur = 54 + classe.getAttributs().size() * 22 + classe.getMethodes().size() * 22;
-			int largeur = Math.max(190, mesures.stringWidth(classe.getNom()) + 20);
-			for (AppliXmlToDiagramme.srcMetier.Methode methode : classe.getMethodes())
+			String nom = this.frameMere.getCtrl().getNomClasse(i);
+			java.util.List<String> attributs = this.frameMere.getCtrl().getAttributsClasse(i);
+			java.util.List<String> methodes = this.frameMere.getCtrl().getMethodesClasse(i);
+			int hauteur = 54 + attributs.size() * 22 + methodes.size() * 22;
+			int largeur = Math.max(190, mesures.stringWidth(nom) + 20);
+			for (String methode : methodes)
 			{
-				largeur = Math.max(largeur, mesures.stringWidth(methode.toString()) + 20);
+				largeur = Math.max(largeur, mesures.stringWidth(methode) + 20);
 			}
-			Rectangle rect = new Rectangle(classe.getX(), classe.getY(), largeur, hauteur);
-			boites.put(classe.getNom(), rect);
-			this.boitesClasses.put(classe, rect);
+			Rectangle rect = new Rectangle(
+				this.frameMere.getCtrl().getXClasse(i),
+				this.frameMere.getCtrl().getYClasse(i),
+				largeur,
+				hauteur);
+			this.boitesClasses.put(i, rect);
 		}
 
 		// Les relations sont dessinées avant les classes pour rester derrière les boîtes.
 		g2.setColor(new Color(90, 105, 125));
 		g2.setStroke(new BasicStroke(1.5f));
 
-		for (Relation relation : this.diagramme.getRelations())
+		for (int i = 0; i < this.frameMere.getCtrl().getNombreRelations(); i++)
 		{
-			Rectangle source = boites.get(relation.getSource().getNom());
-			Rectangle cible = boites.get(relation.getCible().getNom());
+			int indexSource = this.frameMere.getCtrl().getIndexClasseSourceRelation(i);
+			int indexCible = this.frameMere.getCtrl().getIndexClasseCibleRelation(i);
+			Rectangle source = this.boitesClasses.get(indexSource);
+			Rectangle cible = this.boitesClasses.get(indexCible);
 
 			if (source == null || cible == null)
 			{
@@ -248,17 +240,20 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			int x2 = cible.x + cible.width / 2, y2 = cible.y + cible.height / 2;
 
 			g2.drawLine(x1, y1, x2, y2);
-			g2.drawString(relation.getType().toString(), (x1 + x2) / 2, (y1 + y2) / 2 - 4);
+			g2.drawString(this.frameMere.getCtrl().getTypeRelation(i), (x1 + x2) / 2, (y1 + y2) / 2 - 4);
 		}
 
-		for (ClasseUML classe : this.diagramme.getClasses())
+		for (int i = 0; i < nombreClasses; i++)
 		{
-			Rectangle boite = boites.get(classe.getNom());
+			String nom = this.frameMere.getCtrl().getNomClasse(i);
+			Rectangle boite = this.boitesClasses.get(i);
+			java.util.List<String> attributs = this.frameMere.getCtrl().getAttributsClasse(i);
+			java.util.List<String> methodes = this.frameMere.getCtrl().getMethodesClasse(i);
 
 			g2.setColor(Color.WHITE);
 			g2.fillRect(boite.x, boite.y, boite.width, boite.height);
 
-			if (classe == this.classeSelectionnee)
+			if (i == this.classeSelectionnee)
 			{
 				g2.setColor(new Color(220, 90, 40));
 				g2.setStroke(new BasicStroke(2.5f));
@@ -274,23 +269,23 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			int y = boite.y + 22;
 
 			g2.setFont(getFont().deriveFont(Font.BOLD));
-			g2.drawString(classe.getNom(), boite.x + 10, y);
+			g2.drawString(nom, boite.x + 10, y);
 			g2.setFont(getFont().deriveFont(Font.PLAIN));
 			g2.drawLine(boite.x, boite.y + 30, boite.x + boite.width, boite.y + 30);
 
 			y = boite.y + 48;
 
-			for (AppliXmlToDiagramme.srcMetier.Attribut a : classe.getAttributs())
+			for (String attribut : attributs)
 			{
-				g2.drawString(a.getVisibilite() + " " + a.getNom() + " : " + a.getType(), boite.x + 10, y);
+				g2.drawString(attribut, boite.x + 10, y);
 				y += 22;
 			}
 
 			g2.drawLine(boite.x, y - 15, boite.x + boite.width, y - 15);
 
-			for (AppliXmlToDiagramme.srcMetier.Methode m : classe.getMethodes())
+			for (String methode : methodes)
 			{
-				g2.drawString(m.toString(), boite.x + 10, y);
+				g2.drawString(methode, boite.x + 10, y);
 				y += 22;
 			}
 		}

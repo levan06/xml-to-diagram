@@ -4,7 +4,7 @@ Projet Java de lecture et de représentation de diagrammes UML décrits en XML.
 
 ## Structure
 
-- `AppliXmlToDiagramme/srcIhm/` : interface Swing et vues.
+- `AppliXmlToDiagramme/srcIhm/` : interface Swing et vues, qui accèdent au métier via le contrôleur.
 - `AppliXmlToDiagramme/srcControleur/` : contrôleurs.
 - `AppliXmlToDiagramme/srcMetier/` : modèle UML.
 - `AppliXmlToDiagramme/srcXML/` : lecture, écriture et validation XML.

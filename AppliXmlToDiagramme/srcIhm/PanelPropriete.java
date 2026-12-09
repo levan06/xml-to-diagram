@@ -1,9 +1,5 @@
 package AppliXmlToDiagramme.srcIhm;
 
-import AppliXmlToDiagramme.srcMetier.Attribut;
-import AppliXmlToDiagramme.srcMetier.ClasseUML;
-import AppliXmlToDiagramme.srcMetier.Methode;
-import AppliXmlToDiagramme.srcMetier.Visibilite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -59,13 +55,13 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 	private JPanel pnlAttributs;
 	private JLabel lblAttributs;
-	private DefaultListModel<Attribut> modeleAttributs;
-	private JList<Attribut> listeAttributs;
+	private DefaultListModel<String> modeleAttributs;
+	private JList<String> listeAttributs;
 
 	private JPanel pnlMethodes;
 	private JLabel lblMethodes;
-	private DefaultListModel<Methode> modeleMethodes;
-	private JList<Methode> listeMethodes;
+	private DefaultListModel<String> modeleMethodes;
+	private JList<String> listeMethodes;
 
 	private JPanel  pnlBtnAttribut;
 	private JButton btnAjouterAttribut;
@@ -219,26 +215,12 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String nom = this.txtNomAttribut.getText().trim();
 			String type = this.cbType.getText().trim();
 			String visibiliteTexte = (String) this.cbVisibiliteAttribut.getSelectedItem();
-			Visibilite visibilite;
-			switch (visibiliteTexte) {
-				case "Public":
-					visibilite = Visibilite.PUBLIQUE;
-					break;
-				case "Private":
-					visibilite = Visibilite.PRIVEE;
-					break;
-				case "Protected":
-					visibilite = Visibilite.PROTEGEE;
-					break;
-				default:
-					visibilite = Visibilite.PAQUETAGE;
-					break;
-			}
 
-			if (!nom.isEmpty())
+			if (!nom.isEmpty() && this.frameMere.getClasseSelectionnee() >= 0)
 			{
-				Attribut attribut = new Attribut(nom, type,visibilite);
-				this.modeleAttributs.addElement(attribut);
+				this.frameMere.getCtrl().ajouterAttributClasse(this.frameMere.getClasseSelectionnee(), nom, type, visibiliteTexte);
+				this.setClasse(this.frameMere.getClasseSelectionnee());
+				this.frameMere.getPanel().repaint();
 				this.txtNomAttribut.setText("");
 				this.cbType.setText("String");
 				this.cbVisibiliteAttribut.setSelectedIndex(0);
@@ -250,33 +232,14 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String nom = this.txtNomMethode.getText().trim();
 			String type = this.cbReturnType.getText().trim();
 			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
-			String parametresText = this.txtParametres.getText().trim();
-			/*
-			List<String> parametres = new ArrayList<>();
-			for (String parametre : parametresText.split(",")) {
-				parametres.add(parametre.trim());
-			}
-			*/
-
-			switch (visibilite) {
-				case "Public":
-					visibilite = "+";
-					break;
-				case "Private":
-					visibilite = "-";
-					break;
-				case "Protected":
-					visibilite = "#";
-					break;
-				default:
-					visibilite = "";
-					break;
-			}
 
 			if (!nom.isEmpty())
 			{
-				Methode methode = new Methode(nom, type, visibilite);
-				this.modeleMethodes.addElement(methode);
+				int classeIndex = this.frameMere.getClasseSelectionnee();
+				if (classeIndex < 0) return;
+				this.frameMere.getCtrl().ajouterMethodeClasse(classeIndex, nom, type, visibilite);
+				this.setClasse(classeIndex);
+				this.frameMere.getPanel().repaint();
 				this.txtNomMethode.setText("");
 				this.cbReturnType.setText("String");
 				this.cbVisibiliteMethode.setSelectedIndex(0);
@@ -289,13 +252,10 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
-				this.modeleAttributs.remove(index);
-				int nouvelleTaille = this.modeleAttributs.getSize();
-
-				if (nouvelleTaille > 0)
-				{
-					this.listeAttributs.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
-				}
+				int classeIndex = this.frameMere.getClasseSelectionnee();
+				this.frameMere.getCtrl().supprimerAttributClasse(classeIndex, index);
+				this.setClasse(classeIndex);
+				this.frameMere.getPanel().repaint();
 			}
 		}
 
@@ -305,32 +265,29 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
-				this.modeleMethodes.remove(index);
-				int nouvelleTaille = this.modeleMethodes.getSize();
-
-				if (nouvelleTaille > 0)
-				{
-					this.listeMethodes.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
-				}
+				int classeIndex = this.frameMere.getClasseSelectionnee();
+				this.frameMere.getCtrl().supprimerMethodeClasse(classeIndex, index);
+				this.setClasse(classeIndex);
+				this.frameMere.getPanel().repaint();
 			}
 		}
 	}
 
-	public void setClasse( ClasseUML classe )
+	public void setClasse(int indexClasse)
 	{
-		if ( classe == null ) return;
+		if (indexClasse < 0 || indexClasse >= this.frameMere.getCtrl().getNombreClasses()) return;
 
 		this.modeleAttributs.clear();
 		this.modeleMethodes.clear();
 
-		this.lblPropriete.setText("Classe : " + classe.getNom());
+		this.lblPropriete.setText("Classe : " + this.frameMere.getCtrl().getNomClasse(indexClasse));
 
-		for ( Attribut attribut : classe.getAttributs() )
+		for (String attribut : this.frameMere.getCtrl().getAttributsClasse(indexClasse))
 		{
 			this.modeleAttributs.addElement(attribut);
 		}
 
-		for ( Methode methode : classe.getMethodes() )
+		for (String methode : this.frameMere.getCtrl().getMethodesClasse(indexClasse))
 		{
 			this.modeleMethodes.addElement(methode);
 		}

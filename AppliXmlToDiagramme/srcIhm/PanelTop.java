@@ -1,6 +1,5 @@
 package AppliXmlToDiagramme.srcIhm;
 
-import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
