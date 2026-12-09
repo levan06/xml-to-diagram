@@ -39,7 +39,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 	private JPanel pnlType;
 	private JLabel lblType;
-	private JTextField cbType;
+	private JTextField txtType;
 
 	private JPanel pnlReturnType;
 	private JLabel lblReturnType;
@@ -96,8 +96,8 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		this.pnlType = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblType = new JLabel("Type :      ");
-		this.cbType = new JTextField(10);
-		this.cbType.setText("String");
+		this.txtType = new JTextField(10);
+		this.txtType.setText("String");
 
 		this.pnlVisibiliteAttribut = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblVisibiliteAttribut = new JLabel("Visibilité :");
@@ -149,7 +149,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlNomAttribut.add(this.txtNomAttribut);
 
 		this.pnlType.add(this.lblType);
-		this.pnlType.add(this.cbType);
+		this.pnlType.add(this.txtType);
 
 		this.pnlVisibiliteAttribut.add(this.lblVisibiliteAttribut);
 		this.pnlVisibiliteAttribut.add(this.cbVisibiliteAttribut);
@@ -213,14 +213,14 @@ public class PanelPropriete extends JPanel implements ActionListener
 		if (e.getSource() == this.btnAjouterAttribut)
 		{
 			String nom = this.txtNomAttribut.getText().trim();
-			String type = this.cbType.getText().trim();
+			String type = this.txtType.getText().trim();
 			String visibiliteTexte = (String) this.cbVisibiliteAttribut.getSelectedItem();
 
 			if (!nom.isEmpty())
 			{
 				this.modeleAttributs.addElement(formaterAttribut(nom, type, visibiliteTexte));
 				this.txtNomAttribut.setText("");
-				this.cbType.setText("String");
+				this.txtType.setText("String");
 				this.cbVisibiliteAttribut.setSelectedIndex(0);
 			}
 		}
@@ -229,12 +229,14 @@ public class PanelPropriete extends JPanel implements ActionListener
 		{
 			String nom = this.txtNomMethode.getText().trim();
 			String type = this.cbReturnType.getText().trim();
+			String parametres = this.txtParametres.getText().trim();
 			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
 
 			if (!nom.isEmpty())
 			{
-				this.modeleMethodes.addElement(formaterMethode(nom, type, visibilite));
+				this.modeleMethodes.addElement(formaterMethode(nom, type, parametres, visibilite));
 				this.txtNomMethode.setText("");
+				this.txtParametres.setText("");
 				this.cbReturnType.setText("String");
 				this.cbVisibiliteMethode.setSelectedIndex(0);
 			}
@@ -276,15 +278,15 @@ public class PanelPropriete extends JPanel implements ActionListener
 		String valeurVisibilite;
 		switch (visibilite)
 		{
-			case "Public": valeurVisibilite = "PUBLIQUE"; break;
-			case "Private": valeurVisibilite = "PRIVEE"; break;
-			case "Protected": valeurVisibilite = "PROTEGEE"; break;
-			default: valeurVisibilite = "PAQUETAGE"; break;
+			case "Public": valeurVisibilite = "+"; break;
+			case "Private": valeurVisibilite = "-"; break;
+			case "Protected": valeurVisibilite = "#"; break;
+			default: valeurVisibilite = ""; break;
 		}
-		return valeurVisibilite + " " + nom + " : " + type;
+		return valeurVisibilite + " " + nom + ":" + type;
 	}
 
-	private String formaterMethode(String nom, String type, String visibilite)
+	private String formaterMethode(String nom, String type, String parametres, String visibilite)
 	{
 		String symbole;
 		switch (visibilite)
@@ -294,7 +296,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 			case "Protected": symbole = "#"; break;
 			default: symbole = ""; break;
 		}
-		return symbole + " " + nom + "() : " + type;
+		return symbole + " " + nom + "(" + parametres + ") : " + type;
 	}
 
 	public void setClasse(int indexClasse)
