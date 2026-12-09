@@ -1,11 +1,5 @@
-<!--
-    Format XML utilise par LecteurXML pour decrire un diagramme UML.
-    Un diagramme peut etre vide. Les positions sont facultatives :
-    LecteurXML les initialise a 0 lorsqu'elles sont absentes ou invalides.
--->
 <!ELEMENT diagramme (classe | relation)*>
 
-<!-- Les attributs et methodes peuvent etre melanges ; le lecteur les recupere separement. -->
 <!ELEMENT classe (attribut | methode)*>
 <!ATTLIST classe
     nom CDATA #REQUIRED
