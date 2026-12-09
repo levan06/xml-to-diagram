@@ -154,4 +154,11 @@ public class ControleurPrincipal
 		this.classeSelectionnee = -1;
 		return this.diagramme != null;
 	}
+
+	public void reinitialiserDiagramme()
+	{
+		// Remet le diagramme courant à null ou vide selon la structure de ControleurPrincipal
+		this.diagramme = null;
+		this.classeSelectionnee = -1;
+	}
 }

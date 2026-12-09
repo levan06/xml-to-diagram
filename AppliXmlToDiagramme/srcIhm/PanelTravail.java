@@ -192,6 +192,11 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		this.boitesClasses.clear();
 
+		if (this.frameMere == null || this.frameMere.getCtrl() == null)
+		{
+			return;
+		}
+
 		int nombreClasses = this.frameMere.getCtrl().getNombreClasses();
 		if (nombreClasses == 0)
 		{

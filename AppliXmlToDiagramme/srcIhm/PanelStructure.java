@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.io.File;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -13,8 +12,6 @@ import javax.swing.JTextArea;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
@@ -49,39 +46,33 @@ public class PanelStructure extends JPanel
 		this.txtAreaZoneXml.setBackground(Color.WHITE);
 		this.txtAreaZoneXml.setEditable(false);
 
-		this.treeArbreXml = new JTree(new DefaultMutableTreeNode("Aucun XML"));
+		this.treeArbreXml = new JTree(new DefaultTreeModel(null));
 		this.treeArbreXml.setBackground(Color.WHITE);
 
 		this.tabPaneOnglets = new JTabbedPane();
-		this.tabPaneOnglets.setFont(new Font("SansSerif", Font.PLAIN, 12));		
-        
-        this.pnlEntete.add(this.lblTitre, BorderLayout.WEST);
+		this.tabPaneOnglets.setFont(new Font("SansSerif", Font.PLAIN, 12));
+
+		this.pnlEntete.add(this.lblTitre, BorderLayout.WEST);
 		this.tabPaneOnglets.addTab("[Arbre XML]", new JScrollPane(this.treeArbreXml));
 		this.add(this.pnlEntete, BorderLayout.NORTH);
 		this.add(this.tabPaneOnglets, BorderLayout.CENTER);
 	}
 
-	public void afficherArborescenceXml(File fichier)
+	public void effacerArborescence()
 	{
-		if (fichier == null)
+		this.treeArbreXml.setModel(new DefaultTreeModel(null));
+	}
+
+	public void afficherDocumentXml(Document doc)
+	{
+		if (doc == null || doc.getDocumentElement() == null)
 		{
+			effacerArborescence();
 			return;
 		}
 
-		try
-		{
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc = builder.parse(fichier);
-			doc.getDocumentElement().normalize();
-
-			DefaultMutableTreeNode racine = this.construireNoeud(doc.getDocumentElement());
-			this.treeArbreXml.setModel(new DefaultTreeModel(racine));
-		}
-		catch (Exception ex)
-		{
-			this.treeArbreXml.setModel(new DefaultTreeModel(new DefaultMutableTreeNode("Erreur XML")));
-		}
+		DefaultMutableTreeNode racine = this.construireNoeud(doc.getDocumentElement());
+		this.treeArbreXml.setModel(new DefaultTreeModel(racine));
 	}
 
 	private DefaultMutableTreeNode construireNoeud(Node noeud)
