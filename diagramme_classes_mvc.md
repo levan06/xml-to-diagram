@@ -1,3 +1,5 @@
+
+```mermaid
 classDiagram
 direction LR
 
@@ -284,3 +286,4 @@ Relation --> "1" Extremite : cible
 Relation --> TypeRelation
 Extremite --> "1" ClasseUML
 PlacementAuto ..> Diagramme
+```
