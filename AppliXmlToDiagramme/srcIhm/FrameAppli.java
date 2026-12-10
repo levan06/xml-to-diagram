@@ -14,6 +14,7 @@ SAE 3.01 | Développement d'une application
 public class FrameAppli extends JFrame
 {
 	private PanelTravail   panel;
+	private JScrollPane    scrollPanel;
 	private PanelTop       panelTop;
 	private PanelPropriete panelPropriete;
 	private PanelStructure panelStructure;
@@ -33,6 +34,10 @@ public class FrameAppli extends JFrame
 
 		this.ctrl           = ctrl;
 		this.panel          = new PanelTravail(this);
+		this.scrollPanel    = new JScrollPane(
+			this.panel,
+			JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
+			JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
 		this.panelTop       = new PanelTop(this);
 		this.panelPropriete = new PanelPropriete(this);
 		this.panelPropriete.setVisible(false);
@@ -48,7 +53,7 @@ public class FrameAppli extends JFrame
 		this.menuBarDown.add(this.nomFichierOuvert);
 
 		this.add(this.panelTop,       BorderLayout.NORTH);
-		this.add(this.panel,          BorderLayout.CENTER);
+		this.add(this.scrollPanel,    BorderLayout.CENTER);
 		this.add(this.panelPropriete, BorderLayout.EAST);
 		this.add(this.panelStructure, BorderLayout.WEST);
 		this.add(this.menuBarDown,    BorderLayout.SOUTH);
@@ -57,9 +62,9 @@ public class FrameAppli extends JFrame
 		this.setVisible(true);
 	}
 
-	public JPanel getPanel()
+	public JScrollPane getPanel()
 	{
-		return this.panel;
+		return this.scrollPanel;
 	}
 
 	public ControleurPrincipal getCtrl()
@@ -69,10 +74,8 @@ public class FrameAppli extends JFrame
 
 	public void changerPanel(PanelTravail panel)
 	{
-		this.remove(this.panel);
-
 		this.panel = panel;
-		this.add(this.panel, BorderLayout.CENTER);
+		this.scrollPanel.setViewportView(this.panel);
 		this.revalidate();
 		this.repaint();
 	}
