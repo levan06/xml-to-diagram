@@ -8,6 +8,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -24,44 +25,52 @@ public class PanelPropriete extends JPanel implements ActionListener
 	private JPanel pnlPropriete;
 	private JLabel lblPropriete;
 
-	private JPanel pnlNomAttribut;
-	private JLabel lblNomAttribut;
+	private JPanel     pnlNomFinalAttribut;
+	private JLabel     lblNomAttribut;
 	private JTextField txtNomAttribut;
+	private JLabel     lblFinalAttribut;
+	private JCheckBox  chkFinalAttribut;
 
-	private JPanel pnlNomMethode;
-	private JLabel lblNomMethode;
+	private JPanel     pnlNomFinalMethode;
+	private JLabel     lblNomMethode;
 	private JTextField txtNomMethode;
+	private JLabel     lblFinalMethode;
+	private JCheckBox  chkFinalMethode;
 
-	private JPanel pnlCreationMethode;
-	private JPanel pnlParametres;
-	private JLabel lblParametres;
+	private JPanel     pnlCreationMethode;
+	private JPanel     pnlParametres;
+	private JLabel     lblParametres;
 	private JTextField txtParametres;
 
-	private JPanel pnlType;
-	private JLabel lblType;
+	private JPanel     pnlTypeStereo;
+	private JLabel     lblType;
 	private JTextField txtType;
+	private JLabel     lblStereo;
+	private JTextField txtStereo;
 
-	private JPanel pnlReturnType;
-	private JLabel lblReturnType;
+	private JPanel     pnlReturnType;
+	private JLabel     lblReturnType;
 	private JTextField cbReturnType;
 
-	private JPanel pnlVisibiliteAttribut;
-	private JLabel lblVisibiliteAttribut;
+	private JPanel     		  pnlVisibiliteAttribut;
+	private JLabel            lblVisibiliteAttribut;
 	private JComboBox<String> cbVisibiliteAttribut;
 
-	private JPanel pnlVisibiliteMethode;
-	private JLabel lblVisibiliteMethode;
+	private JPanel            pnlVisibiliteStrereoMethode;
+	private JLabel            lblVisibiliteMethode;
 	private JComboBox<String> cbVisibiliteMethode;
+	private JLabel            lblStereoMethode;
+	private JTextField 	      txtStereoMethode;
 
-	private JPanel pnlAttributs;
-	private JLabel lblAttributs;
+	private JPanel 					 pnlAttributs;
+	private JLabel 					 lblAttributs;
 	private DefaultListModel<String> modeleAttributs;
-	private JList<String> listeAttributs;
+	private JList<String> 			 listeAttributs;
 
-	private JPanel pnlMethodes;
-	private JLabel lblMethodes;
+	private JPanel 					 pnlMethodes;
+	private JLabel 					 lblMethodes;
 	private DefaultListModel<String> modeleMethodes;
-	private JList<String> listeMethodes;
+	private JList<String>			 listeMethodes;
 
 	private JPanel  pnlBtnAttribut;
 	private JButton btnAjouterAttribut;
@@ -90,14 +99,19 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.lblPropriete = new JLabel("Classe :");
 		this.pnlPropriete.add(this.lblPropriete);
 
-		this.pnlNomAttribut = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlNomFinalAttribut = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblNomAttribut = new JLabel("Nom :       ");
 		this.txtNomAttribut = new JTextField(10);
+		this.lblFinalAttribut = new JLabel("Final :");
+		this.chkFinalAttribut = new JCheckBox("");
 
-		this.pnlType = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlTypeStereo = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblType = new JLabel("Type :      ");
 		this.txtType = new JTextField(10);
 		this.txtType.setText("String");
+		this.lblStereo = new JLabel("Stéréotypes :");
+		this.txtStereo = new JTextField(10);
+		this.txtStereo.setText("");
 
 		this.pnlVisibiliteAttribut = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblVisibiliteAttribut = new JLabel("Visibilité :");
@@ -112,13 +126,18 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		this.pnlCreationMethode = new JPanel(new GridLayout(4, 1, 4, 4));
 
-		this.pnlNomMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlNomFinalMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblNomMethode = new JLabel("Nom :       ");
 		this.txtNomMethode = new JTextField(10);
+		this.lblFinalMethode = new JLabel("Final :");
+		this.chkFinalMethode = new JCheckBox("");
 
-		this.pnlVisibiliteMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlVisibiliteStrereoMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblVisibiliteMethode = new JLabel("Visibilité :");
 		this.cbVisibiliteMethode = new JComboBox<>(options);
+		this.lblStereoMethode = new JLabel("Stéréotypes :");
+		this.txtStereoMethode = new JTextField(10);
+		this.txtStereoMethode.setText("");
 
 		this.pnlParametres = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.lblParametres = new JLabel("Paramètres ( séparés par des virgules ) : ");
@@ -145,17 +164,23 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		this.pnlEntete.add(this.lblTitre);
 
-		this.pnlNomAttribut.add(this.lblNomAttribut);
-		this.pnlNomAttribut.add(this.txtNomAttribut);
+		this.pnlNomFinalAttribut.add(this.lblNomAttribut);
+		this.pnlNomFinalAttribut.add(this.txtNomAttribut);
+		this.pnlNomFinalAttribut.add(this.lblFinalAttribut);
+		this.pnlNomFinalAttribut.add(this.chkFinalAttribut);
 
-		this.pnlType.add(this.lblType);
-		this.pnlType.add(this.txtType);
+		this.pnlTypeStereo.add(this.lblType);
+		this.pnlTypeStereo.add(this.txtType);
+		this.pnlTypeStereo.add(this.lblStereo);
+		this.pnlTypeStereo.add(this.txtStereo);
 
 		this.pnlVisibiliteAttribut.add(this.lblVisibiliteAttribut);
 		this.pnlVisibiliteAttribut.add(this.cbVisibiliteAttribut);
 
-		this.pnlNomMethode.add(this.lblNomMethode);
-		this.pnlNomMethode.add(this.txtNomMethode);
+		this.pnlNomFinalMethode.add(this.lblNomMethode);
+		this.pnlNomFinalMethode.add(this.txtNomMethode);
+		this.pnlNomFinalMethode.add(this.lblFinalMethode);
+		this.pnlNomFinalMethode.add(this.chkFinalMethode);
 
 		this.pnlParametres.add(this.lblParametres);
 		this.pnlParametres.add(this.txtParametres);
@@ -166,16 +191,18 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlVisibiliteAttribut.add(this.lblVisibiliteAttribut);
 		this.pnlVisibiliteAttribut.add(this.cbVisibiliteAttribut);
 
-		this.pnlVisibiliteMethode.add(this.lblVisibiliteMethode);
-		this.pnlVisibiliteMethode.add(this.cbVisibiliteMethode);
+		this.pnlVisibiliteStrereoMethode.add(this.lblVisibiliteMethode);
+		this.pnlVisibiliteStrereoMethode.add(this.cbVisibiliteMethode);
+		this.pnlVisibiliteStrereoMethode.add(this.lblStereoMethode);
+		this.pnlVisibiliteStrereoMethode.add(this.txtStereoMethode);
 
 		this.pnlCreationAttribut.add(this.pnlPropriete);
-		this.pnlCreationAttribut.add(this.pnlNomAttribut);
-		this.pnlCreationAttribut.add(this.pnlType);
+		this.pnlCreationAttribut.add(this.pnlNomFinalAttribut);
+		this.pnlCreationAttribut.add(this.pnlTypeStereo);
 		this.pnlCreationAttribut.add(this.pnlVisibiliteAttribut);
 
-		this.pnlCreationMethode.add(this.pnlNomMethode);
-		this.pnlCreationMethode.add(this.pnlVisibiliteMethode);
+		this.pnlCreationMethode.add(this.pnlNomFinalMethode);
+		this.pnlCreationMethode.add(this.pnlVisibiliteStrereoMethode);
 		this.pnlCreationMethode.add(this.pnlParametres);
 		this.pnlCreationMethode.add(this.pnlReturnType);
 
@@ -214,14 +241,18 @@ public class PanelPropriete extends JPanel implements ActionListener
 		{
 			String nom = this.txtNomAttribut.getText().trim();
 			String type = this.txtType.getText().trim();
+			String stereo = this.txtStereo.getText().trim();
+			boolean estFinal = this.chkFinalAttribut.isSelected();
 			String visibiliteTexte = (String) this.cbVisibiliteAttribut.getSelectedItem();
 
 			if (!nom.isEmpty())
 			{
-				this.modeleAttributs.addElement(formaterAttribut(nom, type, visibiliteTexte));
+				this.modeleAttributs.addElement(formaterAttribut(stereo, nom, type, visibiliteTexte, estFinal));
 				this.txtNomAttribut.setText("");
 				this.txtType.setText("String");
+				this.txtStereo.setText("");
 				this.cbVisibiliteAttribut.setSelectedIndex(0);
+				this.chkFinalAttribut.setSelected(false);
 			}
 		}
 
@@ -230,15 +261,19 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String nom = this.txtNomMethode.getText().trim();
 			String type = this.cbReturnType.getText().trim();
 			String parametres = this.txtParametres.getText().trim();
+			boolean estFinal = this.chkFinalMethode.isSelected();
+			String stereo = this.txtStereoMethode.getText().trim();
 			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
 
 			if (!nom.isEmpty())
 			{
-				this.modeleMethodes.addElement(formaterMethode(nom, type, parametres, visibilite));
+				this.modeleMethodes.addElement(formaterMethode(stereo, nom, type, parametres, visibilite, estFinal));
 				this.txtNomMethode.setText("");
 				this.txtParametres.setText("");
+				this.txtStereoMethode.setText("");
 				this.cbReturnType.setText("String");
 				this.cbVisibiliteMethode.setSelectedIndex(0);
+				this.chkFinalMethode.setSelected(false);
 			}
 		}
 
@@ -273,7 +308,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 		}
 	}
 
-	private String formaterAttribut(String nom, String type, String visibilite)
+	private String formaterAttribut(String stereo, String nom, String type, String visibilite, boolean estFinal)
 	{
 		String valeurVisibilite;
 		switch (visibilite)
@@ -283,10 +318,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 			case "Protected": valeurVisibilite = "#"; break;
 			default: valeurVisibilite = ""; break;
 		}
-		return valeurVisibilite + " " + nom + ":" + type;
+
+		return (stereo.isEmpty() ? "" : "<<" + stereo + ">> ") + (estFinal ? " <<gelé>>" : "") + valeurVisibilite + " " + nom + ":" + type;
 	}
 
-	private String formaterMethode(String nom, String type, String parametres, String visibilite)
+	private String formaterMethode(String stereo, String nom, String type, String parametres, String visibilite, boolean estFinal)
 	{
 		String symbole;
 		switch (visibilite)
@@ -296,7 +332,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 			case "Protected": symbole = "#"; break;
 			default: symbole = ""; break;
 		}
-		return symbole + " " + nom + "(" + parametres + ") : " + type;
+		return (stereo.isEmpty() ? "" : "<<" + stereo + ">> ") + (estFinal ? " <<gelé>>" : "") + symbole + " " + nom + "(" + parametres + ") : " + type;
 	}
 
 	public void setClasse(int indexClasse)
