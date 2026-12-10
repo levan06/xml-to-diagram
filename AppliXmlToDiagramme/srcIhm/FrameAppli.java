@@ -4,9 +4,6 @@ import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import java.awt.*;
 import java.io.File;
 import javax.swing.*;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import org.w3c.dom.Document;
 
 /* 
 SAE 3.01 | Développement d'une application
@@ -100,22 +97,6 @@ public class FrameAppli extends JFrame
 		return nom.endsWith(".xml");
 	}
 
-	private Document parserDocumentXml(File fichier)
-	{
-		try
-		{
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc = builder.parse(fichier);
-			doc.getDocumentElement().normalize();
-			return doc;
-		}
-		catch (Exception ex)
-		{
-			return null;
-		}
-	}
-
 	private void reinitialiserSansXml(String messageErreur)
 	{
 		this.fichierXML = null;
@@ -156,8 +137,7 @@ public class FrameAppli extends JFrame
 			return;
 		}
 
-		Document doc = parserDocumentXml(fichier);
-		if (doc == null || !this.ctrl.chargerDiagramme(fichier))
+		if (!this.ctrl.chargerDiagramme(fichier))
 		{
 			reinitialiserSansXml("Erreur lors de la lecture du fichier XML");
 			return;
@@ -167,7 +147,7 @@ public class FrameAppli extends JFrame
 		this.panelPropriete.setVisible(false);
 		this.nomFichierOuvert.setText(this.fichierXML);
 
-		this.panelStructure.afficherDocumentXml(doc);
+		this.panelStructure.afficherDiagramme();
 		this.panelStructure.setVisible(true);
 
 		PanelTravail nouveauPanel = new PanelTravail(this);
