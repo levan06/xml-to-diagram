@@ -1,5 +1,6 @@
 package AppliXmlToDiagramme.srcIhm;
 
+import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -12,11 +13,6 @@ import javax.swing.JTextArea;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.NamedNodeMap;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 public class PanelStructure extends JPanel
 {
@@ -35,7 +31,7 @@ public class PanelStructure extends JPanel
 		this.setLayout(new BorderLayout());
 		this.setPreferredSize(new Dimension(350, 0));
 
-		this.lblTitre = new JLabel("Structure (XML)");
+		this.lblTitre = new JLabel("Structure du diagramme");
 		this.lblTitre.setFont(new Font("SansSerif", Font.BOLD, 13));
 
 		this.pnlEntete = new JPanel(new BorderLayout());
@@ -53,7 +49,7 @@ public class PanelStructure extends JPanel
 		this.tabPaneOnglets.setFont(new Font("SansSerif", Font.PLAIN, 12));
 
 		this.pnlEntete.add(this.lblTitre, BorderLayout.WEST);
-		this.tabPaneOnglets.addTab("[Arbre XML]", new JScrollPane(this.treeArbreXml));
+		this.tabPaneOnglets.addTab("Arbre", new JScrollPane(this.treeArbreXml));
 		this.add(this.pnlEntete, BorderLayout.NORTH);
 		this.add(this.tabPaneOnglets, BorderLayout.CENTER);
 	}
@@ -63,195 +59,43 @@ public class PanelStructure extends JPanel
 		this.treeArbreXml.setModel(new DefaultTreeModel(null));
 	}
 
-	public void afficherDocumentXml(Document doc)
+	public void afficherDiagramme()
 	{
-		if (doc == null || doc.getDocumentElement() == null)
+		ControleurPrincipal ctrl = this.frameMere.getCtrl();
+		DefaultMutableTreeNode racine = new DefaultMutableTreeNode("Diagramme");
+		DefaultMutableTreeNode noeudClasses = new DefaultMutableTreeNode("Classes");
+
+		for (int i = 0; i < ctrl.getNombreClasses(); i++)
 		{
-			effacerArborescence();
-			return;
-		}
-
-		DefaultMutableTreeNode racine = this.construireNoeud(doc.getDocumentElement());
-		this.treeArbreXml.setModel(new DefaultTreeModel(racine));
-	}
-
-	private DefaultMutableTreeNode construireNoeud(Node noeud)
-	{
-		String nomBalise = noeud.getNodeName().toLowerCase();
-
-		if (nomBalise.equals("classe") && noeud instanceof Element)
-		{
-			Element elemClasse = (Element) noeud;
-			String nomClasse = elemClasse.getAttribute("nom");
-			if (nomClasse.isEmpty())
-			{
-				nomClasse = "Classe";
-			}
-
-			DefaultMutableTreeNode noeudClasse = new DefaultMutableTreeNode(nomClasse);
+			DefaultMutableTreeNode noeudClasse = new DefaultMutableTreeNode(ctrl.getNomClasse(i));
 			DefaultMutableTreeNode noeudAttributs = new DefaultMutableTreeNode("Attributs");
 			DefaultMutableTreeNode noeudMethodes = new DefaultMutableTreeNode("Méthodes");
 
-			remplirMembresClasse(elemClasse, noeudAttributs, noeudMethodes);
+			for (String attribut : ctrl.getAttributsClasse(i))
+			{
+				noeudAttributs.add(new DefaultMutableTreeNode(attribut));
+			}
+			for (String methode : ctrl.getMethodesClasse(i))
+			{
+				noeudMethodes.add(new DefaultMutableTreeNode(methode));
+			}
 
 			noeudClasse.add(noeudAttributs);
 			noeudClasse.add(noeudMethodes);
-			return noeudClasse;
+			noeudClasses.add(noeudClasse);
 		}
+		racine.add(noeudClasses);
 
-		if (nomBalise.equals("relation") && noeud instanceof Element)
+		DefaultMutableTreeNode noeudRelations = new DefaultMutableTreeNode("Relations");
+		for (int i = 0; i < ctrl.getNombreRelations(); i++)
 		{
-			return construireNoeudRelation((Element) noeud);
+			String source = ctrl.getNomClasse(ctrl.getIndexClasseSourceRelation(i));
+			String cible = ctrl.getNomClasse(ctrl.getIndexClasseCibleRelation(i));
+			String type = ctrl.getTypeRelation(i);
+			noeudRelations.add(new DefaultMutableTreeNode(source + " -> " + cible + " : " + type));
 		}
+		racine.add(noeudRelations);
 
-		DefaultMutableTreeNode arbreNoeud = new DefaultMutableTreeNode(noeud.getNodeName());
-		NodeList enfants = noeud.getChildNodes();
-
-		for (int i = 0; i < enfants.getLength(); i++)
-		{
-			Node enfant = enfants.item(i);
-
-			if (enfant.getNodeType() == Node.ELEMENT_NODE)
-			{
-				arbreNoeud.add(construireNoeud(enfant));
-			}
-			else if (enfant.getNodeType() == Node.TEXT_NODE)
-			{
-				String texte = enfant.getTextContent().trim();
-
-				if (!texte.isEmpty())
-				{
-					arbreNoeud.add(new DefaultMutableTreeNode(texte));
-				}
-			}
-		}
-
-		return arbreNoeud;
-	}
-
-	private DefaultMutableTreeNode construireNoeudRelation(Element elemRelation)
-	{
-		String nom = elemRelation.getAttribute("nom");
-		String titre = nom.isEmpty() ? "relation" : "relation : " + nom;
-		DefaultMutableTreeNode noeudRelation = new DefaultMutableTreeNode(titre);
-
-		NamedNodeMap attrs = elemRelation.getAttributes();
-		for (int i = 0; i < attrs.getLength(); i++)
-		{
-			Node attr = attrs.item(i);
-			if (!attr.getNodeName().equalsIgnoreCase("nom"))
-			{
-				noeudRelation.add(new DefaultMutableTreeNode(attr.getNodeName() + " = " + attr.getNodeValue()));
-			}
-		}
-
-		NodeList enfants = elemRelation.getChildNodes();
-		for (int i = 0; i < enfants.getLength(); i++)
-		{
-			Node enfant = enfants.item(i);
-			if (enfant.getNodeType() == Node.ELEMENT_NODE)
-			{
-				noeudRelation.add(construireNoeud(enfant));
-			}
-		}
-
-		return noeudRelation;
-	}
-
-	private void remplirMembresClasse(Element elemClasse, DefaultMutableTreeNode noeudAttributs, DefaultMutableTreeNode noeudMethodes)
-	{
-		NodeList enfants = elemClasse.getChildNodes();
-
-		for (int i = 0; i < enfants.getLength(); i++)
-		{
-			Node enfant = enfants.item(i);
-
-			if (enfant.getNodeType() != Node.ELEMENT_NODE)
-			{
-				continue;
-			}
-
-			String tag = enfant.getNodeName().toLowerCase();
-
-			if (tag.equals("attributs"))
-			{
-				ajouterEnfantsMembres(enfant, noeudAttributs, false);
-			}
-			else if (tag.equals("attribut"))
-			{
-				noeudAttributs.add(new DefaultMutableTreeNode(lireMembre((Element) enfant, false)));
-			}
-			else if (tag.equals("methodes") || tag.equals("méthodes"))
-			{
-				ajouterEnfantsMembres(enfant, noeudMethodes, true);
-			}
-			else if (tag.equals("methode") || tag.equals("méthode"))
-			{
-				noeudMethodes.add(new DefaultMutableTreeNode(lireMembre((Element) enfant, true)));
-			}
-		}
-	}
-
-	private void ajouterEnfantsMembres(Node conteneur, DefaultMutableTreeNode cible, boolean estMethode)
-	{
-		NodeList enfants = conteneur.getChildNodes();
-
-		for (int i = 0; i < enfants.getLength(); i++)
-		{
-			Node enfant = enfants.item(i);
-
-			if (enfant.getNodeType() == Node.ELEMENT_NODE)
-			{
-				cible.add(new DefaultMutableTreeNode(lireMembre((Element) enfant, estMethode)));
-			}
-		}
-	}
-
-	private String lireMembre(Element elem, boolean estMethode)
-	{
-		String visibilite = elem.getAttribute("visibilite");
-		if (visibilite.isEmpty())
-		{
-			visibilite = elem.getAttribute("visibilité");
-		}
-
-		String nom = elem.getAttribute("nom");
-		if (nom.isEmpty())
-		{
-			nom = elem.getTextContent().trim();
-		}
-
-		String typeInfo = "";
-		if (estMethode)
-		{
-			typeInfo = elem.getAttribute("retour");
-			if (typeInfo.isEmpty())
-			{
-				typeInfo = elem.getAttribute("typeRetour");
-			}
-			if (typeInfo.isEmpty())
-			{
-				typeInfo = elem.getAttribute("type");
-			}
-		}
-		else
-		{
-			typeInfo = elem.getAttribute("type");
-		}
-
-		StringBuilder sb = new StringBuilder();
-		if (!visibilite.isEmpty())
-		{
-			sb.append(visibilite).append(" ");
-		}
-
-		sb.append(nom);
-
-		if (!typeInfo.isEmpty())
-		{
-			sb.append(" : ").append(typeInfo);
-		}
-
-		return sb.toString();
+		this.treeArbreXml.setModel(new DefaultTreeModel(racine));
 	}
 }
