@@ -168,4 +168,9 @@ public class ControleurPrincipal
 		this.diagramme = null;
 		this.classeSelectionnee = -1;
 	}
+
+	public boolean isMethodesVisible(int index) { return this.classe(index).isMethodesVisible(); }
+	public boolean isAttributsVisible(int index) { return this.classe(index).isAttributsVisible(); }
+	public void setMethodesVisible(int index, boolean visible) { this.classe(index).setMethodesVisible(visible); }
+	public void setAttributsVisible(int index, boolean visible) { this.classe(index).setAttributsVisible(visible); }
 }

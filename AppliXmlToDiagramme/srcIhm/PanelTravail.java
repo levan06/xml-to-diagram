@@ -14,6 +14,8 @@ import javax.swing.*;
 public class PanelTravail extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
 	private final Map<Integer, Rectangle> boitesClasses;
+	private final Map<Integer, Rectangle> boutonsAttributs;
+	private final Map<Integer, Rectangle> boutonsMethodes;
 	private JPanel pnlcarte;
 	private JLabel lblTitre;
 	private JLabel lblAide;
@@ -32,6 +34,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		setBackground(new Color(245, 247, 250));
 
 		this.boitesClasses = new HashMap<>();
+		this.boutonsAttributs = new HashMap<>();
+		this.boutonsMethodes = new HashMap<>();
 		this.frameMere     = frameMere;
 
 		this.pnlcarte = new JPanel();
@@ -67,6 +71,27 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		double xLogique = e.getX() / this.zoom;
 		double yLogique = e.getY() / this.zoom;
+		for (int i = 0; i < this.frameMere.getCtrl().getNombreClasses(); i++)
+		{
+			Rectangle boutonAttributs = this.boutonsAttributs.get(i);
+			Rectangle boutonMethodes = this.boutonsMethodes.get(i);
+			if (boutonAttributs != null && boutonAttributs.contains(xLogique, yLogique))
+			{
+				boolean visible = this.frameMere.getCtrl().isAttributsVisible(i);
+				this.frameMere.getCtrl().setAttributsVisible(i, !visible);
+				revalidate();
+				repaint();
+				return;
+			}
+			if (boutonMethodes != null && boutonMethodes.contains(xLogique, yLogique))
+			{
+				boolean visible = this.frameMere.getCtrl().isMethodesVisible(i);
+				this.frameMere.getCtrl().setMethodesVisible(i, !visible);
+				revalidate();
+				repaint();
+				return;
+			}
+		}
 		this.classeSelectionnee = -1;
 
 		for (int i = this.frameMere.getCtrl().getNombreClasses() - 1; i >= 0; i--)
@@ -219,16 +244,18 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	{
 		String nom = this.frameMere.getCtrl().getNomClasse(index);
 		String stereotype = this.frameMere.getCtrl().getStereotypeClasse(index);
-		int largeur = Math.max(250, mesures.stringWidth(nom) + 20);
+		int largeur = Math.max(310, mesures.stringWidth(nom) + 100);
 		if (!stereotype.isEmpty())
 		{
 			largeur = Math.max(largeur, mesures.stringWidth("«" + stereotype + "»") + 20);
 		}
-		for (String attribut : this.frameMere.getCtrl().getAttributsClasse(index))
+		for (String attribut : this.frameMere.getCtrl().isAttributsVisible(index)
+			? this.frameMere.getCtrl().getAttributsClasse(index) : java.util.Collections.<String>emptyList())
 		{
 			largeur = Math.max(largeur, mesures.stringWidth(attribut) + 20);
 		}
-		for (String methode : this.frameMere.getCtrl().getMethodesClasse(index))
+		for (String methode : this.frameMere.getCtrl().isMethodesVisible(index)
+			? this.frameMere.getCtrl().getMethodesClasse(index) : java.util.Collections.<String>emptyList())
 		{
 			largeur = Math.max(largeur, mesures.stringWidth(methode) + 20);
 		}
@@ -238,9 +265,11 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	private int hauteurClasse(int index)
 	{
 		String stereotype = this.frameMere.getCtrl().getStereotypeClasse(index);
-		return (stereotype.isEmpty() ? 30 : 48) + 24
-			+ this.frameMere.getCtrl().getAttributsClasse(index).size() * 22
-			+ this.frameMere.getCtrl().getMethodesClasse(index).size() * 22;
+		int nombreAttributs = this.frameMere.getCtrl().isAttributsVisible(index)
+			? this.frameMere.getCtrl().getAttributsClasse(index).size() : 0;
+		int nombreMethodes = this.frameMere.getCtrl().isMethodesVisible(index)
+			? this.frameMere.getCtrl().getMethodesClasse(index).size() : 0;
+		return (stereotype.isEmpty() ? 30 : 48) + 24 + nombreAttributs * 22 + nombreMethodes * 22;
 	}
 
 	protected void paintComponent(Graphics g)
@@ -248,6 +277,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		super.paintComponent(g);
 
 		this.boitesClasses.clear();
+		this.boutonsAttributs.clear();
+		this.boutonsMethodes.clear();
 
 		if (this.frameMere == null || this.frameMere.getCtrl() == null)
 		{
@@ -273,6 +304,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				largeurClasse(i, mesures),
 				hauteurClasse(i));
 			this.boitesClasses.put(i, rect);
+			this.boutonsMethodes.put(i, new Rectangle(rect.x + rect.width - 44, rect.y + 6, 18, 18));
+			this.boutonsAttributs.put(i, new Rectangle(rect.x + rect.width - 23, rect.y + 6, 18, 18));
 		}
 
 		// Les relations sont dessinées avant les classes pour rester derrière les boîtes.
@@ -303,8 +336,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			String nom = this.frameMere.getCtrl().getNomClasse(i);
 			String stereotype = this.frameMere.getCtrl().getStereotypeClasse(i);
 			Rectangle boite = this.boitesClasses.get(i);
-			java.util.List<String> attributs = this.frameMere.getCtrl().getAttributsClasse(i);
-			java.util.List<String> methodes = this.frameMere.getCtrl().getMethodesClasse(i);
+			java.util.List<String> attributs = this.frameMere.getCtrl().isAttributsVisible(i) ? this.frameMere.getCtrl().getAttributsClasse(i) : java.util.Collections.<String>emptyList();
+			java.util.List<String> methodes = this.frameMere.getCtrl().isMethodesVisible(i) ? this.frameMere.getCtrl().getMethodesClasse(i) : java.util.Collections.<String>emptyList();
 
 			g2.setColor(Color.WHITE);
 			g2.fillRect(boite.x, boite.y, boite.width, boite.height);
@@ -321,6 +354,20 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			}
 			g2.drawRect(boite.x, boite.y, boite.width, boite.height);
 			g2.setStroke(new BasicStroke(1.5f));
+
+			// Petits contrôles intégrés à chaque classe : A masque/affiche les attributs,
+			// M masque/affiche les méthodes.
+			Rectangle boutonM = this.boutonsMethodes.get(i);
+			Rectangle boutonA = this.boutonsAttributs.get(i);
+			g2.setColor(new Color(235, 239, 245));
+			g2.fillRect(boutonM.x, boutonM.y, boutonM.width, boutonM.height);
+			g2.fillRect(boutonA.x, boutonA.y, boutonA.width, boutonA.height);
+			g2.setColor(new Color(75, 90, 110));
+			g2.drawRect(boutonM.x, boutonM.y, boutonM.width, boutonM.height);
+			g2.drawRect(boutonA.x, boutonA.y, boutonA.width, boutonA.height);
+			g2.setFont(getFont().deriveFont(Font.BOLD, 10f));
+			g2.drawString(this.frameMere.getCtrl().isMethodesVisible(i) ? "M−" : "M+", boutonM.x + 2, boutonM.y + 13);
+			g2.drawString(this.frameMere.getCtrl().isAttributsVisible(i) ? "A−" : "A+", boutonA.x + 2, boutonA.y + 13);
 
 			int y = boite.y + 22;
 			if (!stereotype.isEmpty())

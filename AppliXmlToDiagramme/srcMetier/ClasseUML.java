@@ -12,6 +12,8 @@ public class ClasseUML implements ElementDiagramme
     private Stereotype stereotype;
     private final List<Attribut> attributs = new ArrayList<>();
     private final List<Methode> methodes = new ArrayList<>();
+    private boolean methodesVisible  = true;
+    private boolean attributsVisible = true;
     
 
     public ClasseUML(String nom) { this.nom = nom; }
@@ -27,4 +29,9 @@ public class ClasseUML implements ElementDiagramme
     public void setNom(String nom) { this.nom = nom; }
     public void setPosition(int x, int y) { this.x = x; this.y = y; }
     public void setStereotype(Stereotype stereotype) { this.stereotype = stereotype; }
+    public void setMethodesVisible(Boolean visible)  { this.methodesVisible = visible; }
+    public void setAttributsVisible(Boolean visible) { this.attributsVisible = visible; }
+
+    public boolean isMethodesVisible()  { return this.methodesVisible;  }
+    public boolean isAttributsVisible() { return this.attributsVisible; }
 }
