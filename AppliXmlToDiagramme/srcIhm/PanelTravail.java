@@ -14,6 +14,9 @@ import javax.swing.*;
 public class PanelTravail extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
 	private final Map<Integer, Rectangle> boitesClasses;
+	private JPanel pnlcarte;
+	private JLabel lblTitre;
+	private JLabel lblAide;
 	private int classeSelectionnee = -1;
 	private FrameAppli frameMere;
 	private Point decalageSouris;
@@ -31,24 +34,24 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		this.boitesClasses = new HashMap<>();
 		this.frameMere     = frameMere;
 
-		JPanel carte = new JPanel();
-		carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
-		carte.setBackground(Color.WHITE);
-		carte.setBorder(BorderFactory.createCompoundBorder(
+		this.pnlcarte = new JPanel();
+		this.pnlcarte.setLayout(new BoxLayout(this.pnlcarte, BoxLayout.Y_AXIS));
+		this.pnlcarte.setBackground(Color.WHITE);
+		this.pnlcarte.setBorder(BorderFactory.createCompoundBorder(
 			BorderFactory.createLineBorder(new Color(220, 226, 234)),
 			BorderFactory.createEmptyBorder(28, 36, 28, 36)));
 
-		JLabel titre = new JLabel("Votre diagramme UML");
-		titre.setFont(new Font("SansSerif", Font.BOLD, 22));
-		titre.setForeground(new Color(37, 52, 72));
+		this.lblTitre = new JLabel("Votre diagramme UML");
+		this.lblTitre.setFont(new Font("SansSerif", Font.BOLD, 22));
+		this.lblTitre.setForeground(new Color(37, 52, 72));
 
-		JLabel aide = new JLabel("Ouvrez un fichier XML pour commencer.");
-		aide.setForeground(new Color(105, 117, 132));
-		aide.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+		this.lblAide = new JLabel("Ouvrez un fichier XML pour commencer.");
+		this.lblAide.setForeground(new Color(105, 117, 132));
+		this.lblAide.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
 
-		carte.add(titre);
-		carte.add(aide);
-		add(carte);
+		this.pnlcarte.add(this.lblTitre);
+		this.pnlcarte.add(this.lblAide);
+		add(this.pnlcarte);
 
 		addMouseListener(this);
 		addMouseMotionListener(this);
@@ -117,6 +120,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		int x = (int) Math.round(xLogique - this.decalageSouris.x);
 		int y = (int) Math.round(yLogique - this.decalageSouris.y);
 		this.frameMere.getCtrl().deplacerClasse(this.classeSelectionnee, x, y);
+		revalidate();
 		repaint();
 	}
 
@@ -173,6 +177,31 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		return this.zoom;
 	}
 
+	@Override
+	public Dimension getPreferredSize()
+	{
+		Dimension preferredSize = super.getPreferredSize();
+		if (this.frameMere == null || this.frameMere.getCtrl() == null
+			|| this.frameMere.getCtrl().getNombreClasses() == 0)
+		{
+			return preferredSize;
+		}
+
+		FontMetrics mesures = getFontMetrics(getFont().deriveFont(Font.PLAIN));
+		int largeur = 0;
+		int hauteur = 0;
+		for (int i = 0; i < this.frameMere.getCtrl().getNombreClasses(); i++)
+		{
+			largeur = Math.max(largeur, this.frameMere.getCtrl().getXClasse(i) + largeurClasse(i, mesures));
+			hauteur = Math.max(hauteur, this.frameMere.getCtrl().getYClasse(i) + hauteurClasse(i));
+		}
+
+		int marge = 40;
+		return new Dimension(
+			(int) Math.ceil((largeur + marge) * this.zoom),
+			(int) Math.ceil((hauteur + marge) * this.zoom));
+	}
+
 	public void dessinerUML()
 	{
 		repaint();
@@ -184,6 +213,34 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		removeAll();
 		revalidate();
 		repaint();
+	}
+
+	private int largeurClasse(int index, FontMetrics mesures)
+	{
+		String nom = this.frameMere.getCtrl().getNomClasse(index);
+		String stereotype = this.frameMere.getCtrl().getStereotypeClasse(index);
+		int largeur = Math.max(250, mesures.stringWidth(nom) + 20);
+		if (!stereotype.isEmpty())
+		{
+			largeur = Math.max(largeur, mesures.stringWidth("«" + stereotype + "»") + 20);
+		}
+		for (String attribut : this.frameMere.getCtrl().getAttributsClasse(index))
+		{
+			largeur = Math.max(largeur, mesures.stringWidth(attribut) + 20);
+		}
+		for (String methode : this.frameMere.getCtrl().getMethodesClasse(index))
+		{
+			largeur = Math.max(largeur, mesures.stringWidth(methode) + 20);
+		}
+		return largeur;
+	}
+
+	private int hauteurClasse(int index)
+	{
+		String stereotype = this.frameMere.getCtrl().getStereotypeClasse(index);
+		return (stereotype.isEmpty() ? 30 : 48) + 24
+			+ this.frameMere.getCtrl().getAttributsClasse(index).size() * 22
+			+ this.frameMere.getCtrl().getMethodesClasse(index).size() * 22;
 	}
 
 	protected void paintComponent(Graphics g)
@@ -210,23 +267,11 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		FontMetrics mesures = g2.getFontMetrics(getFont().deriveFont(Font.PLAIN));
 		for (int i = 0; i < nombreClasses; i++)
 		{
-			String nom = this.frameMere.getCtrl().getNomClasse(i);
-			String stereotype = this.frameMere.getCtrl().getStereotypeClasse(i);
-			java.util.List<String> attributs = this.frameMere.getCtrl().getAttributsClasse(i);
-			java.util.List<String> methodes = this.frameMere.getCtrl().getMethodesClasse(i);
-			int entete = stereotype.isEmpty() ? 30 : 48;
-			int hauteur = entete + 24 + attributs.size() * 22 + methodes.size() * 22;
-			int largeur = Math.max(250, mesures.stringWidth(nom) + 20);
-			if (!stereotype.isEmpty()) largeur = Math.max(largeur, mesures.stringWidth("«" + stereotype + "»") + 20);
-			for (String methode : methodes)
-			{
-				largeur = Math.max(largeur, mesures.stringWidth(methode) + 20);
-			}
 			Rectangle rect = new Rectangle(
 				this.frameMere.getCtrl().getXClasse(i),
 				this.frameMere.getCtrl().getYClasse(i),
-				largeur,
-				hauteur);
+				largeurClasse(i, mesures),
+				hauteurClasse(i));
 			this.boitesClasses.put(i, rect);
 		}
 
