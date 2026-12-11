@@ -404,7 +404,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	}
 
 	private void dessinerRelation(Graphics2D g2, Rectangle source, Rectangle cible, String type,
-		String multipliciteSource, String multipliciteCible)
+		                          String multipliciteSource, String multipliciteCible)
 	{
 		double dx = cible.getCenterX() - source.getCenterX();
 		double dy = cible.getCenterY() - source.getCenterY();
@@ -459,7 +459,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	}
 
 	private void dessinerMultiplicite(Graphics2D g2, String multiplicite, Point2D.Double extremite,
-		double dx, double dy, boolean cible)
+									  double dx, double dy, boolean cible)
 	{
 		if (multiplicite == null || multiplicite.isEmpty())
 		{
@@ -467,19 +467,25 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		}
 
 		double longueur = Math.hypot(dx, dy);
+		if (longueur == 0.0)
+		{
+			return;
+		}
+
+		Color ancienneCouleur = g2.getColor();
 		double direction = cible ? -1.0 : 1.0;
 		double decalage = Math.max(18.0, g2.getFontMetrics().stringWidth(multiplicite) / 2.0 + 5.0);
-		double x = extremite.x + direction * dx / longueur * decalage - dy / longueur * 8.0;
-		double y = extremite.y + direction * dy / longueur * decalage + dx / longueur * 8.0;
+		double decalageCote = 16.0;
+		double x = extremite.x + direction * dx / longueur * decalage - dy / longueur * decalageCote;
+		double y = extremite.y + direction * dy / longueur * decalage + dx / longueur * decalageCote;
 		FontMetrics mesures = g2.getFontMetrics();
 		int largeur = mesures.stringWidth(multiplicite);
 		int baseline = (int) Math.round(y + (mesures.getAscent() - mesures.getDescent()) / 2.0);
-		int xTexte = (int) Math.round(x - largeur / 2.0);
+		int xTexte = (int) Math.round(x - largeur / 2.0) + 4;
 
-		g2.setColor(Color.WHITE);
-		g2.fillRect(xTexte - 2, baseline - mesures.getAscent(), largeur + 4, mesures.getHeight());
 		g2.setColor(new Color(55, 65, 80));
 		g2.drawString(multiplicite, xTexte, baseline);
+		g2.setColor(ancienneCouleur);
 	}
 
 	private Point2D.Double intersectionBoite(Rectangle boite, double directionX, double directionY)
