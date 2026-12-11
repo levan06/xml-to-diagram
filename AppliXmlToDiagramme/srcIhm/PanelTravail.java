@@ -367,8 +367,19 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				this.frameMere.getCtrl().getMultipliciteCibleRelation(i));
 		}
 
-		for (int i = 0; i < nombreClasses; i++)
+		boolean selectionValide = this.classeSelectionnee >= 0 && this.classeSelectionnee < nombreClasses;
+		for (int ordre = 0; ordre < nombreClasses; ordre++)
 		{
+			int i = ordre;
+			if (selectionValide)
+			{
+				if (ordre == nombreClasses - 1)
+					i = this.classeSelectionnee;
+
+				else if (ordre >= this.classeSelectionnee)
+					i = ordre + 1;
+			}
+
 			String nom = this.frameMere.getCtrl().getNomClasse(i);
 			String stereotype = this.frameMere.getCtrl().getStereotypeClasse(i);
 			Rectangle boite = this.boitesClasses.get(i);
