@@ -14,7 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFileChooser;
 
-/** Coordonne les actions principales de l'application. */
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
 public class ControleurPrincipal
 {
 	private File fichierCourant;

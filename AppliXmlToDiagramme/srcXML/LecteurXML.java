@@ -24,6 +24,12 @@ import AppliXmlToDiagramme.srcMetier.TypeRelation;
 import AppliXmlToDiagramme.srcMetier.Visibilite;
 import AppliXmlToDiagramme.srcMetier.Extremite;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
 public class LecteurXML {
 
 	private File fichierXML;

@@ -11,6 +11,9 @@ SAE 3.01 | Développement d'une application
 * Groupe   : 8
 */
 
+/***
+ * Fenêtre principale de l'application.
+*/
 public class FrameAppli extends JFrame
 {
 	private PanelTravail   panel;
@@ -26,6 +29,10 @@ public class FrameAppli extends JFrame
 
 	private ControleurPrincipal ctrl;
 
+	/***
+	 * @param ctrl Le contrôleur principal de l'application.
+	 * Construit la fenêtre principale de l'application.
+	 */
 	public FrameAppli(ControleurPrincipal ctrl)
 	{
 		this.setTitle("XmlToDiagram");
@@ -74,21 +81,35 @@ public class FrameAppli extends JFrame
 		this.setVisible(true);
 	}
 
+	/***
+	 * @return Le panneau de travail.
+	 */
 	public JScrollPane getPanel()
 	{
 		return this.scrollPanel;
 	}
 
+	/***
+	 * @return Le panneau de défilement.
+	 */
 	public JScrollPane getScrollPane()
 	{
 		return this.scrollPanel;
 	}
 
+	/***
+	 * @return Le controleur principal de l'application.
+	 */
 	public ControleurPrincipal getCtrl()
 	{
 		return this.ctrl;
 	}
 
+	/***
+	 * @param panel Le panneau de travail à afficher.
+	 * Change le panneau de travail affiché dans la fenêtre principale.
+	 * @return Le panneau de propriétés.
+	 */
 	public void changerPanel(PanelTravail panel)
 	{
 		this.panel = panel;
@@ -97,22 +118,35 @@ public class FrameAppli extends JFrame
 		this.repaint();
 	}
 
+	/***
+	 * @return Le panneau de propriétés.
+	 */
 	public void dessinerUML()
 	{
 		this.panel.dessinerUML();
 		this.panelStructure.afficherDiagramme();
 	}
 
+	/***
+	 * Affiche le panneau de propriétés.
+	 */
 	public void afficherProprietes()
 	{
 		this.panelPropriete.setVisible(true);
 	}
 
+	/***
+	 * Cache le panneau de propriétés.
+	 */
 	public void cacherProprietes()
 	{
 		this.panelPropriete.setVisible(false);
 	}
 
+	/***
+	 * @param fichier Le fichier à vérifier.
+	 * @return true si le fichier est un fichier XML, false sinon.
+	 */
 	private boolean estFichierXml(File fichier)
 	{
 		if (fichier == null || !fichier.isFile())
@@ -122,6 +156,10 @@ public class FrameAppli extends JFrame
 		return nom.endsWith(".xml");
 	}
 
+	/**
+	 * Réinitialise l'application en cas d'erreur de lecture du fichier XML.
+	 * @param messageErreur Le message d'erreur à afficher.
+	 */
 	private void reinitialiserSansXml(String messageErreur)
 	{
 		this.fichierXML = null;
@@ -144,6 +182,9 @@ public class FrameAppli extends JFrame
 
 	}
 
+	/***
+	 * Lit le fichier XML sélectionné.
+	 */
 	public void lireXml()
 	{
 		File fichier = this.ctrl.ouvrir(this);
@@ -175,12 +216,18 @@ public class FrameAppli extends JFrame
 		this.changerPanel(nouveauPanel);
 	}
 
+	/***
+	 * @param indexClasse L'index de la classe à sélectionner.
+	 */
 	public void setClasse(int indexClasse)
 	{
 		this.ctrl.selectionnerClasse(indexClasse);
 		this.panelPropriete.setClasse(indexClasse);
 	}
 
+	/***
+	 * @return L'index de la classe sélectionnée.
+	 */
 	public int getClasseSelectionnee()
 	{
 		return this.ctrl.getClasseSelectionnee();

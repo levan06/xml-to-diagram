@@ -12,6 +12,12 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.swing.*;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
 /** Espace central affiché en attendant le chargement d'un diagramme. */
 public class PanelTravail extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
