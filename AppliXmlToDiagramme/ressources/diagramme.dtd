@@ -48,4 +48,6 @@
     cible              CDATA                                     #REQUIRED
     multipliciteSource CDATA                                     #IMPLIED
     multipliciteCible  CDATA                                     #IMPLIED
+    roleSource         CDATA                                     #IMPLIED
+    roleCible          CDATA                                     #IMPLIED
 >
