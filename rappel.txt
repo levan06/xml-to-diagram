@@ -1,4 +1,5 @@
--faire en sorte que la classe selectionner sois au dessus des autres
+-gerer le cas ou la relation va sur la meme classe
+-gerer le cas ou il y a plusieurs relations entre deux meme classe
 -rediger document utilisateur et programmeur
 -masquer une methode ou un attribut
 -enregistrer modif dans xml
