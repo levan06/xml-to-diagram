@@ -25,6 +25,11 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	private FrameAppli frameMere;
 	private Point decalageSouris;
 
+	private boolean glisserVue = false;
+	private Point pointEcranDebut;
+	private int scrollXDebut;
+	private int scrollYDebut;
+
 	private double zoom = 1.0;
 	private double pasZoom = 0.1;
 	private double zoomMin = 0.3;
@@ -94,7 +99,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				return;
 			}
 		}
+
 		this.classeSelectionnee = -1;
+		this.glisserVue = false;
 
 		for (int i = this.frameMere.getCtrl().getNombreClasses() - 1; i >= 0; i--)
 		{
@@ -102,7 +109,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			if (rect != null && rect.contains(xLogique, yLogique))
 			{
 				this.classeSelectionnee = i;
-				this.decalageSouris = new Point((int) Math.round(xLogique - rect.x), (int) Math.round(yLogique - rect.y));
+				this.decalageSouris = new Point(
+					(int) Math.round(xLogique - rect.x),
+					(int) Math.round(yLogique - rect.y));
 				this.frameMere.afficherProprietes();
 				break;
 			}
@@ -112,10 +121,21 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		{
 			this.frameMere.setClasse(this.classeSelectionnee);
 		}
+		
 		else
 		{
 			this.decalageSouris = null;
 			this.frameMere.cacherProprietes();
+
+			JScrollPane sp = this.frameMere.getScrollPane();
+			if (sp != null)
+			{
+				this.glisserVue = true;
+				this.pointEcranDebut = e.getLocationOnScreen();
+				this.scrollXDebut = sp.getHorizontalScrollBar().getValue();
+				this.scrollYDebut = sp.getVerticalScrollBar().getValue();
+				this.setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
+			}
 		}
 		repaint();
 	}
@@ -123,6 +143,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	public void mouseReleased(MouseEvent e)
 	{
 		this.decalageSouris = null;
+		this.glisserVue = false;
+		this.pointEcranDebut = null;
+		this.setCursor(Cursor.getDefaultCursor());
 	}
 
 	public void mouseClicked(MouseEvent e)
@@ -137,18 +160,33 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public void mouseDragged(MouseEvent e)
 	{
-		if (this.classeSelectionnee < 0 || this.decalageSouris == null)
-		{
-			return;
-		}
+		if (this.classeSelectionnee >= 0 && this.decalageSouris != null)
+			{
+				double xLogique = e.getX() / this.zoom;
+				double yLogique = e.getY() / this.zoom;
+				int x = (int) Math.round(xLogique - this.decalageSouris.x);
+				int y = (int) Math.round(yLogique - this.decalageSouris.y);
+				this.frameMere.getCtrl().deplacerClasse(this.classeSelectionnee, x, y);
+				revalidate();
+				repaint();
+				return;
+			}
 
-		double xLogique = e.getX() / this.zoom;
-		double yLogique = e.getY() / this.zoom;
-		int x = (int) Math.round(xLogique - this.decalageSouris.x);
-		int y = (int) Math.round(yLogique - this.decalageSouris.y);
-		this.frameMere.getCtrl().deplacerClasse(this.classeSelectionnee, x, y);
-		revalidate();
-		repaint();
+		if (this.glisserVue && this.pointEcranDebut != null)
+		{
+			JScrollPane sp = this.frameMere.getScrollPane();
+			if (sp != null)
+			{
+				Point pointCourant = e.getLocationOnScreen();
+				int deltaX = pointCourant.x - this.pointEcranDebut.x;
+				int deltaY = pointCourant.y - this.pointEcranDebut.y;
+
+				JScrollBar hBar = sp.getHorizontalScrollBar();
+				JScrollBar vBar = sp.getVerticalScrollBar();
+				hBar.setValue(this.scrollXDebut - deltaX);
+				vBar.setValue(this.scrollYDebut - deltaY);
+			}
+		}
 	}
 
 	public void mouseMoved(MouseEvent e)
@@ -204,7 +242,6 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		return this.zoom;
 	}
 
-	@Override
 	public Dimension getPreferredSize()
 	{
 		Dimension preferredSize = super.getPreferredSize();
@@ -404,7 +441,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	}
 
 	private void dessinerRelation(Graphics2D g2, Rectangle source, Rectangle cible, String type,
-		String multipliciteSource, String multipliciteCible)
+		                          String multipliciteSource, String multipliciteCible)
 	{
 		double dx = cible.getCenterX() - source.getCenterX();
 		double dy = cible.getCenterY() - source.getCenterY();
@@ -459,7 +496,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	}
 
 	private void dessinerMultiplicite(Graphics2D g2, String multiplicite, Point2D.Double extremite,
-		double dx, double dy, boolean cible)
+									  double dx, double dy, boolean cible)
 	{
 		if (multiplicite == null || multiplicite.isEmpty())
 		{
@@ -467,19 +504,25 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		}
 
 		double longueur = Math.hypot(dx, dy);
+		if (longueur == 0.0)
+		{
+			return;
+		}
+
+		Color ancienneCouleur = g2.getColor();
 		double direction = cible ? -1.0 : 1.0;
 		double decalage = Math.max(18.0, g2.getFontMetrics().stringWidth(multiplicite) / 2.0 + 5.0);
-		double x = extremite.x + direction * dx / longueur * decalage - dy / longueur * 8.0;
-		double y = extremite.y + direction * dy / longueur * decalage + dx / longueur * 8.0;
+		double decalageCote = 16.0;
+		double x = extremite.x + direction * dx / longueur * decalage - dy / longueur * decalageCote;
+		double y = extremite.y + direction * dy / longueur * decalage + dx / longueur * decalageCote;
 		FontMetrics mesures = g2.getFontMetrics();
 		int largeur = mesures.stringWidth(multiplicite);
 		int baseline = (int) Math.round(y + (mesures.getAscent() - mesures.getDescent()) / 2.0);
-		int xTexte = (int) Math.round(x - largeur / 2.0);
+		int xTexte = (int) Math.round(x - largeur / 2.0) + 4;
 
-		g2.setColor(Color.WHITE);
-		g2.fillRect(xTexte - 2, baseline - mesures.getAscent(), largeur + 4, mesures.getHeight());
 		g2.setColor(new Color(55, 65, 80));
 		g2.drawString(multiplicite, xTexte, baseline);
+		g2.setColor(ancienneCouleur);
 	}
 
 	private Point2D.Double intersectionBoite(Rectangle boite, double directionX, double directionY)

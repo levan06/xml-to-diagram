@@ -67,6 +67,11 @@ public class FrameAppli extends JFrame
 		return this.scrollPanel;
 	}
 
+	public JScrollPane getScrollPane()
+	{
+		return this.scrollPanel;
+	}
+
 	public ControleurPrincipal getCtrl()
 	{
 		return this.ctrl;
