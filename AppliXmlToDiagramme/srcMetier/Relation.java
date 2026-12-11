@@ -40,6 +40,7 @@ public class Relation implements ElementDiagramme
 		this.type = type;
 	}
 
+	/** Met à jour le nom interne quand une extrémité change. */
 	private void setNom()
 	{
 		this.nom = this.source.getNom() + "To" + this.cible.getNom();

@@ -24,6 +24,7 @@ import AppliXmlToDiagramme.srcMetier.TypeRelation;
 import AppliXmlToDiagramme.srcMetier.Visibilite;
 import AppliXmlToDiagramme.srcMetier.Extremite;
 
+/** Lit un diagramme XML, le convertit en modèle et écrit les modifications. */
 public class LecteurXML {
 
 	private File fichierXML;
@@ -38,7 +39,7 @@ public class LecteurXML {
 	
 		String sRet = "";
 
-		// Création du lecteur XML
+		// Cette méthode produit un résumé texte ; lireDiagramme construit le modèle UML.
 		SAXBuilder saxBuilder = new SAXBuilder();
 
 		// Chemin du fichier XML depuis la racine du projet
@@ -137,7 +138,7 @@ public class LecteurXML {
 			Element racine = this.document.getRootElement();
 			Diagramme diagramme = new Diagramme(fichierXML);
 
-			// Hashmap : nom de la calsse => ClasseUML
+			// L'index par nom permet de relier ensuite les extrémités aux objets classe.
 			Map<String, ClasseUML> classes = new HashMap<>();
 
 			// Boucke sur les elements de la racine (classes)
@@ -222,6 +223,7 @@ public class LecteurXML {
 
 	private int entier(String valeur) 
 	{
+		// Une coordonnée absente ou invalide correspond à la position initiale (0).
 		try { return Integer.parseInt(valeur); } catch (NumberFormatException e) { return 0; }
 	}
 
@@ -229,6 +231,7 @@ public class LecteurXML {
 
 	private Visibilite visibilite(String texte)
 	{
+		// Les symboles UML sont conservés dans le XML ; les valeurs inconnues sont publiques.
 		if ("-".equals(texte)) return Visibilite.PRIVEE;
 		if ("#".equals(texte)) return Visibilite.PROTEGEE;
 		if ("~".equals(texte)) return Visibilite.PAQUETAGE;
@@ -368,6 +371,7 @@ public class LecteurXML {
 
 	private boolean ecrireVers(File fichier, Diagramme diagramme, boolean remplacerFichierCourant)
 	{
+		// Les positions proviennent du modèle ; les autres données XML sont conservées.
 		if (this.document == null || fichier == null) return false;
 		for (ClasseUML classeModele : diagramme.getClasses())
 		{

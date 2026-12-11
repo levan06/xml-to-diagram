@@ -37,6 +37,7 @@ public class Methode extends Membre
 	@Override
 	public String toString()
 	{
+		// Produit une signature lisible, par exemple « + calculer(x : int) : int ».
 		StringBuilder signature = new StringBuilder();
 		signature.append(getVisibilite().getSymbole()).append(" ").append(getNom()).append("(");
 		for (int i = 0; i < parametres.size(); i++)

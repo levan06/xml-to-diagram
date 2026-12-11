@@ -20,6 +20,7 @@ public class Attribut extends Membre
 
 	public void setConstante(boolean constante) { this.constante = constante; }
 
+	/** Formate l'attribut comme une ligne UML avec son symbole de visibilité. */
 	public String toString(){ 
 		switch (this.visibilite)
 		{

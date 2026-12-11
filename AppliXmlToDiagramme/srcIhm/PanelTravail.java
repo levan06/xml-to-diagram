@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.swing.*;
 
-/** Espace central affiché en attendant le chargement d'un diagramme. */
+/** Zone centrale qui affiche le diagramme et gère sélection, déplacement et zoom. */
 public class PanelTravail extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
 	private final Map<Integer, Rectangle> boitesClasses;
@@ -71,6 +71,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public void mousePressed(MouseEvent e)
 	{
+		// Les petits boutons M/A sont détectés avant les boîtes de classe.
 		if (this.frameMere.getCtrl().getNombreClasses() == 0)
 		{
 			return;
@@ -195,6 +196,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public void mouseWheelMoved(MouseWheelEvent e)
 	{
+		// Le zoom par molette est activé avec Ctrl pour ne pas gêner le défilement normal.
 		if (this.frameMere.getCtrl().getNombreClasses() == 0 || !e.isControlDown())
 		{
 			return;
@@ -223,6 +225,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public void setZoom(double nouveauZoom)
 	{
+		// Garde un facteur de zoom compris entre les bornes prévues pour l'interface.
 		if (nouveauZoom < this.zoomMin)
 		{
 			nouveauZoom = this.zoomMin;
@@ -244,6 +247,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	public Dimension getPreferredSize()
 	{
+		// La surface s'agrandit selon les positions des classes pour permettre le défilement.
 		Dimension preferredSize = super.getPreferredSize();
 		if (this.frameMere == null || this.frameMere.getCtrl() == null
 			|| this.frameMere.getCtrl().getNombreClasses() == 0)
@@ -281,6 +285,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	private int largeurClasse(int index, FontMetrics mesures)
 	{
+		// La largeur suit le contenu visible, avec une largeur minimale pour rester lisible.
 		String nom = this.frameMere.getCtrl().getNomClasse(index);
 		String stereotype = this.frameMere.getCtrl().getStereotypeClasse(index);
 		int largeur = Math.max(310, mesures.stringWidth(nom) + 100);
@@ -313,6 +318,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 	protected void paintComponent(Graphics g)
 	{
+		// Les relations sont peintes d'abord ; les classes passent ensuite au premier plan.
 		super.paintComponent(g);
 
 		this.boitesClasses.clear();
@@ -454,6 +460,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	private void dessinerRelation(Graphics2D g2, Rectangle source, Rectangle cible, String type,
 		                          String multipliciteSource, String multipliciteCible)
 	{
+		// Le type UML détermine la présence d'une flèche et le style plein ou pointillé.
 		double dx = cible.getCenterX() - source.getCenterX();
 		double dy = cible.getCenterY() - source.getCenterY();
 		if (dx == 0.0 && dy == 0.0)

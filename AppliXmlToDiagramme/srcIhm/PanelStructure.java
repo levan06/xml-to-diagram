@@ -14,6 +14,7 @@ import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 
+/** Panneau latéral qui résume les classes, leurs membres et les relations. */
 public class PanelStructure extends JPanel
 {
 	private FrameAppli frameMere;
@@ -75,6 +76,7 @@ public class PanelStructure extends JPanel
 
 	public void afficherDiagramme()
 	{
+		// Reconstruit l'arbre depuis le contrôleur pour refléter le diagramme chargé.
 		ControleurPrincipal   ctrl = this.frameMere.getCtrl();
 		DefaultMutableTreeNode racine       = new DefaultMutableTreeNode("Diagramme");
 		DefaultMutableTreeNode noeudClasses = new DefaultMutableTreeNode("Classes");

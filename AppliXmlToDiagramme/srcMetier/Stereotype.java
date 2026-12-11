@@ -1,5 +1,6 @@
 package AppliXmlToDiagramme.srcMetier;
 
+/** Stéréotypes UML reconnus et libellé affiché dans le diagramme. */
 public enum Stereotype
 {
     ABSTRAITE("Abstraite"),

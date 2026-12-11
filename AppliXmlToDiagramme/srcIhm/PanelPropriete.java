@@ -17,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 
+/** Panneau de consultation et de modification des attributs et méthodes sélectionnés. */
 public class PanelPropriete extends JPanel implements ActionListener
 {
 	private JPanel pnlEntete;
@@ -256,6 +257,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 	@Override
 	public void actionPerformed(ActionEvent e)
 	{
+		// Chaque action met à jour le modèle, puis rafraîchit la liste et le dessin.
 		if (e.getSource() == this.btnAjouterAttribut)
 		{
 			String nom             = this.txtNomAttribut.getText().trim();

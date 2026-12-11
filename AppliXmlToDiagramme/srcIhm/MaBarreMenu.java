@@ -11,6 +11,7 @@ SAE 3.01 | Développement d'une application
 - Groupe   : 8
 */
 
+/** Menus Fichier et Aide, reliés aux actions de la fenêtre principale. */
 public class MaBarreMenu extends JMenuBar implements ActionListener
 {
 	private JMenuItem menuiFichierOuvrir;

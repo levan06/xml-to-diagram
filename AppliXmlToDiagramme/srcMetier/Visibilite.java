@@ -1,5 +1,6 @@
 package AppliXmlToDiagramme.srcMetier;
 
+/** Visibilités UML et symbole associé dans les signatures. */
 public enum Visibilite
 {
 	PUBLIQUE ('+'),

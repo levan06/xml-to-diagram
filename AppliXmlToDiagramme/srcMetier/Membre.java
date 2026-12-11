@@ -1,5 +1,6 @@
 package AppliXmlToDiagramme.srcMetier;
 
+/** Informations partagées par les attributs et les méthodes d'une classe. */
 public abstract class Membre implements ElementDiagramme
 {
 	String nom;
