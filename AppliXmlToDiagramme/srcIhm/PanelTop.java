@@ -86,12 +86,14 @@ public class PanelTop extends JPanel implements ActionListener
 			java.io.File fichier = this.frameMere.getCtrl().getFichierCourant();
 
 			if (fichier == null) fichier = this.frameMere.getCtrl().enregistrerSous(frameMere);
-			if (fichier != null) statut.setText("Enregistrement prévu : " + fichier.getName());
+			if (fichier != null) statut.setText(this.frameMere.getCtrl().enregistrer(fichier)
+				? "Enregistré : " + fichier.getName() : "Échec de l'enregistrement");
 		}
 		else if (source == btnEnregistrerSous)
 		{
 			java.io.File fichier = this.frameMere.getCtrl().enregistrerSous(frameMere);
-			if (fichier != null) statut.setText("Enregistrement prévu : " + fichier.getName());
+			if (fichier != null) statut.setText(this.frameMere.getCtrl().enregistrerSous(fichier)
+				? "Copie enregistrée : " + fichier.getName() : "Échec de l'enregistrement");
 		}
 		else if (source == btnAjouterClasse)
 		{

@@ -45,10 +45,23 @@ public class ControleurPrincipal
 	{
 		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
 		if (choix.showSaveDialog(parent) == JFileChooser.APPROVE_OPTION) {
-			fichierCourant = choix.getSelectedFile();
-			return fichierCourant;
+			return choix.getSelectedFile();
 		}
 		return null;
+	}
+
+	public boolean enregistrer(File fichier)
+	{
+		if (this.lecteurXML == null || this.diagramme == null || fichier == null) return false;
+		if (!this.lecteurXML.sauvegarder(fichier, this.diagramme)) return false;
+		this.fichierCourant = fichier;
+		return true;
+	}
+
+	public boolean enregistrerSous(File fichier)
+	{
+		return this.lecteurXML != null && this.diagramme != null && fichier != null
+			&& this.lecteurXML.sauvegarderSous(fichier, this.diagramme);
 	}
 	
 	public String[] lireXml(File fichierXml)

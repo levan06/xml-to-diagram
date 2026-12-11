@@ -27,6 +27,7 @@ import AppliXmlToDiagramme.srcMetier.Extremite;
 public class LecteurXML {
 
 	private File fichierXML;
+	private Document document;
 
 	public LecteurXML( File fichier )
 	{
@@ -132,7 +133,8 @@ public class LecteurXML {
 		try
 		{
 			// Recupere la racine du diagramme
-			Element racine = new SAXBuilder().build(fichierXML).getRootElement();
+			this.document = new SAXBuilder().build(fichierXML);
+			Element racine = this.document.getRootElement();
 			Diagramme diagramme = new Diagramme(fichierXML);
 
 			// Hashmap : nom de la calsse => ClasseUML
@@ -256,7 +258,7 @@ public class LecteurXML {
 	{
 		try
 		{
-			Document document = new SAXBuilder().build(this.fichierXML);
+			Document document = documentCourant();
 			Element classe = trouverClasse(document, nomClasse);
 			if (classe == null) return false;
 
@@ -277,7 +279,7 @@ public class LecteurXML {
 	{
 		try
 		{
-			Document document = new SAXBuilder().build(this.fichierXML);
+			Document document = documentCourant();
 			Element classe = trouverClasse(document, nomClasse);
 			if (classe == null) return false;
 			List<Element> attributs = classe.getChildren("attribut");
@@ -293,7 +295,7 @@ public class LecteurXML {
 	{
 		try
 		{
-			Document document = new SAXBuilder().build(this.fichierXML);
+			Document document = documentCourant();
 			Element classe = trouverClasse(document, nomClasse);
 			if (classe == null) return false;
 
@@ -319,7 +321,7 @@ public class LecteurXML {
 	{
 		try
 		{
-			Document document = new SAXBuilder().build(this.fichierXML);
+			Document document = documentCourant();
 			Element classe = trouverClasse(document, nomClasse);
 			if (classe == null) return false;
 			List<Element> methodes = classe.getChildren("methode");
@@ -339,13 +341,50 @@ public class LecteurXML {
 		return null;
 	}
 
+	private Document documentCourant() throws JDOMException, IOException
+	{
+		if (this.document == null) this.document = new SAXBuilder().build(this.fichierXML);
+		return this.document;
+	}
+
 	private boolean ecrire(Document document) throws IOException
 	{
-		try (FileOutputStream sortie = new FileOutputStream(this.fichierXML))
-		{
-			new XMLOutputter(Format.getPrettyFormat()).output(document, sortie);
-		}
+		// Les éditions restent en mémoire jusqu'au clic sur « Enregistrer ».
+		this.document = document;
 		return true;
+	}
+
+	/** Écrit les changements en mémoire dans le fichier choisi. */
+	public boolean sauvegarder(File fichier, Diagramme diagramme)
+	{
+		return ecrireVers(fichier, diagramme, true);
+	}
+
+	/** Enregistre une copie sans changer le fichier actuellement ouvert. */
+	public boolean sauvegarderSous(File fichier, Diagramme diagramme)
+	{
+		return ecrireVers(fichier, diagramme, false);
+	}
+
+	private boolean ecrireVers(File fichier, Diagramme diagramme, boolean remplacerFichierCourant)
+	{
+		if (this.document == null || fichier == null) return false;
+		for (ClasseUML classeModele : diagramme.getClasses())
+		{
+			Element classeXml = trouverClasse(this.document, classeModele.getNom());
+			if (classeXml != null)
+			{
+				classeXml.setAttribute("x", String.valueOf(classeModele.getX()));
+				classeXml.setAttribute("y", String.valueOf(classeModele.getY()));
+			}
+		}
+		try (FileOutputStream sortie = new FileOutputStream(fichier))
+		{
+			new XMLOutputter(Format.getPrettyFormat()).output(this.document, sortie);
+			if (remplacerFichierCourant) this.fichierXML = fichier;
+			return true;
+		}
+		catch (IOException e) { return false; }
 	}
 
 	private String symbole(Visibilite visibilite)

@@ -1,173 +1,117 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
-
 <diagramme>
-    <classe nom="Personne" x="100" y="100" visibilite="public">
-        <stereotype nom="entity"/>
-        <stereotype nom="serializable"/>
-        <propriete nom="abstract"/>
-
-        <attribut nom="ID_NATIONAL" type="String" visibilite="#">
-            <stereotype nom="id"/>
-            <propriete nom="gelé"/>
-        </attribut>
-        <attribut nom="nom" type="String" visibilite="private"/>
-        <attribut nom="age" type="int" visibilite="private"/>
-
-        <methode nom="parler" visibilite="public">
-            <parametre nom="message" type="String"/>
-        </methode>
-        <methode nom="sePresenter" retour="String" visibilite="public">
-            <parametre nom="avecAge" type="boolean"/>
-        </methode>
-        <methode nom="calculerIdentifiant" retour="String" visibilite="protected">
-            <propriete nom="abstract"/>
-        </methode>
-    </classe>
-
-    <classe nom="Etudiant" x="600" y="100" visibilite="public">
-        <stereotype nom="entity"/>
-        <propriete nom="feuille"/>
-
-        <attribut nom="numeroEtudiant" type="int" visibilite="private">
-            <stereotype nom="id"/>
-        </attribut>
-        <attribut nom="notes" type="double" multiplicite="1..*" visibilite="-"/>
-
-        <methode nom="etudier" visibilite="public">
-            <parametre nom="matiere" type="String"/>
-            <parametre nom="dureeHeures" type="int"/>
-        </methode>
-        <methode nom="passerExamen" retour="boolean" visibilite="public">
-            <parametre nom="matiere" type="String"/>
-        </methode>
-    </classe>
-
-    <classe nom="Professeur" x="100" y="600" visibilite="public">
-        <stereotype nom="entity"/>
-
-        <attribut nom="numeroProfesseur" type="int" visibilite="private">
-            <stereotype nom="id"/>
-        </attribut>
-        <attribut nom="salaire" type="int" visibilite="private"/>
-        <attribut nom="matieresEnseignees" type="String" multiplicite="2..5" visibilite="-"/>
-
-        <methode nom="faireCour" visibilite="public">
-            <parametre nom="matiere" type="String"/>
-            <parametre nom="salle" type="String"/>
-        </methode>
-        <methode nom="creerExamen" retour="boolean" visibilite="public">
-            <parametre nom="matiere" type="String"/>
-            <parametre nom="coefficient" type="int"/>
-        </methode>
-        <methode nom="calmerClasse" retour="boolean" visibilite="public"/>
-        <methode nom="controleSurprise" visibilite="public"/>
-    </classe>
-
-    <classe nom="Classe" x="600" y="600" visibilite="public">
-
-        <attribut nom="CAPACITE_MAX" type="int" visibilite="+">
-            <propriete nom="gelé"/>
-        </attribut>
-        <attribut nom="nombreEtudiants" type="int" visibilite="private"/>
-
-        <methode nom="cour" visibilite="public">
-            <parametre nom="matiere" type="String"/>
-            <parametre nom="salle" type="String"/>
-        </methode>
-    </classe>
-
-    <classe nom="NiveauEtude" x="1200" y="100" visibilite="public">
-        <stereotype nom="enumeration"/>
-
-        <attribut nom="LICENCE" type="NiveauEtude" visibilite="+">
-            <propriete nom="gelé"/>
-        </attribut>
-        <attribut nom="MASTER" type="NiveauEtude" visibilite="+">
-            <propriete nom="gelé"/>
-        </attribut>
-        <attribut nom="DOCTORAT" type="NiveauEtude" visibilite="+">
-            <propriete nom="gelé"/>
-        </attribut>
-    </classe>
-
-    <classe nom="AfficherClasse" x="1000" y="600" visibilite="package">
-
-        <attribut nom="id" type="int" visibilite="private"/>
-
-        <methode nom="afficher" visibilite="public"/>
-        <methode nom="actionPerformed" visibilite="public">
-            <parametre nom="e" type="ActionEvent"/>
-        </methode>
-    </classe>
-
-    <classe nom="Swing" x="1000" y="300" visibilite="public">
-        <stereotype nom="interface"/>
-        <propriete nom="abstract"/>
-
-        <attribut nom="id" type="int" visibilite="private"/>
-
-        <methode nom="afficher" visibilite="public"/>
-    </classe>
-
-    <classe nom="ActionListener" x="1000" y="900" visibilite="public">
-        <stereotype nom="interface"/>
-        <stereotype nom="listener"/>
-
-        <methode nom="actionPerformed" visibilite="public">
-            <parametre nom="e" type="ActionEvent"/>
-        </methode>
-    </classe>
-
-    <classe nom="GestionnaireConfiguration" x="1400" y="600" visibilite="public">
-        <stereotype nom="singleton"/>
-        <stereotype nom="utility"/>
-        <propriete nom="feuille"/>
-
-        <attribut nom="VERSION" type="String" visibilite="+">
-            <propriete nom="gelé"/>
-        </attribut>
-
-        <methode nom="recharger" visibilite="~"/>
-    </classe>
-
-    <relation type="heritage"
-              source="Etudiant"
-              cible="Personne"/>
-
-    <relation type="heritage"
-              source="Professeur"
-              cible="Personne"/>
-
-    <relation type="association"
-              source="Classe"
-              cible="Etudiant"
-              multipliciteSource="1"
-              multipliciteCible="1..*"/>
-
-    <relation type="association"
-              source="Classe"
-              cible="Professeur"
-              multipliciteSource="1"
-              multipliciteCible="1"/>
-
-    <relation type="association"
-              source="Etudiant"
-              cible="NiveauEtude"
-              multipliciteSource="0..*"
-              multipliciteCible="1"/>
-
-    <relation type="association"
-              source="AfficherClasse"
-              cible="Classe"
-              multipliciteSource="1"
-              multipliciteCible="1"/>
-
-    <relation type="heritage"
-              source="AfficherClasse"
-              cible="Swing"/>
-
-    <relation type="implementation"
-              source="AfficherClasse"
-              cible="ActionListener"/>
+  <classe nom="Personne" x="84" y="107" visibilite="public">
+    <stereotype nom="entity" />
+    <stereotype nom="serializable" />
+    <propriete nom="abstract" />
+    <attribut nom="ID_NATIONAL" type="String" visibilite="#">
+      <stereotype nom="id" />
+      <propriete nom="gelé" />
+    </attribut>
+    <attribut nom="nom" type="String" visibilite="private" />
+    <attribut nom="age" type="int" visibilite="private" />
+    <attribut nom="test" type="String" visibilite="+" />
+    <methode nom="parler" visibilite="public">
+      <parametre nom="message" type="String" />
+    </methode>
+    <methode nom="sePresenter" retour="String" visibilite="public">
+      <parametre nom="avecAge" type="boolean" />
+    </methode>
+    <methode nom="calculerIdentifiant" retour="String" visibilite="protected">
+      <propriete nom="abstract" />
+    </methode>
+  </classe>
+  <classe nom="Etudiant" x="600" y="100" visibilite="public">
+    <stereotype nom="entity" />
+    <propriete nom="feuille" />
+    <attribut nom="numeroEtudiant" type="int" visibilite="private">
+      <stereotype nom="id" />
+    </attribut>
+    <attribut nom="notes" type="double" multiplicite="1..*" visibilite="-" />
+    <methode nom="etudier" visibilite="public">
+      <parametre nom="matiere" type="String" />
+      <parametre nom="dureeHeures" type="int" />
+    </methode>
+    <methode nom="passerExamen" retour="boolean" visibilite="public">
+      <parametre nom="matiere" type="String" />
+    </methode>
+  </classe>
+  <classe nom="Professeur" x="100" y="600" visibilite="public">
+    <stereotype nom="entity" />
+    <attribut nom="numeroProfesseur" type="int" visibilite="private">
+      <stereotype nom="id" />
+    </attribut>
+    <attribut nom="salaire" type="int" visibilite="private" />
+    <attribut nom="matieresEnseignees" type="String" multiplicite="2..5" visibilite="-" />
+    <methode nom="faireCour" visibilite="public">
+      <parametre nom="matiere" type="String" />
+      <parametre nom="salle" type="String" />
+    </methode>
+    <methode nom="creerExamen" retour="boolean" visibilite="public">
+      <parametre nom="matiere" type="String" />
+      <parametre nom="coefficient" type="int" />
+    </methode>
+    <methode nom="calmerClasse" retour="boolean" visibilite="public" />
+    <methode nom="controleSurprise" visibilite="public" />
+  </classe>
+  <classe nom="Classe" x="600" y="600" visibilite="public">
+    <attribut nom="CAPACITE_MAX" type="int" visibilite="+">
+      <propriete nom="gelé" />
+    </attribut>
+    <attribut nom="nombreEtudiants" type="int" visibilite="private" />
+    <methode nom="cour" visibilite="public">
+      <parametre nom="matiere" type="String" />
+      <parametre nom="salle" type="String" />
+    </methode>
+  </classe>
+  <classe nom="NiveauEtude" x="1200" y="100" visibilite="public">
+    <stereotype nom="enumeration" />
+    <attribut nom="LICENCE" type="NiveauEtude" visibilite="+">
+      <propriete nom="gelé" />
+    </attribut>
+    <attribut nom="MASTER" type="NiveauEtude" visibilite="+">
+      <propriete nom="gelé" />
+    </attribut>
+    <attribut nom="DOCTORAT" type="NiveauEtude" visibilite="+">
+      <propriete nom="gelé" />
+    </attribut>
+  </classe>
+  <classe nom="AfficherClasse" x="1000" y="600" visibilite="package">
+    <attribut nom="id" type="int" visibilite="private" />
+    <methode nom="afficher" visibilite="public" />
+    <methode nom="actionPerformed" visibilite="public">
+      <parametre nom="e" type="ActionEvent" />
+    </methode>
+  </classe>
+  <classe nom="Swing" x="1000" y="300" visibilite="public">
+    <stereotype nom="interface" />
+    <propriete nom="abstract" />
+    <attribut nom="id" type="int" visibilite="private" />
+    <methode nom="afficher" visibilite="public" />
+  </classe>
+  <classe nom="ActionListener" x="1000" y="900" visibilite="public">
+    <stereotype nom="interface" />
+    <stereotype nom="listener" />
+    <methode nom="actionPerformed" visibilite="public">
+      <parametre nom="e" type="ActionEvent" />
+    </methode>
+  </classe>
+  <classe nom="GestionnaireConfiguration" x="1400" y="600" visibilite="public">
+    <stereotype nom="singleton" />
+    <stereotype nom="utility" />
+    <propriete nom="feuille" />
+    <attribut nom="VERSION" type="String" visibilite="+">
+      <propriete nom="gelé" />
+    </attribut>
+    <methode nom="recharger" visibilite="~" />
+  </classe>
+  <relation type="heritage" source="Etudiant" cible="Personne" />
+  <relation type="heritage" source="Professeur" cible="Personne" />
+  <relation type="association" source="Classe" cible="Etudiant" multipliciteSource="1" multipliciteCible="1..*" />
+  <relation type="association" source="Classe" cible="Professeur" multipliciteSource="1" multipliciteCible="1" />
+  <relation type="association" source="Etudiant" cible="NiveauEtude" multipliciteSource="0..*" multipliciteCible="1" />
+  <relation type="association" source="AfficherClasse" cible="Classe" multipliciteSource="1" multipliciteCible="1" />
+  <relation type="heritage" source="AfficherClasse" cible="Swing" />
+  <relation type="implementation" source="AfficherClasse" cible="ActionListener" />
 </diagramme>
