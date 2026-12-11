@@ -21,6 +21,7 @@ public class PanelTop extends JPanel implements ActionListener
 	private JButton btnAjouterRelation;
 	private JButton btnSupprimerClasse;
 	private JButton btnSupprimerRelation;	
+	private JButton btnPdf;
 
 	private JLabel  statut;
 	
@@ -45,11 +46,12 @@ public class PanelTop extends JPanel implements ActionListener
 		this.btnAjouterRelation = new JButton("Ajouter Relation");
 		this.btnSupprimerClasse = new JButton("Supprimer Classe");
 		this.btnSupprimerRelation = new JButton("Supprimer Relation");
+		this.btnPdf = new JButton("Générer PDF");
 		this.statut = new JLabel("");
 		this.statut.setForeground(new Color(105, 117, 132));
 		
 		for (JButton bouton : new JButton[] {btnOuvrir, btnEnregistrer, btnEnregistrerSous, btnAjouterClasse, btnAjouterRelation,
-			                                 btnSupprimerClasse, btnSupprimerRelation}) {
+			                                 btnSupprimerClasse, btnSupprimerRelation, btnPdf}) {
 			bouton.setFocusPainted(false);
 			bouton.setMargin(new Insets(8, 12, 8, 12));
 		}
@@ -61,6 +63,7 @@ public class PanelTop extends JPanel implements ActionListener
 		actions.add(this.btnAjouterRelation);
 		actions.add(this.btnSupprimerClasse);
 		actions.add(this.btnSupprimerRelation);
+		actions.add(this.btnPdf);
 		this.add(actions, BorderLayout.CENTER);
 		this.add(this.statut, BorderLayout.EAST);
 		
@@ -71,6 +74,7 @@ public class PanelTop extends JPanel implements ActionListener
 		btnAjouterRelation.addActionListener(this);
 		btnSupprimerClasse.addActionListener(this);
 		btnSupprimerRelation.addActionListener(this);
+		btnPdf.addActionListener(this);
 	}
 	
 	public void actionPerformed ( ActionEvent e )
@@ -110,6 +114,10 @@ public class PanelTop extends JPanel implements ActionListener
 		else if (source == btnSupprimerRelation)
 		{
 			statut.setText("Sélectionnez une relation à supprimer");
+		}
+		else if (source == btnPdf)
+		{
+			statut.setText("Génération du PDF : bientôt disponible");
 		}
 	}
 }
