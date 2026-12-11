@@ -149,6 +149,16 @@ public class ControleurPrincipal
 		return this.diagramme.getRelations().get(relationIndex).getType().toString();
 	}
 
+	public String getMultipliciteSourceRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getSource().getMultiplicite();
+	}
+
+	public String getMultipliciteCibleRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getCible().getMultiplicite();
+	}
+
 	private ClasseUML classe(int index)
 	{
 		if (this.diagramme == null || index < 0 || index >= this.diagramme.getClasses().size())
