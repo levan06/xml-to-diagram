@@ -28,4 +28,4 @@ case "$(uname -s)" in
     *)                    SEP=":" ;;
 esac
 
-java -cp "${BIN}${SEP}${JDOM}" AppliXmlToDiagramme.srcIhm.FrameAppli
+java -cp "${BIN}${SEP}${JDOM}" AppliXmlToDiagramme.Application

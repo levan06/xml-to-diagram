@@ -53,6 +53,6 @@ echo.
 echo Compilation reussie !
 
 REM Lancer l'application
-java -cp "%BIN%;%JDOM%" AppliXmlToDiagramme.srcIhm.FrameAppli
+java -cp "%BIN%;%JDOM%" AppliXmlToDiagramme.Application
 
 endlocal

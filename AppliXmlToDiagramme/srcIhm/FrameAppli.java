@@ -168,9 +168,5 @@ public class FrameAppli extends JFrame
 	{
 		return this.ctrl.getClasseSelectionnee();
 	}
-
-	public static void main(String[] args)
-	{
-		SwingUtilities.invokeLater(() -> new FrameAppli(new ControleurPrincipal()));
-	}
+	
 }
