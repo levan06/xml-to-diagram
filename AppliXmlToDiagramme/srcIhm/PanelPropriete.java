@@ -17,16 +17,13 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 
-<<<<<<< HEAD
 /* 
 SAE 3.01 | Développement d'une application
 * @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
 * Groupe   : 8
 */
 
-=======
 /** Panneau de consultation et de modification des attributs et méthodes sélectionnés. */
->>>>>>> main
 public class PanelPropriete extends JPanel implements ActionListener
 {
 	private JPanel pnlEntete;

@@ -14,16 +14,13 @@ import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 
-<<<<<<< HEAD
 /* 
 SAE 3.01 | Développement d'une application
 * @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
 * Groupe   : 8
 */
 
-=======
 /** Panneau latéral qui résume les classes, leurs membres et les relations. */
->>>>>>> main
 public class PanelStructure extends JPanel
 {
 	private FrameAppli frameMere;
