@@ -4,7 +4,9 @@ import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Methode;
+import AppliXmlToDiagramme.srcMetier.Parametre;
 import AppliXmlToDiagramme.srcMetier.Stereotype;
+import AppliXmlToDiagramme.srcMetier.Visibilite;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.io.File;
@@ -173,4 +175,69 @@ public class ControleurPrincipal
 	public boolean isAttributsVisible(int index) { return this.classe(index).isAttributsVisible(); }
 	public void setMethodesVisible(int index, boolean visible) { this.classe(index).setMethodesVisible(visible); }
 	public void setAttributsVisible(int index, boolean visible) { this.classe(index).setAttributsVisible(visible); }
+
+
+	public void addAttribut(int indexClasse, String nom, String type,
+	                        String visibiliteTexte, boolean estFinal)
+	{
+		Visibilite visibilite;
+		switch (visibiliteTexte)
+		{
+			case "Private": visibilite = Visibilite.PRIVEE; break;
+			case "Protected": visibilite = Visibilite.PROTEGEE; break;
+			default: visibilite = Visibilite.PUBLIQUE; break;
+		}
+
+		Attribut attribut = new Attribut(nom, type, visibilite, false, true, estFinal);
+		this.classe(indexClasse).getAttributs().add(attribut);
+	}
+
+	public void supprimerAttribut(int indexClasse, int indexAttribut)
+	{
+		List<Attribut> attributs = this.classe(indexClasse).getAttributs();
+		if (indexAttribut < 0 || indexAttribut >= attributs.size())
+		{
+			throw new IllegalArgumentException("Indice d'attribut invalide : " + indexAttribut);
+		}
+		attributs.remove(indexAttribut);
+	}
+
+	public void addMethode(int indexClasse, String nom, String type, String visibiliteTexte,
+	                       String texteParametres)
+	{
+		Visibilite visibilite;
+		switch (visibiliteTexte)
+		{
+			case "Private": visibilite = Visibilite.PRIVEE; break;
+			case "Protected": visibilite = Visibilite.PROTEGEE; break;
+			default: visibilite = Visibilite.PUBLIQUE; break;
+		}
+
+		Methode methode = new Methode(nom, type, visibilite, false, true, false, (Parametre) null);
+		if (texteParametres != null && !texteParametres.trim().isEmpty())
+		{
+			for (String texteParametre : texteParametres.split(","))
+			{
+				String[] morceaux = texteParametre.trim().split(":", 2);
+				if (morceaux.length != 2 || morceaux[0].trim().isEmpty() || morceaux[1].trim().isEmpty())
+				{
+					throw new IllegalArgumentException(
+						"Paramètre invalide : « " + texteParametre.trim() + " ». Format attendu : nom : type"
+					);
+				}
+				methode.getParametres().add(new Parametre(morceaux[0].trim(), morceaux[1].trim()));
+			}
+		}
+		this.classe(indexClasse).getMethodes().add(methode);
+	}
+
+	public void supprimerMethode(int indexClasse, int indexMethode)
+	{
+		List<Methode> methodes = this.classe(indexClasse).getMethodes();
+		if (indexMethode < 0 || indexMethode >= methodes.size())
+		{
+			throw new IllegalArgumentException("Indice de méthode invalide : " + indexMethode);
+		}
+		methodes.remove(indexMethode);
+	}
 }

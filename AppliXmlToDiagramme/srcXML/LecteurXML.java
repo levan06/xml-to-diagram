@@ -247,4 +247,5 @@ public class LecteurXML {
 			default: return null;
 		}
 	}
+
 }

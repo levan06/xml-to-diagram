@@ -15,6 +15,7 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.JOptionPane;
 
 public class PanelPropriete extends JPanel implements ActionListener
 {
@@ -247,12 +248,18 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (!nom.isEmpty())
 			{
+				int indexClasse = this.frameMere.getClasseSelectionnee();
+				this.frameMere.getCtrl().addAttribut(
+					indexClasse, nom, type, visibiliteTexte, estFinal
+				);
+
 				this.modeleAttributs.addElement(formaterAttribut(stereo, nom, type, visibiliteTexte, estFinal));
 				this.txtNomAttribut.setText("");
 				this.txtType.setText("String");
 				this.txtStereo.setText("");
 				this.cbVisibiliteAttribut.setSelectedIndex(0);
 				this.chkFinalAttribut.setSelected(false);
+				this.frameMere.dessinerUML();
 			}
 		}
 
@@ -267,6 +274,20 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (!nom.isEmpty())
 			{
+				int indexClasse = this.frameMere.getClasseSelectionnee();
+				try
+				{
+					this.frameMere.getCtrl().addMethode(
+						indexClasse, nom, type, visibilite, parametres
+					);
+				}
+				catch (IllegalArgumentException erreur)
+				{
+					JOptionPane.showMessageDialog(this, erreur.getMessage(),
+						"Paramètres invalides", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+
 				this.modeleMethodes.addElement(formaterMethode(stereo, nom, type, parametres, visibilite, estFinal));
 				this.txtNomMethode.setText("");
 				this.txtParametres.setText("");
@@ -274,6 +295,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 				this.cbReturnType.setText("String");
 				this.cbVisibiliteMethode.setSelectedIndex(0);
 				this.chkFinalMethode.setSelected(false);
+				this.frameMere.dessinerUML();
 			}
 		}
 
@@ -283,12 +305,14 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
+				this.frameMere.getCtrl().supprimerAttribut(this.frameMere.getClasseSelectionnee(), index);
 				this.modeleAttributs.remove(index);
 				int nouvelleTaille = this.modeleAttributs.getSize();
 				if (nouvelleTaille > 0)
 				{
 					this.listeAttributs.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
 				}
+				this.frameMere.dessinerUML();
 			}
 		}
 
@@ -298,12 +322,14 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
+				this.frameMere.getCtrl().supprimerMethode(this.frameMere.getClasseSelectionnee(), index);
 				this.modeleMethodes.remove(index);
 				int nouvelleTaille = this.modeleMethodes.getSize();
 				if (nouvelleTaille > 0)
 				{
 					this.listeMethodes.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
 				}
+				this.frameMere.dessinerUML();
 			}
 		}
 	}

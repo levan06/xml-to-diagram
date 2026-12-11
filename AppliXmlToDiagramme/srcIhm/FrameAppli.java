@@ -80,6 +80,12 @@ public class FrameAppli extends JFrame
 		this.repaint();
 	}
 
+	public void dessinerUML()
+	{
+		this.panel.dessinerUML();
+		this.panelStructure.afficherDiagramme();
+	}
+
 	public void afficherProprietes()
 	{
 		this.panelPropriete.setVisible(true);
