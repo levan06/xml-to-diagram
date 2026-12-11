@@ -11,9 +11,13 @@ SAE 3.01 | Développement d'une application
 * Groupe   : 8
 */
 
+<<<<<<< HEAD
 /***
  * Fenêtre principale de l'application.
 */
+=======
+/** Fenêtre principale : assemble la barre d'actions, le diagramme et ses panneaux. */
+>>>>>>> main
 public class FrameAppli extends JFrame
 {
 	private PanelTravail   panel;
@@ -187,6 +191,7 @@ public class FrameAppli extends JFrame
 	 */
 	public void lireXml()
 	{
+		// En cas d'erreur, on efface aussi l'ancien diagramme pour éviter une vue trompeuse.
 		File fichier = this.ctrl.ouvrir(this);
 
 		if (fichier == null)

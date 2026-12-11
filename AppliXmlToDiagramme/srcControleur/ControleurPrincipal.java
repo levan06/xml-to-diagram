@@ -36,6 +36,7 @@ public class ControleurPrincipal
 
 	public File ouvrir(Component parent)
 	{
+		// Le sélecteur démarre dans le dossier contenant les exemples XML.
 		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
 
 		if (choix.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION)
@@ -57,6 +58,7 @@ public class ControleurPrincipal
 
 	public boolean enregistrer(File fichier)
 	{
+		// Le lecteur conserve aussi le document XML chargé et sait le réécrire.
 		if (this.lecteurXML == null || this.diagramme == null || fichier == null) return false;
 		if (!this.lecteurXML.sauvegarder(fichier, this.diagramme)) return false;
 		this.fichierCourant = fichier;
@@ -179,6 +181,7 @@ public class ControleurPrincipal
 
 	private ClasseUML classe(int index)
 	{
+		// Centralise la validation des indices avant tout accès au modèle.
 		if (this.diagramme == null || index < 0 || index >= this.diagramme.getClasses().size())
 		{
 			throw new IllegalArgumentException("Indice de classe invalide : " + index);
@@ -188,6 +191,7 @@ public class ControleurPrincipal
 
 	public boolean chargerDiagramme(File fichier)
 	{
+		// Ne remplace le diagramme courant que si le nouveau fichier a été lu.
 		LecteurXML lecteur = new LecteurXML(fichier);
 		Diagramme diagrammeCharge = lecteur.lireDiagramme();
 		if (diagrammeCharge == null) return false;
@@ -201,7 +205,7 @@ public class ControleurPrincipal
 
 	public void reinitialiserDiagramme()
 	{
-		// Remet le diagramme courant à null ou vide selon la structure de ControleurPrincipal
+		// Supprime le modèle et le lecteur pour qu'aucune donnée de l'ancien fichier ne subsiste.
 		this.diagramme = null;
 		this.lecteurXML = null;
 		this.classeSelectionnee = -1;
@@ -264,6 +268,7 @@ public class ControleurPrincipal
 		Methode methode = new Methode(nom, type, visibilite, false, true, false, (Parametre) null);
 		if (texteParametres != null && !texteParametres.trim().isEmpty())
 		{
+			// Chaque paramètre doit respecter le format « nom : type ».
 			for (String texteParametre : texteParametres.split(","))
 			{
 				String[] morceaux = texteParametre.trim().split(":", 2);

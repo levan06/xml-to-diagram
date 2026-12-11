@@ -10,6 +10,7 @@ SAE 3.01 | Développement d'une application
 * Groupe   : 8
 */
 
+/** Barre d'actions rapides au-dessus de la zone de dessin. */
 public class PanelTop extends JPanel implements ActionListener
 {
 	private FrameAppli frameMere;
@@ -79,6 +80,7 @@ public class PanelTop extends JPanel implements ActionListener
 	
 	public void actionPerformed ( ActionEvent e )
 	{
+		// Certaines commandes restent des indications d'interface en attendant leur implémentation.
 		Object source = e.getSource();
 		
 		if (source == btnOuvrir)

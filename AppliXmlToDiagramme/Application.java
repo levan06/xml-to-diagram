@@ -9,6 +9,7 @@ SAE 3.01 | Développement d'une application
 * Groupe   : 8
 */
 
+/** Point d'entrée : prépare le contrôleur puis affiche la fenêtre principale. */
 public class Application
 {
 	public static void main(String[] argv)

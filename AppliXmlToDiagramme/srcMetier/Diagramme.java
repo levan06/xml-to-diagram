@@ -21,6 +21,7 @@ public class Diagramme
 	private boolean modifie;
 	private ElementDiagramme selection;
 
+	/** Initialise un diagramme vide et mémorise son fichier d'origine éventuel. */
 	public Diagramme( File fichier )
 	{
 		this.fichier = fichier;
