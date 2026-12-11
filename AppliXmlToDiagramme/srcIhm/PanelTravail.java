@@ -69,31 +69,43 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		addMouseWheelListener(this);
 	}
 
+	@Override
 	public void mousePressed(MouseEvent e)
 	{
+		double xLogique, yLogique;
+		Rectangle boutonAttributs, boutonMethodes;
+		boolean visible;
+		
 		if (this.frameMere.getCtrl().getNombreClasses() == 0)
 		{
 			return;
 		}
 
-		double xLogique = e.getX() / this.zoom;
-		double yLogique = e.getY() / this.zoom;
+		xLogique = e.getX() / this.zoom;
+		yLogique = e.getY() / this.zoom;
+
 		for (int i = 0; i < this.frameMere.getCtrl().getNombreClasses(); i++)
 		{
-			Rectangle boutonAttributs = this.boutonsAttributs.get(i);
-			Rectangle boutonMethodes = this.boutonsMethodes.get(i);
+			boutonAttributs = this.boutonsAttributs.get(i);
+			boutonMethodes  = this.boutonsMethodes .get(i);
+
 			if (boutonAttributs != null && boutonAttributs.contains(xLogique, yLogique))
 			{
-				boolean visible = this.frameMere.getCtrl().isAttributsVisible(i);
+				visible = this.frameMere.getCtrl().isAttributsVisible(i);
+				
 				this.frameMere.getCtrl().setAttributsVisible(i, !visible);
+				
 				revalidate();
 				repaint();
 				return;
 			}
+
 			if (boutonMethodes != null && boutonMethodes.contains(xLogique, yLogique))
 			{
-				boolean visible = this.frameMere.getCtrl().isMethodesVisible(i);
+				visible = this.frameMere.getCtrl().isMethodesVisible(i);
+
 				this.frameMere.getCtrl().setMethodesVisible(i, !visible);
+				
 				revalidate();
 				repaint();
 				return;
