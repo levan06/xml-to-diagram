@@ -6,6 +6,8 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
+import java.awt.geom.Path2D;
+import java.awt.geom.Point2D;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.*;
@@ -310,7 +312,6 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		// Les relations sont dessinées avant les classes pour rester derrière les boîtes.
 		g2.setColor(new Color(90, 105, 125));
-		g2.setStroke(new BasicStroke(1.5f));
 
 		for (int i = 0; i < this.frameMere.getCtrl().getNombreRelations(); i++)
 		{
@@ -324,11 +325,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				continue;
 			}
 
-			int x1 = source.x + source.width / 2, y1 = source.y + source.height / 2;
-			int x2 = cible.x + cible.width / 2, y2 = cible.y + cible.height / 2;
-
-			g2.drawLine(x1, y1, x2, y2);
-			g2.drawString(this.frameMere.getCtrl().getTypeRelation(i), (x1 + x2) / 2, (y1 + y2) / 2 - 4);
+			dessinerRelation(g2, source, cible, this.frameMere.getCtrl().getTypeRelation(i),
+				this.frameMere.getCtrl().getMultipliciteSourceRelation(i),
+				this.frameMere.getCtrl().getMultipliciteCibleRelation(i));
 		}
 
 		for (int i = 0; i < nombreClasses; i++)
@@ -402,5 +401,96 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			}
 		}
 		g2.dispose();
+	}
+
+	private void dessinerRelation(Graphics2D g2, Rectangle source, Rectangle cible, String type,
+		String multipliciteSource, String multipliciteCible)
+	{
+		double dx = cible.getCenterX() - source.getCenterX();
+		double dy = cible.getCenterY() - source.getCenterY();
+		if (dx == 0.0 && dy == 0.0)
+		{
+			return;
+		}
+
+		Point2D.Double debut = intersectionBoite(source, dx, dy);
+		Point2D.Double pointe = intersectionBoite(cible, -dx, -dy);
+		boolean fleche = "HERITAGE".equals(type) || "IMPLEMENTATION".equals(type);
+		boolean pointille = "IMPLEMENTATION".equals(type);
+		g2.setStroke(pointille
+			? new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[] {6.0f, 4.0f}, 0.0f)
+			: new BasicStroke(1.5f));
+
+		if (!fleche)
+		{
+			g2.drawLine((int) Math.round(debut.x), (int) Math.round(debut.y),
+				(int) Math.round(pointe.x), (int) Math.round(pointe.y));
+			dessinerMultiplicite(g2, multipliciteSource, debut, dx, dy, false);
+			dessinerMultiplicite(g2, multipliciteCible, pointe, dx, dy, true);
+			return;
+		}
+
+		double longueur = Math.hypot(dx, dy);
+		double ux = dx / longueur;
+		double uy = dy / longueur;
+		double longueurFleche = 12.0;
+		double demiLargeur = 7.0;
+		double baseX = pointe.x - ux * longueurFleche;
+		double baseY = pointe.y - uy * longueurFleche;
+		double perpendiculaireX = -uy * demiLargeur;
+		double perpendiculaireY = ux * demiLargeur;
+		double gaucheX = baseX + perpendiculaireX;
+		double gaucheY = baseY + perpendiculaireY;
+		double droiteX = baseX - perpendiculaireX;
+		double droiteY = baseY - perpendiculaireY;
+
+		g2.drawLine((int) Math.round(debut.x), (int) Math.round(debut.y),
+			(int) Math.round(baseX), (int) Math.round(baseY));
+
+		Path2D.Double triangle = new Path2D.Double();
+		triangle.moveTo(pointe.x, pointe.y);
+		triangle.lineTo(gaucheX, gaucheY);
+		triangle.lineTo(droiteX, droiteY);
+		triangle.closePath();
+		g2.setColor(Color.WHITE);
+		g2.fill(triangle);
+		g2.setColor(new Color(90, 105, 125));
+		g2.draw(triangle);
+	}
+
+	private void dessinerMultiplicite(Graphics2D g2, String multiplicite, Point2D.Double extremite,
+		double dx, double dy, boolean cible)
+	{
+		if (multiplicite == null || multiplicite.isEmpty())
+		{
+			return;
+		}
+
+		double longueur = Math.hypot(dx, dy);
+		double direction = cible ? -1.0 : 1.0;
+		double decalage = Math.max(18.0, g2.getFontMetrics().stringWidth(multiplicite) / 2.0 + 5.0);
+		double x = extremite.x + direction * dx / longueur * decalage - dy / longueur * 8.0;
+		double y = extremite.y + direction * dy / longueur * decalage + dx / longueur * 8.0;
+		FontMetrics mesures = g2.getFontMetrics();
+		int largeur = mesures.stringWidth(multiplicite);
+		int baseline = (int) Math.round(y + (mesures.getAscent() - mesures.getDescent()) / 2.0);
+		int xTexte = (int) Math.round(x - largeur / 2.0);
+
+		g2.setColor(Color.WHITE);
+		g2.fillRect(xTexte - 2, baseline - mesures.getAscent(), largeur + 4, mesures.getHeight());
+		g2.setColor(new Color(55, 65, 80));
+		g2.drawString(multiplicite, xTexte, baseline);
+	}
+
+	private Point2D.Double intersectionBoite(Rectangle boite, double directionX, double directionY)
+	{
+		double facteurX = directionX == 0.0 ? Double.POSITIVE_INFINITY
+			: (boite.width / 2.0) / Math.abs(directionX);
+		double facteurY = directionY == 0.0 ? Double.POSITIVE_INFINITY
+			: (boite.height / 2.0) / Math.abs(directionY);
+		double facteur = Math.min(facteurX, facteurY);
+		return new Point2D.Double(
+			boite.getCenterX() + directionX * facteur,
+			boite.getCenterY() + directionY * facteur);
 	}
 }
