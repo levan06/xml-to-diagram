@@ -19,7 +19,8 @@ public class PanelTop extends JPanel implements ActionListener
 	private JButton btnEnregistrerSous;
 	private JButton btnAjouterClasse;
 	private JButton btnAjouterRelation;
-	private JButton btnSupprimer;
+	private JButton btnSupprimerClasse;
+	private JButton btnSupprimerRelation;	
 
 	private JLabel  statut;
 	
@@ -42,30 +43,34 @@ public class PanelTop extends JPanel implements ActionListener
 		this.btnEnregistrerSous = new JButton("EnregistrerSous");
 		this.btnAjouterClasse   = new JButton("Ajouter Classe");
 		this.btnAjouterRelation = new JButton("Ajouter Relation");
-		this.btnSupprimer       = new JButton("Supprimer");
+		this.btnSupprimerClasse = new JButton("Supprimer Classe");
+		this.btnSupprimerRelation = new JButton("Supprimer Relation");
 		this.statut = new JLabel("");
 		this.statut.setForeground(new Color(105, 117, 132));
 		
-		for (JButton bouton : new JButton[] {btnOuvrir, btnEnregistrer, btnEnregistrerSous, btnAjouterClasse, btnAjouterRelation, btnSupprimer}) {
+		for (JButton bouton : new JButton[] {btnOuvrir, btnEnregistrer, btnEnregistrerSous, btnAjouterClasse, btnAjouterRelation,
+			                                 btnSupprimerClasse, btnSupprimerRelation}) {
 			bouton.setFocusPainted(false);
 			bouton.setMargin(new Insets(8, 12, 8, 12));
 		}
-
-		btnOuvrir.addActionListener(this);
-		btnEnregistrer.addActionListener(this);
-		btnEnregistrerSous.addActionListener(this);
-		btnAjouterClasse.addActionListener(this);
-		btnAjouterRelation.addActionListener(this);
-		btnSupprimer.addActionListener(this);
 		
 		actions.add(this.btnOuvrir);
 		actions.add(this.btnEnregistrer);
 		actions.add(this.btnEnregistrerSous);
 		actions.add(this.btnAjouterClasse);
 		actions.add(this.btnAjouterRelation);
-		actions.add(this.btnSupprimer);
+		actions.add(this.btnSupprimerClasse);
+		actions.add(this.btnSupprimerRelation);
 		this.add(actions, BorderLayout.CENTER);
 		this.add(this.statut, BorderLayout.EAST);
+		
+		btnOuvrir.addActionListener(this);
+		btnEnregistrer.addActionListener(this);
+		btnEnregistrerSous.addActionListener(this);
+		btnAjouterClasse.addActionListener(this);
+		btnAjouterRelation.addActionListener(this);
+		btnSupprimerClasse.addActionListener(this);
+		btnSupprimerRelation.addActionListener(this);
 	}
 	
 	public void actionPerformed ( ActionEvent e )
@@ -82,8 +87,13 @@ public class PanelTop extends JPanel implements ActionListener
 
 			if (fichier == null) fichier = this.frameMere.getCtrl().enregistrerSous(frameMere);
 			if (fichier != null) statut.setText("Enregistrement prévu : " + fichier.getName());
-		} 
-	    else if (source == btnAjouterClasse)
+		}
+		else if (source == btnEnregistrerSous)
+		{
+			java.io.File fichier = this.frameMere.getCtrl().enregistrerSous(frameMere);
+			if (fichier != null) statut.setText("Enregistrement prévu : " + fichier.getName());
+		}
+		else if (source == btnAjouterClasse)
 		{
 			statut.setText("Ajout de classe : bientôt disponible");
 		}
@@ -91,9 +101,13 @@ public class PanelTop extends JPanel implements ActionListener
 		{
 			statut.setText("Ajout de relation : bientôt disponible");
 		}
-		else if (source == btnSupprimer)
+		else if (source == btnSupprimerClasse)
 		{
-			statut.setText("Sélectionnez un élément à supprimer");
+			statut.setText("Sélectionnez une classe à supprimer");
+		}
+		else if (source == btnSupprimerRelation)
+		{
+			statut.setText("Sélectionnez une relation à supprimer");
 		}
 	}
 }
