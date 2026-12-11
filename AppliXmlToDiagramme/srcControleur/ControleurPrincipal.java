@@ -174,6 +174,16 @@ public class ControleurPrincipal
 		return this.diagramme.getRelations().get(relationIndex).getCible().getMultiplicite();
 	}
 
+	public String getRoleSourceRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getSource().getRole();
+	}
+
+	public String getRoleCibleRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getCible().getRole();
+	}
+
 	private ClasseUML classe(int index)
 	{
 		// Centralise la validation des indices avant tout accès au modèle.

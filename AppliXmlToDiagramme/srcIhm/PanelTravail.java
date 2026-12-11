@@ -368,9 +368,21 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				continue;
 			}
 
-			dessinerRelation(g2, source, cible, this.frameMere.getCtrl().getTypeRelation(i),
-				this.frameMere.getCtrl().getMultipliciteSourceRelation(i),
-				this.frameMere.getCtrl().getMultipliciteCibleRelation(i));
+			String type = this.frameMere.getCtrl().getTypeRelation(i);
+			String multipliciteSource = this.frameMere.getCtrl().getMultipliciteSourceRelation(i);
+			String multipliciteCible = this.frameMere.getCtrl().getMultipliciteCibleRelation(i);
+			String roleSource = this.frameMere.getCtrl().getRoleSourceRelation(i);
+			String roleCible = this.frameMere.getCtrl().getRoleCibleRelation(i);
+			if (indexSource == indexCible)
+			{
+				dessinerAutoRelation(g2, source, type, multipliciteSource, multipliciteCible,
+					roleSource, roleCible);
+			}
+			else
+			{
+				dessinerRelation(g2, source, cible, type, multipliciteSource, multipliciteCible,
+					roleSource, roleCible);
+			}
 		}
 
 		boolean selectionValide = this.classeSelectionnee >= 0 && this.classeSelectionnee < nombreClasses;
@@ -457,8 +469,66 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.dispose();
 	}
 
+	private void dessinerAutoRelation(Graphics2D g2, Rectangle boite, String type,
+		String multipliciteSource, String multipliciteCible, String roleSource, String roleCible)
+	{
+		boolean fleche = "HERITAGE".equals(type) || "IMPLEMENTATION".equals(type);
+		boolean pointille = "IMPLEMENTATION".equals(type);
+		g2.setStroke(pointille
+			? new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[] {6.0f, 4.0f}, 0.0f)
+			: new BasicStroke(1.5f));
+
+		double x = boite.getMaxX();
+		double ySource = boite.y + boite.height * 0.3;
+		double yCible = boite.y + boite.height * 0.7;
+		double xExterieur = x + 36.0;
+		double baseFleche = fleche ? 12.0 : 0.0;
+		Path2D.Double boucle = new Path2D.Double();
+		boucle.moveTo(x, ySource);
+		boucle.lineTo(xExterieur, ySource);
+		boucle.lineTo(xExterieur, yCible);
+		boucle.lineTo(x + baseFleche, yCible);
+		g2.draw(boucle);
+
+		if (fleche)
+		{
+			Path2D.Double triangle = new Path2D.Double();
+			triangle.moveTo(x, yCible);
+			triangle.lineTo(x + baseFleche, yCible - 7.0);
+			triangle.lineTo(x + baseFleche, yCible + 7.0);
+			triangle.closePath();
+			g2.setColor(Color.WHITE);
+			g2.fill(triangle);
+			g2.setColor(new Color(90, 105, 125));
+			g2.draw(triangle);
+		}
+		else
+		{
+			dessinerMultipliciteAutoRelation(g2, multipliciteSource, x + 4.0, ySource - 4.0);
+			dessinerMultipliciteAutoRelation(g2, multipliciteCible, x + 4.0,
+				yCible + g2.getFontMetrics().getAscent() + 4.0);
+			dessinerMultipliciteAutoRelation(g2, roleSource, x + 4.0,
+				ySource + g2.getFontMetrics().getAscent() + 3.0);
+			dessinerMultipliciteAutoRelation(g2, roleCible, x + 4.0, yCible - 5.0);
+		}
+	}
+
+	private void dessinerMultipliciteAutoRelation(Graphics2D g2, String multiplicite, double x, double y)
+	{
+		if (multiplicite == null || multiplicite.isEmpty())
+		{
+			return;
+		}
+
+		Color ancienneCouleur = g2.getColor();
+		g2.setColor(new Color(55, 65, 80));
+		g2.drawString(multiplicite, (int) Math.round(x), (int) Math.round(y));
+		g2.setColor(ancienneCouleur);
+	}
+
 	private void dessinerRelation(Graphics2D g2, Rectangle source, Rectangle cible, String type,
-		                          String multipliciteSource, String multipliciteCible)
+		                          String multipliciteSource, String multipliciteCible,
+		                          String roleSource, String roleCible)
 	{
 		// Le type UML détermine la présence d'une flèche et le style plein ou pointillé.
 		double dx = cible.getCenterX() - source.getCenterX();
@@ -482,6 +552,8 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				(int) Math.round(pointe.x), (int) Math.round(pointe.y));
 			dessinerMultiplicite(g2, multipliciteSource, debut, dx, dy, false);
 			dessinerMultiplicite(g2, multipliciteCible, pointe, dx, dy, true);
+			dessinerRole(g2, roleSource, debut, dx, dy, false);
+			dessinerRole(g2, roleCible, pointe, dx, dy, true);
 			return;
 		}
 
@@ -511,6 +583,35 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.fill(triangle);
 		g2.setColor(new Color(90, 105, 125));
 		g2.draw(triangle);
+	}
+
+	private void dessinerRole(Graphics2D g2, String role, Point2D.Double extremite,
+		double dx, double dy, boolean cible)
+	{
+		if (role == null || role.isEmpty())
+		{
+			return;
+		}
+
+		double longueur = Math.hypot(dx, dy);
+		if (longueur == 0.0)
+		{
+			return;
+		}
+
+		Color ancienneCouleur = g2.getColor();
+		double direction = cible ? -1.0 : 1.0;
+		double decalage = Math.max(18.0, g2.getFontMetrics().stringWidth(role) / 2.0 + 5.0);
+		double x = extremite.x + direction * dx / longueur * decalage + dy / longueur * 16.0;
+		double y = extremite.y + direction * dy / longueur * decalage - dx / longueur * 16.0;
+		FontMetrics mesures = g2.getFontMetrics();
+		int largeur = mesures.stringWidth(role);
+		int baseline = (int) Math.round(y + (mesures.getAscent() - mesures.getDescent()) / 2.0);
+		int xTexte = (int) Math.round(x - largeur / 2.0);
+
+		g2.setColor(new Color(55, 65, 80));
+		g2.drawString(role, xTexte, baseline);
+		g2.setColor(ancienneCouleur);
 	}
 
 	private void dessinerMultiplicite(Graphics2D g2, String multiplicite, Point2D.Double extremite,

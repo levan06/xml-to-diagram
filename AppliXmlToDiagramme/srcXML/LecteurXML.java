@@ -206,8 +206,10 @@ public class LecteurXML {
 					if (classes.containsKey(source) && classes.containsKey(cible))
 					{
 						diagramme.ajouterRelation(new Relation(
-							new Extremite(classes.get(source), valeur(element.getAttributeValue("multipliciteSource"), "1"), "", false),
-							new Extremite(classes.get(cible), valeur(element.getAttributeValue("multipliciteCible"), "1"), "", false),
+							new Extremite(classes.get(source), valeur(element.getAttributeValue("multipliciteSource"), "1"),
+								valeur(element.getAttributeValue("roleSource"), ""), false),
+							new Extremite(classes.get(cible), valeur(element.getAttributeValue("multipliciteCible"), "1"),
+								valeur(element.getAttributeValue("roleCible"), ""), false),
 							TypeRelation.valueOf(element.getAttributeValue("type").toUpperCase())
 						));
 					}
