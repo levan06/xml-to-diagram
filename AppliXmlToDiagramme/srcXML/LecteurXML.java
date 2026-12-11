@@ -4,9 +4,12 @@ import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
 import org.jdom2.input.SAXBuilder;
+import org.jdom2.output.Format;
+import org.jdom2.output.XMLOutputter;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.FileOutputStream;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
@@ -246,6 +249,108 @@ public class LecteurXML {
 			case "repository": return Stereotype.REPOSITORY;
 			default: return null;
 		}
+	}
+
+	/** Ajoute un attribut XML à la classe désignée. */
+	public boolean addAttribut(String nomClasse, Attribut attribut)
+	{
+		try
+		{
+			Document document = new SAXBuilder().build(this.fichierXML);
+			Element classe = trouverClasse(document, nomClasse);
+			if (classe == null) return false;
+
+			Element element = new Element("attribut");
+			element.setAttribute("nom", attribut.getNom());
+			element.setAttribute("type", attribut.getType());
+			element.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+			List<Element> methodes = classe.getChildren("methode");
+			if (methodes.isEmpty()) classe.addContent(element);
+			else classe.addContent(classe.indexOf(methodes.get(0)), element);
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	/** Supprime l'attribut d'indice donné dans la classe désignée. */
+	public boolean supprimerAttribut(String nomClasse, int indexAttribut)
+	{
+		try
+		{
+			Document document = new SAXBuilder().build(this.fichierXML);
+			Element classe = trouverClasse(document, nomClasse);
+			if (classe == null) return false;
+			List<Element> attributs = classe.getChildren("attribut");
+			if (indexAttribut < 0 || indexAttribut >= attributs.size()) return false;
+			classe.removeContent(attributs.get(indexAttribut));
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	/** Ajoute une méthode XML et ses paramètres à la classe désignée. */
+	public boolean addMethode(String nomClasse, Methode methode)
+	{
+		try
+		{
+			Document document = new SAXBuilder().build(this.fichierXML);
+			Element classe = trouverClasse(document, nomClasse);
+			if (classe == null) return false;
+
+			Element element = new Element("methode");
+			element.setAttribute("nom", methode.getNom());
+			element.setAttribute("retour", methode.getType());
+			element.setAttribute("visibilite", symbole(methode.getVisibilite()));
+			for (Parametre parametre : methode.getParametres())
+			{
+				Element elementParametre = new Element("parametre");
+				elementParametre.setAttribute("nom", parametre.getNom());
+				elementParametre.setAttribute("type", parametre.getType());
+				element.addContent(elementParametre);
+			}
+			classe.addContent(element);
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	/** Supprime la méthode d'indice donné dans la classe désignée. */
+	public boolean supprimerMethode(String nomClasse, int indexMethode)
+	{
+		try
+		{
+			Document document = new SAXBuilder().build(this.fichierXML);
+			Element classe = trouverClasse(document, nomClasse);
+			if (classe == null) return false;
+			List<Element> methodes = classe.getChildren("methode");
+			if (indexMethode < 0 || indexMethode >= methodes.size()) return false;
+			classe.removeContent(methodes.get(indexMethode));
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	private Element trouverClasse(Document document, String nomClasse)
+	{
+		for (Element classe : document.getRootElement().getChildren("classe"))
+		{
+			if (nomClasse.equals(classe.getAttributeValue("nom"))) return classe;
+		}
+		return null;
+	}
+
+	private boolean ecrire(Document document) throws IOException
+	{
+		try (FileOutputStream sortie = new FileOutputStream(this.fichierXML))
+		{
+			new XMLOutputter(Format.getPrettyFormat()).output(document, sortie);
+		}
+		return true;
+	}
+
+	private String symbole(Visibilite visibilite)
+	{
+		return String.valueOf(visibilite.getSymbole());
 	}
 
 }

@@ -20,6 +20,7 @@ public class ControleurPrincipal
 	private File fichierCourant;
 	private Diagramme diagramme;
 	private int classeSelectionnee = -1;
+	private LecteurXML lecteurXML;
 
 	public ControleurPrincipal()
 	{
@@ -159,15 +160,22 @@ public class ControleurPrincipal
 
 	public boolean chargerDiagramme(File fichier)
 	{
-		this.diagramme = new LecteurXML(fichier).lireDiagramme();
+		LecteurXML lecteur = new LecteurXML(fichier);
+		Diagramme diagrammeCharge = lecteur.lireDiagramme();
+		if (diagrammeCharge == null) return false;
+
+		this.lecteurXML = lecteur;
+		this.diagramme = diagrammeCharge;
+		this.fichierCourant = fichier;
 		this.classeSelectionnee = -1;
-		return this.diagramme != null;
+		return true;
 	}
 
 	public void reinitialiserDiagramme()
 	{
 		// Remet le diagramme courant à null ou vide selon la structure de ControleurPrincipal
 		this.diagramme = null;
+		this.lecteurXML = null;
 		this.classeSelectionnee = -1;
 	}
 
@@ -189,7 +197,13 @@ public class ControleurPrincipal
 		}
 
 		Attribut attribut = new Attribut(nom, type, visibilite, false, true, estFinal);
-		this.classe(indexClasse).getAttributs().add(attribut);
+		ClasseUML classe = this.classe(indexClasse);
+		classe.getAttributs().add(attribut);
+		if (this.lecteurXML != null && !this.lecteurXML.addAttribut(classe.getNom(), attribut))
+		{
+			classe.getAttributs().remove(attribut);
+			throw new IllegalStateException("Impossible d'enregistrer l'attribut dans le fichier XML.");
+		}
 	}
 
 	public void supprimerAttribut(int indexClasse, int indexAttribut)
@@ -199,7 +213,13 @@ public class ControleurPrincipal
 		{
 			throw new IllegalArgumentException("Indice d'attribut invalide : " + indexAttribut);
 		}
-		attributs.remove(indexAttribut);
+		Attribut attribut = attributs.remove(indexAttribut);
+		if (this.lecteurXML != null &&
+			!this.lecteurXML.supprimerAttribut(this.classe(indexClasse).getNom(), indexAttribut))
+		{
+			attributs.add(indexAttribut, attribut);
+			throw new IllegalStateException("Impossible de supprimer l'attribut du fichier XML.");
+		}
 	}
 
 	public void addMethode(int indexClasse, String nom, String type, String visibiliteTexte,
@@ -228,7 +248,13 @@ public class ControleurPrincipal
 				methode.getParametres().add(new Parametre(morceaux[0].trim(), morceaux[1].trim()));
 			}
 		}
-		this.classe(indexClasse).getMethodes().add(methode);
+		ClasseUML classe = this.classe(indexClasse);
+		classe.getMethodes().add(methode);
+		if (this.lecteurXML != null && !this.lecteurXML.addMethode(classe.getNom(), methode))
+		{
+			classe.getMethodes().remove(methode);
+			throw new IllegalStateException("Impossible d'enregistrer la méthode dans le fichier XML.");
+		}
 	}
 
 	public void supprimerMethode(int indexClasse, int indexMethode)
@@ -238,6 +264,12 @@ public class ControleurPrincipal
 		{
 			throw new IllegalArgumentException("Indice de méthode invalide : " + indexMethode);
 		}
-		methodes.remove(indexMethode);
+		Methode methode = methodes.remove(indexMethode);
+		if (this.lecteurXML != null &&
+			!this.lecteurXML.supprimerMethode(this.classe(indexClasse).getNom(), indexMethode))
+		{
+			methodes.add(indexMethode, methode);
+			throw new IllegalStateException("Impossible de supprimer la méthode du fichier XML.");
+		}
 	}
 }

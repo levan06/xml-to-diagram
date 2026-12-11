@@ -249,9 +249,17 @@ public class PanelPropriete extends JPanel implements ActionListener
 			if (!nom.isEmpty())
 			{
 				int indexClasse = this.frameMere.getClasseSelectionnee();
-				this.frameMere.getCtrl().addAttribut(
-					indexClasse, nom, type, visibiliteTexte, estFinal
-				);
+				try
+				{
+					this.frameMere.getCtrl().addAttribut(
+						indexClasse, nom, type, visibiliteTexte, estFinal
+					);
+				}
+				catch (IllegalStateException erreur)
+				{
+					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
 
 				this.modeleAttributs.addElement(formaterAttribut(stereo, nom, type, visibiliteTexte, estFinal));
 				this.txtNomAttribut.setText("");
@@ -287,6 +295,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 						"Paramètres invalides", JOptionPane.ERROR_MESSAGE);
 					return;
 				}
+				catch (IllegalStateException erreur)
+				{
+					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
 
 				this.modeleMethodes.addElement(formaterMethode(stereo, nom, type, parametres, visibilite, estFinal));
 				this.txtNomMethode.setText("");
@@ -305,7 +318,15 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
-				this.frameMere.getCtrl().supprimerAttribut(this.frameMere.getClasseSelectionnee(), index);
+				try
+				{
+					this.frameMere.getCtrl().supprimerAttribut(this.frameMere.getClasseSelectionnee(), index);
+				}
+				catch (IllegalStateException erreur)
+				{
+					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
 				this.modeleAttributs.remove(index);
 				int nouvelleTaille = this.modeleAttributs.getSize();
 				if (nouvelleTaille > 0)
@@ -322,7 +343,15 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 			if (index != -1)
 			{
-				this.frameMere.getCtrl().supprimerMethode(this.frameMere.getClasseSelectionnee(), index);
+				try
+				{
+					this.frameMere.getCtrl().supprimerMethode(this.frameMere.getClasseSelectionnee(), index);
+				}
+				catch (IllegalStateException erreur)
+				{
+					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
 				this.modeleMethodes.remove(index);
 				int nouvelleTaille = this.modeleMethodes.getSize();
 				if (nouvelleTaille > 0)
