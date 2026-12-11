@@ -90,6 +90,9 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 	private FrameAppli frameMere;
 
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions du panneau.
+	 */
 	public PanelPropriete( FrameAppli frameMere )
 	{
 		this.frameMere = frameMere;
@@ -389,6 +392,15 @@ public class PanelPropriete extends JPanel implements ActionListener
 		}
 	}
 
+	/**
+	 * Formate un attribut selon les règles de notation UML.
+	 * @param stereo le stéréotype de l'attribut.
+	 * @param nom le nom de l'attribut.
+	 * @param type le type de l'attribut.
+	 * @param visibilite la visibilité de l'attribut.
+	 * @param estFinal indique si l'attribut est final.
+	 * @return la chaîne formatée représentant l'attribut.
+	 */
 	private String formaterAttribut(String stereo, String nom, String type, String visibilite, boolean estFinal)
 	{
 		String valeurVisibilite;
@@ -403,6 +415,16 @@ public class PanelPropriete extends JPanel implements ActionListener
 		return (stereo.isEmpty() ? "" : "<<" + stereo + ">> ") + (estFinal ? " <<gelé>>" : "") + valeurVisibilite + " " + nom + ":" + type;
 	}
 
+	/**
+	 * Formate une méthode selon les règles de notation UML.
+	 * @param stereo le stéréotype de la méthode.
+	 * @param nom le nom de la méthode.
+	 * @param type le type de retour de la méthode.
+	 * @param parametres les paramètres de la méthode.
+	 * @param visibilite la visibilité de la méthode.
+	 * @param estFinal indique si la méthode est final.
+	 * @return la chaîne formatée représentant la méthode.
+	 */
 	private String formaterMethode(String stereo, String nom, String type, String parametres, String visibilite, boolean estFinal)
 	{
 		String symbole;
@@ -416,6 +438,10 @@ public class PanelPropriete extends JPanel implements ActionListener
 		return (stereo.isEmpty() ? "" : "<<" + stereo + ">> ") + (estFinal ? " <<gelé>>" : "") + symbole + " " + nom + "(" + parametres + ") : " + type;
 	}
 
+	/**
+	 * Met à jour le panneau de propriétés pour afficher les attributs et méthodes de la classe sélectionnée.
+	 * @param indexClasse l'index de la classe sélectionnée dans le modèle.
+	 */
 	public void setClasse(int indexClasse)
 	{
 		this.modeleAttributs.clear();

@@ -227,14 +227,27 @@ public class LecteurXML {
 		}
 	}
 
+	/**
+	 * @param valeur la valeur à convertir en entier.
+	 * @return l'entier correspondant, ou 0 si la valeur est absente ou
+	 */
 	private int entier(String valeur) 
 	{
 		// Une coordonnée absente ou invalide correspond à la position initiale (0).
 		try { return Integer.parseInt(valeur); } catch (NumberFormatException e) { return 0; }
 	}
 
+	/**
+	 * @param valeur la valeur à convertir.
+	 * @param defaut la valeur par défaut.
+	 * @return la valeur convertie, ou la valeur par défaut si celle-ci est absente.
+	 */
 	private String valeur(String valeur, String defaut) { return valeur == null ? defaut : valeur; }
 
+	/**
+	 * @param texte le texte à convertir en visibilité.
+	 * @return la visibilité correspondante, ou la visibilité publique si le texte est inconnu.
+	 */
 	private Visibilite visibilite(String texte)
 	{
 		// Les symboles UML sont conservés dans le XML ; les valeurs inconnues sont publiques.
@@ -244,6 +257,10 @@ public class LecteurXML {
 		return Visibilite.PUBLIQUE;
 	}
 
+	/**
+	 * @param texte le texte à convertir en stéréotype.
+	 * @return le stéréotype correspondant, ou null si le texte est inconnu.
+	 */
 	private Stereotype stereotype(String texte)
 	{
 		if (texte == null) return null;
@@ -262,7 +279,11 @@ public class LecteurXML {
 		}
 	}
 
-	/** Ajoute un attribut XML à la classe désignée. */
+	/**
+	 * @param nomClasse le nom de la classe à laquelle ajouter l'attribut.
+	 * @param attribut l'attribut à ajouter.
+	 * @return true si l'attribut a été ajouté avec succès, false sinon.
+	 */
 	public boolean addAttribut(String nomClasse, Attribut attribut)
 	{
 		try
@@ -283,7 +304,11 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
-	/** Supprime l'attribut d'indice donné dans la classe désignée. */
+	/**
+	 * @param nomClasse le nom de la classe à laquelle supprimer l'attribut.
+	 * @param indexAttribut l'indice de l'attribut à supprimer.
+	 * @return true si l'attribut a été supprimé avec succès, false sinon.
+	 */
 	public boolean supprimerAttribut(String nomClasse, int indexAttribut)
 	{
 		try
@@ -299,7 +324,11 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
-	/** Ajoute une méthode XML et ses paramètres à la classe désignée. */
+	/**
+	 * @param nomClasse le nom de la classe à laquelle ajouter la méthode.
+	 * @param methode la méthode à ajouter.
+	 * @return true si la méthode a été ajoutée avec succès, false sinon.
+	 */
 	public boolean addMethode(String nomClasse, Methode methode)
 	{
 		try
@@ -325,7 +354,11 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
-	/** Supprime la méthode d'indice donné dans la classe désignée. */
+	/**
+	 * @param nomClasse le nom de la classe à laquelle supprimer la méthode.
+	 * @param indexMethode l'indice de la méthode à supprimer.
+	 * @return true si la méthode a été supprimée avec succès, false sinon.
+	 */
 	public boolean supprimerMethode(String nomClasse, int indexMethode)
 	{
 		try
@@ -341,6 +374,11 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
+	/**
+	 * @param document le document XML.
+	 * @param nomClasse le nom de la classe à trouver.
+	 * @return l'élément XML correspondant à la classe, ou null si elle n'existe pas.
+	 */
 	private Element trouverClasse(Document document, String nomClasse)
 	{
 		for (Element classe : document.getRootElement().getChildren("classe"))
@@ -356,6 +394,10 @@ public class LecteurXML {
 		return this.document;
 	}
 
+	/**
+	 * @param document le document XML à écrire.
+	 * @return true si le document a été écrit avec succès, false sinon.
+	 */
 	private boolean ecrire(Document document) throws IOException
 	{
 		// Les éditions restent en mémoire jusqu'au clic sur « Enregistrer ».
@@ -363,18 +405,32 @@ public class LecteurXML {
 		return true;
 	}
 
-	/** Écrit les changements en mémoire dans le fichier choisi. */
+	/**
+	 * @param fichier le fichier dans lequel écrire les changements.
+	 * @param diagramme le diagramme à sauvegarder.
+	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
+	 */
 	public boolean sauvegarder(File fichier, Diagramme diagramme)
 	{
 		return ecrireVers(fichier, diagramme, true);
 	}
 
-	/** Enregistre une copie sans changer le fichier actuellement ouvert. */
+	/**
+	 * @param fichier le fichier dans lequel écrire les changements.
+	 * @param diagramme le diagramme à sauvegarder.
+	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
+	 */
 	public boolean sauvegarderSous(File fichier, Diagramme diagramme)
 	{
 		return ecrireVers(fichier, diagramme, false);
 	}
 
+	/**
+	 * @param fichier le fichier dans lequel écrire les changements.
+	 * @param diagramme le diagramme à sauvegarder.
+	 * @param remplacerFichierCourant true si le fichier courant doit être remplacé, false sinon.
+	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
+	 */
 	private boolean ecrireVers(File fichier, Diagramme diagramme, boolean remplacerFichierCourant)
 	{
 		// Les positions proviennent du modèle ; les autres données XML sont conservées.
@@ -397,6 +453,10 @@ public class LecteurXML {
 		catch (IOException e) { return false; }
 	}
 
+	/**
+	 * @param visibilite la visibilité pour laquelle obtenir le symbole.
+	 * @return le symbole correspondant à la visibilité.
+	 */
 	private String symbole(Visibilite visibilite)
 	{
 		return String.valueOf(visibilite.getSymbole());

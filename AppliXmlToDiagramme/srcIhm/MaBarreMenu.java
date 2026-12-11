@@ -26,7 +26,10 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 	private JMenu menuAide;
 
 	private FrameAppli frameMere;
-
+	
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions de menu.
+	*/
 	public MaBarreMenu(FrameAppli frameMere)
 	{
 		this.frameMere = frameMere;

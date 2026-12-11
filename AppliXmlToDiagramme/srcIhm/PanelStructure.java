@@ -31,6 +31,9 @@ public class PanelStructure extends JPanel
 	private JTextArea   txtAreaZoneXml;
 	private JTree       treeArbreXml;
 
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions du panneau.
+	 */
 	public PanelStructure(FrameAppli frameMere)
 	{
 		this.frameMere = frameMere;

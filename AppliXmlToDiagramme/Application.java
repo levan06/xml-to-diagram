@@ -12,6 +12,9 @@ SAE 3.01 | Développement d'une application
 /** Point d'entrée : prépare le contrôleur puis affiche la fenêtre principale. */
 public class Application
 {
+	/**
+	 * @param argv les arguments de la ligne de commande (non utilisés).
+	 */
 	public static void main(String[] argv)
 	{
 		ControleurPrincipal ctrl;

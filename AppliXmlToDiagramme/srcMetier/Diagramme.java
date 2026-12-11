@@ -21,7 +21,9 @@ public class Diagramme
 	private boolean modifie;
 	private ElementDiagramme selection;
 
-	/** Initialise un diagramme vide et mémorise son fichier d'origine éventuel. */
+	/**
+	 * @param fichier le fichier XML associé au diagramme.
+	 */
 	public Diagramme( File fichier )
 	{
 		this.fichier = fichier;
@@ -35,7 +37,6 @@ public class Diagramme
     public List<Relation>   getRelations() { return Collections.unmodifiableList(relations); }
 	public boolean          isModifie   () { return this.modifie;   }
 	public ElementDiagramme getSelection() { return this.selection; }
-
 
 	public void ajouterClasse    ( ClasseUML cls) { this.classes.add(cls);      }
 	public void ajouterRelation  ( Relation  rel) { this.relations.add(rel);    }

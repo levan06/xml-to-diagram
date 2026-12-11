@@ -26,6 +26,9 @@ public class PanelTop extends JPanel implements ActionListener
 
 	private JLabel  statut;
 	
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions du panneau.
+	 */
 	public PanelTop(FrameAppli frameMere ) 
 	{
 		this.frameMere = frameMere;

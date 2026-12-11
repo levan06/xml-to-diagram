@@ -42,6 +42,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	private double zoomMin = 0.3;
 	private double zoomMax = 3.0;
 
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions du panneau.
+	 */
 	public PanelTravail(FrameAppli frameMere)
 	{
 		super(new GridBagLayout());
@@ -230,6 +233,10 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		setZoom(this.zoom - this.pasZoom);
 	}
 
+	/**
+	 * Définit le facteur de zoom et ajuste la taille préférée du panneau.
+	 * @param nouveauZoom le nouveau facteur de zoom à appliquer.
+	 */
 	public void setZoom(double nouveauZoom)
 	{
 		// Garde un facteur de zoom compris entre les bornes prévues pour l'interface.
@@ -290,6 +297,12 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		repaint();
 	}
 
+	/**
+	 * Calcule la largeur d'une classe selon son contenu.
+	 * @param index l'index de la classe dans le modèle.
+	 * @param mesures les mesures de police à utiliser.
+	 * @return la largeur de la classe.
+	 */
 	private int largeurClasse(int index, FontMetrics mesures)
 	{
 		// La largeur suit le contenu visible, avec une largeur minimale pour rester lisible.
@@ -313,6 +326,11 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		return largeur;
 	}
 
+	/**
+	 * Calcule la hauteur d'une classe selon son contenu.
+	 * @param index l'index de la classe dans le modèle.
+	 * @return la hauteur de la classe.
+	 */
 	private int hauteurClasse(int index)
 	{
 		String stereotype = this.frameMere.getCtrl().getStereotypeClasse(index);
@@ -464,6 +482,15 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.dispose();
 	}
 
+	/**
+	 * Dessine une relation UML entre deux classes.
+	 * @param g2 le contexte graphique pour dessiner.
+	 * @param source la boîte de la classe source.
+	 * @param cible la boîte de la classe cible.
+	 * @param type le type de relation (HERITAGE, IMPLEMENTATION, etc.).
+	 * @param multipliciteSource la multiplicité côté source.
+	 * @param multipliciteCible la multiplicité côté cible.
+	 */
 	private void dessinerRelation(Graphics2D g2, Rectangle source, Rectangle cible, String type,
 		                          String multipliciteSource, String multipliciteCible)
 	{
@@ -520,6 +547,15 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.draw(triangle);
 	}
 
+	/**
+	 * Dessine la multiplicité d'une relation UML.
+	 * @param g2 le contexte graphique pour dessiner.
+	 * @param multiplicite la chaîne de caractères représentant la multiplicité.
+	 * @param extremite le point d'extrémité de la relation.
+	 * @param dx la composante horizontale de la direction.
+	 * @param dy la composante verticale de la direction.
+	 * @param cible un indicateur pour déterminer le côté cible.
+	 */
 	private void dessinerMultiplicite(Graphics2D g2, String multiplicite, Point2D.Double extremite,
 									  double dx, double dy, boolean cible)
 	{
@@ -550,6 +586,13 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.setColor(ancienneCouleur);
 	}
 
+	/**
+	 * Calcule le point d'intersection d'une ligne avec les bords d'une boîte.
+	 * @param boite la boîte de référence.
+	 * @param directionX la composante horizontale de la direction.
+	 * @param directionY la composante verticale de la direction.
+	 * @return le point d'intersection.
+	 */
 	private Point2D.Double intersectionBoite(Rectangle boite, double directionX, double directionY)
 	{
 		double facteurX = directionX == 0.0 ? Double.POSITIVE_INFINITY

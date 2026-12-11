@@ -22,7 +22,9 @@ public class ClasseUML implements ElementDiagramme
     private boolean attributsVisible = true;
     
 
-    /** Crée une classe sans attribut ni méthode, à l'origine du plan. */
+    /**
+     * @param nom le nom de la classe.
+     */
     public ClasseUML(String nom) { this.nom = nom; }
 
 	@Override
