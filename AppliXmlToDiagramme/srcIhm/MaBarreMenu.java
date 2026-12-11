@@ -90,30 +90,36 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 	public void actionPerformed(ActionEvent e)
 	{
 		Object source = e.getSource();
+
 		if (source == this.menuiFichierOuvrir)
 		{
 			this.frameMere.lireXml();
 		}
-		else if (source == this.menuiFichierEnregistrer)
+		
+		if (source == this.menuiFichierEnregistrer)
 		{
 			if (this.frameMere.getCtrl().getFichierCourant() == null)
 			{
 				this.frameMere.getCtrl().enregistrerSous(this.frameMere);
 			}
 		}
-		else if (source == this.menuiFichierEnregistrerSous)
+		
+		if (source == this.menuiFichierEnregistrerSous)
 		{
 			this.frameMere.getCtrl().enregistrerSous(this.frameMere);
 		}
-		else if (source == this.menuiAide)
+		
+		if (source == this.menuiAide)
 		{
 			JOptionPane.showMessageDialog(this.frameMere, "Aide — éditeur de diagrammes UML", "À propos", JOptionPane.INFORMATION_MESSAGE);
 		}
-		else if (source == this.menuiDocUtilisateur)
+		
+		if (source == this.menuiDocUtilisateur)
 		{
 			ouvrirDocumentUtilisateur();
 		}
-		else if (source == this.menuiFichierQuitter)
+		
+		if (source == this.menuiFichierQuitter)
 		{
 			System.exit(0);
 		}

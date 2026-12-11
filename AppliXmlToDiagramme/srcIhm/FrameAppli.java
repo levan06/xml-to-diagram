@@ -32,23 +32,35 @@ public class FrameAppli extends JFrame
 		this.setMinimumSize(new Dimension(900, 600));
 		this.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
+
+		/*----------------------------*/
+		/* Création des composants    */
+		/*----------------------------*/
+
 		this.ctrl           = ctrl;
 		this.panel          = new PanelTravail(this);
+		this.panelTop       = new PanelTop(this);
+		this.panelPropriete = new PanelPropriete(this);
+		this.panelStructure = new PanelStructure(this);
 		this.scrollPanel    = new JScrollPane(
 			this.panel,
 			JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
 			JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
-		this.panelTop       = new PanelTop(this);
-		this.panelPropriete = new PanelPropriete(this);
-		this.panelPropriete.setVisible(false);
-		this.panelStructure = new PanelStructure(this);
-		this.panelStructure.setVisible(false);
-
-		this.setJMenuBar(new MaBarreMenu(this));
+		
 		this.menuBarDown      = new JMenuBar();
 		this.nomFichierOuvert = new JLabel("Aucun fichier ouvert");
+		
 
+		this.panelStructure.setVisible(false);
+		this.panelPropriete.setVisible(false);
+		this.setJMenuBar(new MaBarreMenu(this));
 		this.setLayout(new BorderLayout());
+		
+
+
+		/*-------------------------------*/
+		/* positionnement des composants */
+		/*-------------------------------*/
 
 		this.menuBarDown.add(this.nomFichierOuvert);
 
@@ -104,9 +116,8 @@ public class FrameAppli extends JFrame
 	private boolean estFichierXml(File fichier)
 	{
 		if (fichier == null || !fichier.isFile())
-		{
 			return false;
-		}
+
 		String nom = fichier.getName().toLowerCase();
 		return nom.endsWith(".xml");
 	}
@@ -121,29 +132,24 @@ public class FrameAppli extends JFrame
 		this.panelStructure.setVisible(false);
 
 		if (this.ctrl != null)
-		{
 			this.ctrl.reinitialiserDiagramme();
-		}
 
 		if (this.panel != null)
-		{
 			this.panel.removeAll();
-		}
+
 		this.changerPanel(new PanelTravail(this));
 
 		if (messageErreur != null)
-		{
 			JOptionPane.showMessageDialog(this, messageErreur, "Erreur", JOptionPane.ERROR_MESSAGE);
-		}
+
 	}
 
 	public void lireXml()
 	{
 		File fichier = this.ctrl.ouvrir(this);
+
 		if (fichier == null)
-		{
 			return;
-		}
 
 		if (!estFichierXml(fichier))
 		{

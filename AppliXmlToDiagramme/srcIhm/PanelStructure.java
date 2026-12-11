@@ -27,31 +27,45 @@ public class PanelStructure extends JPanel
 	public PanelStructure(FrameAppli frameMere)
 	{
 		this.frameMere = frameMere;
+		
+
+		/*----------------------------*/
+		/* Création des composants    */
+		/*----------------------------*/
+
+
+		this.lblTitre       = new JLabel("Structure du diagramme");
+		this.pnlEntete      = new JPanel(new BorderLayout());
+		this.treeArbreXml   = new JTree(new DefaultTreeModel(null));
+		this.txtAreaZoneXml = new JTextArea();
+		this.tabPaneOnglets = new JTabbedPane();
+		
 
 		this.setLayout(new BorderLayout());
 		this.setPreferredSize(new Dimension(350, 0));
-
-		this.lblTitre = new JLabel("Structure du diagramme");
 		this.lblTitre.setFont(new Font("SansSerif", Font.BOLD, 13));
-
-		this.pnlEntete = new JPanel(new BorderLayout());
-		this.pnlEntete.setBackground(new Color(238, 238, 238));
-
-		this.txtAreaZoneXml = new JTextArea();
 		this.txtAreaZoneXml.setFont(new Font("Monospaced", Font.PLAIN, 13));
-		this.txtAreaZoneXml.setBackground(Color.WHITE);
 		this.txtAreaZoneXml.setEditable(false);
-
-		this.treeArbreXml = new JTree(new DefaultTreeModel(null));
-		this.treeArbreXml.setBackground(Color.WHITE);
-
-		this.tabPaneOnglets = new JTabbedPane();
 		this.tabPaneOnglets.setFont(new Font("SansSerif", Font.PLAIN, 12));
+		this.pnlEntete     .setBackground(new Color(238, 238, 238));
+		this.treeArbreXml  .setBackground(Color.WHITE);
+		this.txtAreaZoneXml.setBackground(Color.WHITE);
+
+
+		/*-------------------------------*/
+		/* positionnement des composants */
+		/*-------------------------------*/
+
 
 		this.pnlEntete.add(this.lblTitre, BorderLayout.WEST);
 		this.tabPaneOnglets.addTab("Arbre", new JScrollPane(this.treeArbreXml));
 		this.add(this.pnlEntete, BorderLayout.NORTH);
 		this.add(this.tabPaneOnglets, BorderLayout.CENTER);
+
+
+
+
+
 	}
 
 	public void effacerArborescence()
@@ -61,15 +75,15 @@ public class PanelStructure extends JPanel
 
 	public void afficherDiagramme()
 	{
-		ControleurPrincipal ctrl = this.frameMere.getCtrl();
-		DefaultMutableTreeNode racine = new DefaultMutableTreeNode("Diagramme");
+		ControleurPrincipal   ctrl = this.frameMere.getCtrl();
+		DefaultMutableTreeNode racine       = new DefaultMutableTreeNode("Diagramme");
 		DefaultMutableTreeNode noeudClasses = new DefaultMutableTreeNode("Classes");
 
 		for (int i = 0; i < ctrl.getNombreClasses(); i++)
 		{
-			DefaultMutableTreeNode noeudClasse = new DefaultMutableTreeNode(ctrl.getNomClasse(i));
+			DefaultMutableTreeNode noeudClasse    = new DefaultMutableTreeNode(ctrl.getNomClasse(i));
 			DefaultMutableTreeNode noeudAttributs = new DefaultMutableTreeNode("Attributs");
-			DefaultMutableTreeNode noeudMethodes = new DefaultMutableTreeNode("Méthodes");
+			DefaultMutableTreeNode noeudMethodes  = new DefaultMutableTreeNode("Méthodes");
 
 			for (String attribut : ctrl.getAttributsClasse(i))
 			{
