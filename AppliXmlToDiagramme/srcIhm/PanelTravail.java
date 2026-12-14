@@ -24,11 +24,6 @@ SAE 3.01 | Développement d'une application
 public class PanelTravail extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
 
-	private enum Cote
-	{
-		DROITE, HAUT, BAS, GAUCHE
-	}
-
 	private static final Color COULEUR_LIEN = new Color(90, 105, 125);
 	private static final Color COULEUR_ETIQUETTE = new Color(55, 65, 80);
 
