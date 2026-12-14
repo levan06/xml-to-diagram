@@ -3,9 +3,9 @@
 
 <!ELEMENT classe (stereotype*, propriete*, attribut*, methode*)>
 <!ATTLIST classe
-    nom        CDATA                                                        #REQUIRED
+    nom        CDATA                                                        #IMPLIED
+    y          CDATA                                                        #REQUIRED
     x          CDATA                                                        #IMPLIED
-    y          CDATA                                                        #IMPLIED
     visibilite (public | private | protected | package) "public"
 >
 

@@ -47,7 +47,6 @@ public class ControleurPrincipal
 	{
 		// Le sélecteur démarre dans le dossier contenant les exemples XML.
 		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
-		//choix.setLocale(Locale.FRANCE);
 
 		if (choix.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION)
 		{
@@ -66,8 +65,6 @@ public class ControleurPrincipal
 	public File enregistrerSous(Component parent)
 	{
 		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
-		//choix.setLocale(Locale.FRANCE);
-
 		if (choix.showSaveDialog(parent) == JFileChooser.APPROVE_OPTION) {
 			return choix.getSelectedFile();
 		}
