@@ -22,8 +22,8 @@ public class Application
 		ControleurPrincipal ctrl;
 		FrameAppli frame;
 
-		Locale.setDefault(Locale.FRANCE);
-		JComponent.setDefaultLocale(Locale.FRANCE);
+		Locale.setDefault(Locale.FRENCH);
+		JComponent.setDefaultLocale(Locale.FRENCH);
 
 		ctrl = new ControleurPrincipal();
 
