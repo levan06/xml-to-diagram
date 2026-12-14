@@ -189,6 +189,12 @@ public class ControleurPrincipal
 		return attributs;
 	}
 
+	/** Indique si un attribut d'une classe est statique. */
+	public boolean isAttributStatiqueClasse(int indexClasse, int indexAttribut)
+	{
+		return this.classe(indexClasse).getAttributs().get(indexAttribut).isStatic();
+	}
+
 	/** 
 	 * Retourne les méthodes d'une classe.
 	 * @param index l'indice de la classe.

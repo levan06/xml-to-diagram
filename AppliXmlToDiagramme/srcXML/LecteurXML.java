@@ -172,9 +172,11 @@ public class LecteurXML {
 				// Boucle sur les attribut de la classe
 				for (Element element : elementClasse.getChildren("attribut"))
 				{
-					classe.getAttributs().add(new Attribut(element.getAttributeValue("nom"), 
-														   element.getAttributeValue("type"),
-										   visibilite(element.getAttributeValue("visibilite"))));
+					classe.getAttributs().add(new Attribut(element.getAttributeValue("nom"),
+													   element.getAttributeValue("type"),
+										   visibilite(element.getAttributeValue("visibilite")),
+										   Boolean.parseBoolean(element.getAttributeValue("statique")),
+										   true, false));
 				}
 
 				// Boucle sur les methodes de la classe

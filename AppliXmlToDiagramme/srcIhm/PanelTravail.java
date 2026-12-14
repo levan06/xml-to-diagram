@@ -477,9 +477,16 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 			y = boite.y + (stereotype.isEmpty() ? 48 : 66);
 
-			for (String attribut : attributs)
+			for (int indexAttribut = 0; indexAttribut < attributs.size(); indexAttribut++)
 			{
+				String attribut = attributs.get(indexAttribut);
+				int xAttribut = boite.x + 10;
 				g2.drawString(attribut, boite.x + 10, y);
+				if (this.frameMere.getCtrl().isAttributStatiqueClasse(i, indexAttribut))
+				{
+					int largeurAttribut = g2.getFontMetrics().stringWidth(attribut);
+					g2.drawLine(xAttribut, y + 3, xAttribut + largeurAttribut, y + 3);
+				}
 				y += 22;
 			}
 

@@ -26,6 +26,7 @@
     type         CDATA                                                        #REQUIRED
     multiplicite CDATA                                                        #IMPLIED
     visibilite   (public | private | protected | package) "public"
+    statique     (true | false)                                                "false"
 >
 
 <!ELEMENT methode (stereotype*, propriete*, parametre*)>

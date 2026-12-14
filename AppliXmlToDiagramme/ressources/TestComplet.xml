@@ -5,7 +5,7 @@
     <stereotype nom="entity" />
     <stereotype nom="serializable" />
     <propriete nom="abstract" />
-    <attribut nom="ID_NATIONAL" type="String" visibilite="#">
+    <attribut nom="ID_NATIONAL" type="String" visibilite="#" statique="true">
       <stereotype nom="id" />
       <propriete nom="gelé" />
     </attribut>
