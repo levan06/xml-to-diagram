@@ -107,6 +107,8 @@
     <methode nom="recharger" visibilite="~" />
   </classe>
   <relation type="heritage" source="Etudiant" cible="Personne" />
+  <relation type="heritage" source="Personne" cible="Etudiant" />
+  <relation type="heritage" source="Personne" cible="Etudiant" />
   <relation type="heritage" source="Professeur" cible="Personne" />
   <relation type="association" source="Classe" cible="Etudiant" multipliciteSource="1" multipliciteCible="1..*" />
   <relation type="association" source="Classe" cible="Professeur" multipliciteSource="1" multipliciteCible="1" />

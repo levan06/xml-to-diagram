@@ -150,9 +150,9 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.txtParametres    = new JTextField(10);
 		this.cbReturnType     = new JTextField(10);
 		
-		this.btnAjouterAttribut   = new JButton("ajouter");
+		this.btnAjouterAttribut   = new JButton("Ajouter");
 		this.btnSupprimerAttribut = new JButton("Supprimer");
-		this.btnAjouterMethode    = new JButton("ajouter");
+		this.btnAjouterMethode    = new JButton("Ajouter");
 		this.btnSupprimerMethode  = new JButton("Supprimer");
 		
 		this.chkFinalAttribut = new JCheckBox("");

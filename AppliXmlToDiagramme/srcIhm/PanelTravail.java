@@ -18,10 +18,20 @@ SAE 3.01 | Développement d'une application
 * Groupe   : 8
 */
 
+
 /** Espace central affiché en attendant le chargement d'un diagramme. */
 /** Zone centrale qui affiche le diagramme et gère sélection, déplacement et zoom. */
 public class PanelTravail extends JPanel implements MouseListener, MouseMotionListener, MouseWheelListener
 {
+
+	private enum Cote
+	{
+		DROITE, HAUT, BAS, GAUCHE
+	}
+
+	private static final Color COULEUR_LIEN = new Color(90, 105, 125);
+	private static final Color COULEUR_ETIQUETTE = new Color(55, 65, 80);
+
 	private final Map<Integer, Rectangle> boitesClasses;
 	private final Map<Integer, Rectangle> boutonsAttributs;
 	private final Map<Integer, Rectangle> boutonsMethodes;
@@ -132,7 +142,6 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		{
 			this.frameMere.setClasse(this.classeSelectionnee);
 		}
-		
 		else
 		{
 			this.decalageSouris = null;
@@ -172,16 +181,16 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	public void mouseDragged(MouseEvent e)
 	{
 		if (this.classeSelectionnee >= 0 && this.decalageSouris != null)
-			{
-				double xLogique = e.getX() / this.zoom;
-				double yLogique = e.getY() / this.zoom;
-				int x = (int) Math.round(xLogique - this.decalageSouris.x);
-				int y = (int) Math.round(yLogique - this.decalageSouris.y);
-				this.frameMere.getCtrl().deplacerClasse(this.classeSelectionnee, x, y);
-				revalidate();
-				repaint();
-				return;
-			}
+		{
+			double xLogique = e.getX() / this.zoom;
+			double yLogique = e.getY() / this.zoom;
+			int x = (int) Math.round(xLogique - this.decalageSouris.x);
+			int y = (int) Math.round(yLogique - this.decalageSouris.y);
+			this.frameMere.getCtrl().deplacerClasse(this.classeSelectionnee, x, y);
+			revalidate();
+			repaint();
+			return;
+		}
 
 		if (this.glisserVue && this.pointEcranDebut != null)
 		{
@@ -278,7 +287,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			hauteur = Math.max(hauteur, this.frameMere.getCtrl().getYClasse(i) + hauteurClasse(i));
 		}
 
-		int marge = 40;
+		int marge = 90;
 		return new Dimension(
 			(int) Math.ceil((largeur + marge) * this.zoom),
 			(int) Math.ceil((hauteur + marge) * this.zoom));
@@ -379,7 +388,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		}
 
 		// Les relations sont dessinées avant les classes pour rester derrière les boîtes.
-		g2.setColor(new Color(90, 105, 125));
+		g2.setColor(COULEUR_LIEN);
 
 		for (int i = 0; i < this.frameMere.getCtrl().getNombreRelations(); i++)
 		{
@@ -398,15 +407,20 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			String multipliciteCible = this.frameMere.getCtrl().getMultipliciteCibleRelation(i);
 			String roleSource = this.frameMere.getCtrl().getRoleSourceRelation(i);
 			String roleCible = this.frameMere.getCtrl().getRoleCibleRelation(i);
+
 			if (indexSource == indexCible)
 			{
-				dessinerAutoRelation(g2, source, type, multipliciteSource, multipliciteCible,
+				Cote coteLibre = choisirCoteAutoRelation(getCotesOccupes(indexSource, source, i));
+				dessinerAutoRelation(g2, source, coteLibre, type, multipliciteSource, multipliciteCible,
 					roleSource, roleCible);
 			}
 			else
 			{
+				int[] totalParPaire = new int[1];
+				int rang = getRangRelationEntreClasses(indexSource, indexCible, i, totalParPaire);
+				double decalage = calculerDecalageParallele(rang, totalParPaire[0]);
 				dessinerRelation(g2, source, cible, type, multipliciteSource, multipliciteCible,
-					roleSource, roleCible);
+					roleSource, roleCible, decalage);
 			}
 		}
 
@@ -418,7 +432,6 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			{
 				if (ordre == nombreClasses - 1)
 					i = this.classeSelectionnee;
-
 				else if (ordre >= this.classeSelectionnee)
 					i = ordre + 1;
 			}
@@ -426,8 +439,10 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			String nom = this.frameMere.getCtrl().getNomClasse(i);
 			String stereotype = this.frameMere.getCtrl().getStereotypeClasse(i);
 			Rectangle boite = this.boitesClasses.get(i);
-			java.util.List<String> attributs = this.frameMere.getCtrl().isAttributsVisible(i) ? this.frameMere.getCtrl().getAttributsClasse(i) : java.util.Collections.<String>emptyList();
-			java.util.List<String> methodes = this.frameMere.getCtrl().isMethodesVisible(i) ? this.frameMere.getCtrl().getMethodesClasse(i) : java.util.Collections.<String>emptyList();
+			java.util.List<String> attributs = this.frameMere.getCtrl().isAttributsVisible(i)
+				? this.frameMere.getCtrl().getAttributsClasse(i) : java.util.Collections.<String>emptyList();
+			java.util.List<String> methodes = this.frameMere.getCtrl().isMethodesVisible(i)
+				? this.frameMere.getCtrl().getMethodesClasse(i) : java.util.Collections.<String>emptyList();
 
 			g2.setColor(Color.WHITE);
 			g2.fillRect(boite.x, boite.y, boite.width, boite.height);
@@ -501,215 +516,386 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		g2.dispose();
 	}
 
-	/**
-	 * Dessine une relation UML entre deux classes.
-	 * @param g2 le contexte graphique pour dessiner.
-	 * @param source la boîte de la classe source.
-	 * @param cible la boîte de la classe cible.
-	 * @param type le type de relation (HERITAGE, IMPLEMENTATION, etc.).
-	 * @param multipliciteSource la multiplicité côté source.
-	 * @param multipliciteCible la multiplicité côté cible.
-	 */
-	private void dessinerAutoRelation(Graphics2D g2, Rectangle boite, String type,
-		String multipliciteSource, String multipliciteCible, String roleSource, String roleCible)
+	private int getRangRelationEntreClasses(int indexA, int indexB, int indexRelationCourante, int[] totalParPaire)
 	{
-		boolean fleche = "HERITAGE".equals(type) || "IMPLEMENTATION".equals(type);
-		boolean pointille = "IMPLEMENTATION".equals(type);
-		g2.setStroke(pointille
-			? new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[] {6.0f, 4.0f}, 0.0f)
-			: new BasicStroke(1.5f));
+		int rang = 0;
+		int total = 0;
+		int minAB = Math.min(indexA, indexB);
+		int maxAB = Math.max(indexA, indexB);
 
-		double x = boite.getMaxX();
-		double ySource = boite.y + boite.height * 0.3;
-		double yCible = boite.y + boite.height * 0.7;
-		double xExterieur = x + 36.0;
-		double baseFleche = fleche ? 12.0 : 0.0;
-		Path2D.Double boucle = new Path2D.Double();
-		boucle.moveTo(x, ySource);
-		boucle.lineTo(xExterieur, ySource);
-		boucle.lineTo(xExterieur, yCible);
-		boucle.lineTo(x + baseFleche, yCible);
-		g2.draw(boucle);
+		for (int r = 0; r < this.frameMere.getCtrl().getNombreRelations(); r++)
+		{
+			int s = this.frameMere.getCtrl().getIndexClasseSourceRelation(r);
+			int c = this.frameMere.getCtrl().getIndexClasseCibleRelation(r);
+			if (s == c)
+			{
+				continue;
+			}
+			if (Math.min(s, c) == minAB && Math.max(s, c) == maxAB)
+			{
+				if (r < indexRelationCourante)
+				{
+					rang++;
+				}
+				total++;
+			}
+		}
 
-		if (fleche)
-		{
-			Path2D.Double triangle = new Path2D.Double();
-			triangle.moveTo(x, yCible);
-			triangle.lineTo(x + baseFleche, yCible - 7.0);
-			triangle.lineTo(x + baseFleche, yCible + 7.0);
-			triangle.closePath();
-			g2.setColor(Color.WHITE);
-			g2.fill(triangle);
-			g2.setColor(new Color(90, 105, 125));
-			g2.draw(triangle);
-		}
-		else
-		{
-			dessinerMultipliciteAutoRelation(g2, multipliciteSource, x + 4.0, ySource - 4.0);
-			dessinerMultipliciteAutoRelation(g2, multipliciteCible, x + 4.0,
-				yCible + g2.getFontMetrics().getAscent() + 4.0);
-			dessinerMultipliciteAutoRelation(g2, roleSource, x + 4.0,
-				ySource + g2.getFontMetrics().getAscent() + 3.0);
-			dessinerMultipliciteAutoRelation(g2, roleCible, x + 4.0, yCible - 5.0);
-		}
+		totalParPaire[0] = total;
+		return rang;
 	}
 
-	private void dessinerMultipliciteAutoRelation(Graphics2D g2, String multiplicite, double x, double y)
+	private double calculerDecalageParallele(int rang, int total)
 	{
-		if (multiplicite == null || multiplicite.isEmpty())
+		if (total <= 1)
 		{
-			return;
+			return 0.0;
+		}
+		double espacement = 36.0;
+		double centre = (total - 1) / 2.0;
+		return (rang - centre) * espacement;
+	}
+
+	private boolean[] getCotesOccupes(int indexClasse, Rectangle boite, int indexRelationCourante)
+	{
+		boolean[] occupes = new boolean[4]; // {droite, haut, bas, gauche}
+		if (this.frameMere == null || this.frameMere.getCtrl() == null)
+		{
+			return occupes;
 		}
 
-		Color ancienneCouleur = g2.getColor();
-		g2.setColor(new Color(55, 65, 80));
-		g2.drawString(multiplicite, (int) Math.round(x), (int) Math.round(y));
-		g2.setColor(ancienneCouleur);
+		double cx = boite.getCenterX();
+		double cy = boite.getCenterY();
+
+		for (int r = 0; r < this.frameMere.getCtrl().getNombreRelations(); r++)
+		{
+			if (r == indexRelationCourante)
+			{
+				continue;
+			}
+
+			int src = this.frameMere.getCtrl().getIndexClasseSourceRelation(r);
+			int dst = this.frameMere.getCtrl().getIndexClasseCibleRelation(r);
+			if (src != indexClasse && dst != indexClasse)
+			{
+				continue;
+			}
+
+			if (src == dst)
+			{
+				occupes[0] = true; // DROITE
+				continue;
+			}
+
+			int autreIndex = (src == indexClasse) ? dst : src;
+			Rectangle autreBoite = this.boitesClasses.get(autreIndex);
+			if (autreBoite == null)
+			{
+				continue;
+			}
+
+			Point2D.Double pt = intersectionBoite(boite, autreBoite.getCenterX() - cx, autreBoite.getCenterY() - cy);
+			occupes[indexCoteLePlusProche(boite, pt)] = true;
+		}
+
+		return occupes;
+	}
+
+	private int indexCoteLePlusProche(Rectangle boite, Point2D.Double pt)
+	{
+		double distDroite = Math.abs(boite.getMaxX() - pt.x);
+		double distHaut = Math.abs(pt.y - boite.getMinY());
+		double distBas = Math.abs(boite.getMaxY() - pt.y);
+		double distGauche = Math.abs(pt.x - boite.getMinX());
+
+		double min = Math.min(Math.min(distDroite, distHaut), Math.min(distBas, distGauche));
+		if (min == distDroite) return 0;
+		if (min == distHaut) return 1;
+		if (min == distBas) return 2;
+		return 3;
+	}
+
+	private Cote choisirCoteAutoRelation(boolean[] occupes)
+	{
+		Cote[] ordre = { Cote.DROITE, Cote.HAUT, Cote.BAS, Cote.GAUCHE };
+		for (int i = 0; i < ordre.length; i++)
+		{
+			if (!occupes[i])
+			{
+				return ordre[i];
+			}
+		}
+		return Cote.DROITE;
+	}
+
+	private Stroke creerStrokeRelation(String type)
+	{
+		if ("IMPLEMENTATION".equals(type))
+		{
+			return new BasicStroke(
+				1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
+				10.0f, new float[] { 6.0f, 4.0f }, 0.0f);
+		}
+		return new BasicStroke(1.5f);
+	}
+
+	private boolean aFlecheCreuse(String type)
+	{
+		return "HERITAGE".equals(type) || "IMPLEMENTATION".equals(type);
+	}
+
+	private void dessinerAutoRelation(Graphics2D g2, Rectangle boite, Cote cote, String type,
+		String multipliciteSource, String multipliciteCible, String roleSource, String roleCible)
+	{
+		boolean fleche = aFlecheCreuse(type);
+		Stroke ancienStroke = g2.getStroke();
+		g2.setStroke(creerStrokeRelation(type));
+		g2.setColor(COULEUR_LIEN);
+
+		double retrait = fleche ? 12.0 : 0.0;
+		double depassement = 46.0;
+		Path2D.Double boucle = new Path2D.Double();
+		FontMetrics fm = g2.getFontMetrics();
+		int ascent = fm.getAscent();
+
+		switch (cote)
+		{
+			case GAUCHE -> {
+				double x = boite.getMinX();
+				double y1 = boite.y + boite.height * 0.24;
+				double y2 = boite.y + boite.height * 0.76;
+				double xExt = x - depassement;
+
+				boucle.moveTo(x, y1);
+				boucle.lineTo(xExt, y1);
+				boucle.lineTo(xExt, y2);
+				boucle.lineTo(x - retrait, y2);
+				g2.draw(boucle);
+
+				if (fleche)
+				{
+					dessinerFlecheCreuse(g2, x, y2, 1.0, 0.0);
+				}
+				else
+				{
+					double xMult = x - fm.stringWidth(multipliciteSource != null ? multipliciteSource : "") - 6.0;
+					double xRoleSrc = x - fm.stringWidth(roleSource != null ? roleSource : "") - 6.0;
+					double xRoleDst = x - fm.stringWidth(roleCible != null ? roleCible : "") - 6.0;
+					double xMultDst = x - fm.stringWidth(multipliciteCible != null ? multipliciteCible : "") - 6.0;
+
+					dessinerTexteSimple(g2, multipliciteSource, xMult, y1 - 5.0);
+					dessinerTexteSimple(g2, roleSource, xRoleSrc, y1 + ascent + 4.0);
+					dessinerTexteSimple(g2, roleCible, xRoleDst, y2 - 5.0);
+					dessinerTexteSimple(g2, multipliciteCible, xMultDst, y2 + ascent + 4.0);
+				}
+			}
+			case HAUT -> {
+				double y = boite.getMinY();
+				double x1 = boite.x + boite.width * 0.25;
+				double x2 = boite.x + boite.width * 0.75;
+				double yExt = y - depassement;
+
+				boucle.moveTo(x1, y);
+				boucle.lineTo(x1, yExt);
+				boucle.lineTo(x2, yExt);
+				boucle.lineTo(x2, y - retrait);
+				g2.draw(boucle);
+
+				if (fleche)
+				{
+					dessinerFlecheCreuse(g2, x2, y, 0.0, 1.0);
+				}
+				else
+				{
+					dessinerTexteSimple(g2, multipliciteSource, x1 - fm.stringWidth(multipliciteSource != null ? multipliciteSource : "") - 6.0, y - 6.0);
+					dessinerTexteSimple(g2, roleSource, x1 + 6.0, y - 6.0);
+					dessinerTexteSimple(g2, roleCible, x2 - fm.stringWidth(roleCible != null ? roleCible : "") - 6.0, y - 6.0);
+					dessinerTexteSimple(g2, multipliciteCible, x2 + 6.0, y - 6.0);
+				}
+			}
+			case BAS -> {
+				double y = boite.getMaxY();
+				double x1 = boite.x + boite.width * 0.25;
+				double x2 = boite.x + boite.width * 0.75;
+				double yExt = y + depassement;
+
+				boucle.moveTo(x1, y);
+				boucle.lineTo(x1, yExt);
+				boucle.lineTo(x2, yExt);
+				boucle.lineTo(x2, y + retrait);
+				g2.draw(boucle);
+
+				if (fleche)
+				{
+					dessinerFlecheCreuse(g2, x2, y, 0.0, -1.0);
+				}
+				else
+				{
+					dessinerTexteSimple(g2, multipliciteSource, x1 - fm.stringWidth(multipliciteSource != null ? multipliciteSource : "") - 6.0, y + ascent + 5.0);
+					dessinerTexteSimple(g2, roleSource, x1 + 6.0, y + ascent + 5.0);
+					dessinerTexteSimple(g2, roleCible, x2 - fm.stringWidth(roleCible != null ? roleCible : "") - 6.0, y + ascent + 5.0);
+					dessinerTexteSimple(g2, multipliciteCible, x2 + 6.0, y + ascent + 5.0);
+				}
+			}
+			default -> { // DROITE
+				double x = boite.getMaxX();
+				double y1 = boite.y + boite.height * 0.24;
+				double y2 = boite.y + boite.height * 0.76;
+				double xExt = x + depassement;
+
+				boucle.moveTo(x, y1);
+				boucle.lineTo(xExt, y1);
+				boucle.lineTo(xExt, y2);
+				boucle.lineTo(x + retrait, y2);
+				g2.draw(boucle);
+
+				if (fleche)
+				{
+					dessinerFlecheCreuse(g2, x, y2, -1.0, 0.0);
+				}
+				else
+				{
+					// Branche haute (source) : multiplicité au-dessus, rôle en dessous
+					dessinerTexteSimple(g2, multipliciteSource, x + 6.0, y1 - 5.0);
+					dessinerTexteSimple(g2, roleSource, x + 6.0, y1 + ascent + 4.0);
+
+					// Branche basse (cible) : rôle au-dessus, multiplicité en dessous
+					dessinerTexteSimple(g2, roleCible, x + 6.0, y2 - 5.0);
+					dessinerTexteSimple(g2, multipliciteCible, x + 6.0, y2 + ascent + 4.0);
+				}
+			}
+		}
+
+		g2.setStroke(ancienStroke);
 	}
 
 	private void dessinerRelation(Graphics2D g2, Rectangle source, Rectangle cible, String type,
-		                          String multipliciteSource, String multipliciteCible,
-		                          String roleSource, String roleCible)
+		String multipliciteSource, String multipliciteCible, String roleSource, String roleCible,
+		double decalageParallele)
 	{
-		// Le type UML détermine la présence d'une flèche et le style plein ou pointillé.
 		double dx = cible.getCenterX() - source.getCenterX();
 		double dy = cible.getCenterY() - source.getCenterY();
-		if (dx == 0.0 && dy == 0.0)
-		{
-			return;
-		}
-
-		Point2D.Double debut = intersectionBoite(source, dx, dy);
-		Point2D.Double pointe = intersectionBoite(cible, -dx, -dy);
-		boolean fleche = "HERITAGE".equals(type) || "IMPLEMENTATION".equals(type);
-		boolean pointille = "IMPLEMENTATION".equals(type);
-		g2.setStroke(pointille
-			? new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[] {6.0f, 4.0f}, 0.0f)
-			: new BasicStroke(1.5f));
-
-		if (!fleche)
-		{
-			g2.drawLine((int) Math.round(debut.x), (int) Math.round(debut.y),
-				(int) Math.round(pointe.x), (int) Math.round(pointe.y));
-			dessinerMultiplicite(g2, multipliciteSource, debut, dx, dy, false);
-			dessinerMultiplicite(g2, multipliciteCible, pointe, dx, dy, true);
-			dessinerRole(g2, roleSource, debut, dx, dy, false);
-			dessinerRole(g2, roleCible, pointe, dx, dy, true);
-			return;
-		}
-
 		double longueur = Math.hypot(dx, dy);
+		if (longueur == 0.0)
+		{
+			return;
+		}
+
 		double ux = dx / longueur;
 		double uy = dy / longueur;
+
+		// On calcule la normale selon un sens fixe (de la plus petite boîte vers la plus grande)
+		// pour que A->B et B->A restent parallèles et ne se croisent pas en X.
+		boolean inverserNormale = source.getCenterX() > cible.getCenterX()
+			|| (source.getCenterX() == cible.getCenterX() && source.getCenterY() > cible.getCenterY());
+		double refUx = inverserNormale ? -ux : ux;
+		double refUy = inverserNormale ? -uy : uy;
+		double nx = -refUy;
+		double ny = refUx;
+
+		Point2D.Double debutBase = intersectionBoite(source, ux, uy);
+		Point2D.Double pointeBase = intersectionBoite(cible, -ux, -uy);
+
+		Point2D.Double debut = new Point2D.Double(
+			debutBase.x + nx * decalageParallele,
+			debutBase.y + ny * decalageParallele);
+		Point2D.Double pointe = new Point2D.Double(
+			pointeBase.x + nx * decalageParallele,
+			pointeBase.y + ny * decalageParallele);
+
+		double sdx = pointe.x - debut.x;
+		double sdy = pointe.y - debut.y;
+		double slongueur = Math.hypot(sdx, sdy);
+		double dirX = slongueur > 0.0 ? sdx / slongueur : ux;
+		double dirY = slongueur > 0.0 ? sdy / slongueur : uy;
+
+		boolean fleche = aFlecheCreuse(type);
+		Stroke ancienStroke = g2.getStroke();
+		g2.setStroke(creerStrokeRelation(type));
+		g2.setColor(COULEUR_LIEN);
+
+		double finLigneX = fleche ? pointe.x - dirX * 12.0 : pointe.x;
+		double finLigneY = fleche ? pointe.y - dirY * 12.0 : pointe.y;
+		g2.drawLine((int) Math.round(debut.x), (int) Math.round(debut.y),
+			(int) Math.round(finLigneX), (int) Math.round(finLigneY));
+
+		if (fleche)
+		{
+			dessinerFlecheCreuse(g2, pointe.x, pointe.y, dirX, dirY);
+		}
+		else
+		{
+			dessinerEtiquetteExtremite(g2, multipliciteSource, debut, dirX, dirY, false, -16.0, 4);
+			dessinerEtiquetteExtremite(g2, multipliciteCible, pointe, dirX, dirY, true, -16.0, 4);
+			dessinerEtiquetteExtremite(g2, roleSource, debut, dirX, dirY, false, 16.0, 0);
+			dessinerEtiquetteExtremite(g2, roleCible, pointe, dirX, dirY, true, 16.0, 0);
+		}
+
+		g2.setStroke(ancienStroke);
+	}
+
+	private void dessinerFlecheCreuse(Graphics2D g2, double pointeX, double pointeY, double ux, double uy)
+	{
 		double longueurFleche = 12.0;
 		double demiLargeur = 7.0;
-		double baseX = pointe.x - ux * longueurFleche;
-		double baseY = pointe.y - uy * longueurFleche;
-		double perpendiculaireX = -uy * demiLargeur;
-		double perpendiculaireY = ux * demiLargeur;
-		double gaucheX = baseX + perpendiculaireX;
-		double gaucheY = baseY + perpendiculaireY;
-		double droiteX = baseX - perpendiculaireX;
-		double droiteY = baseY - perpendiculaireY;
-
-		g2.drawLine((int) Math.round(debut.x), (int) Math.round(debut.y),
-			(int) Math.round(baseX), (int) Math.round(baseY));
+		double baseX = pointeX - ux * longueurFleche;
+		double baseY = pointeY - uy * longueurFleche;
+		double px = -uy * demiLargeur;
+		double py = ux * demiLargeur;
 
 		Path2D.Double triangle = new Path2D.Double();
-		triangle.moveTo(pointe.x, pointe.y);
-		triangle.lineTo(gaucheX, gaucheY);
-		triangle.lineTo(droiteX, droiteY);
+		triangle.moveTo(pointeX, pointeY);
+		triangle.lineTo(baseX + px, baseY + py);
+		triangle.lineTo(baseX - px, baseY - py);
 		triangle.closePath();
+
+		Color ancienneCouleur = g2.getColor();
 		g2.setColor(Color.WHITE);
 		g2.fill(triangle);
-		g2.setColor(new Color(90, 105, 125));
+		g2.setColor(COULEUR_LIEN);
 		g2.draw(triangle);
-	}
-
-	/**
-	 * Dessine la multiplicité d'une relation UML.
-	 * @param g2 le contexte graphique pour dessiner.
-	 * @param multiplicite la chaîne de caractères représentant la multiplicité.
-	 * @param extremite le point d'extrémité de la relation.
-	 * @param dx la composante horizontale de la direction.
-	 * @param dy la composante verticale de la direction.
-	 * @param cible un indicateur pour déterminer le côté cible.
-	 */
-	private void dessinerRole(Graphics2D g2, String role, Point2D.Double extremite,
-		double dx, double dy, boolean cible)
-	{
-		if (role == null || role.isEmpty())
-		{
-			return;
-		}
-
-		double longueur = Math.hypot(dx, dy);
-		if (longueur == 0.0)
-		{
-			return;
-		}
-
-		Color ancienneCouleur = g2.getColor();
-		double direction = cible ? -1.0 : 1.0;
-		double decalage = Math.max(18.0, g2.getFontMetrics().stringWidth(role) / 2.0 + 5.0);
-		double x = extremite.x + direction * dx / longueur * decalage + dy / longueur * 16.0;
-		double y = extremite.y + direction * dy / longueur * decalage - dx / longueur * 16.0;
-		FontMetrics mesures = g2.getFontMetrics();
-		int largeur = mesures.stringWidth(role);
-		int baseline = (int) Math.round(y + (mesures.getAscent() - mesures.getDescent()) / 2.0);
-		int xTexte = (int) Math.round(x - largeur / 2.0);
-
-		g2.setColor(new Color(55, 65, 80));
-		g2.drawString(role, xTexte, baseline);
 		g2.setColor(ancienneCouleur);
 	}
 
-	private void dessinerMultiplicite(Graphics2D g2, String multiplicite, Point2D.Double extremite,
-									  double dx, double dy, boolean cible)
+	private void dessinerEtiquetteExtremite(Graphics2D g2, String texte, Point2D.Double extremite,
+		double ux, double uy, boolean cible, double decalageLateral, int ajustementX)
 	{
-		if (multiplicite == null || multiplicite.isEmpty())
+		if (texte == null || texte.isEmpty())
 		{
 			return;
 		}
 
-		double longueur = Math.hypot(dx, dy);
-		if (longueur == 0.0)
-		{
-			return;
-		}
-
-		Color ancienneCouleur = g2.getColor();
-		double direction = cible ? -1.0 : 1.0;
-		double decalage = Math.max(18.0, g2.getFontMetrics().stringWidth(multiplicite) / 2.0 + 5.0);
-		double decalageCote = 16.0;
-		double x = extremite.x + direction * dx / longueur * decalage - dy / longueur * decalageCote;
-		double y = extremite.y + direction * dy / longueur * decalage + dx / longueur * decalageCote;
 		FontMetrics mesures = g2.getFontMetrics();
-		int largeur = mesures.stringWidth(multiplicite);
-		int baseline = (int) Math.round(y + (mesures.getAscent() - mesures.getDescent()) / 2.0);
-		int xTexte = (int) Math.round(x - largeur / 2.0) + 4;
+		double direction = cible ? -1.0 : 1.0;
+		double decalageAxial = Math.max(18.0, mesures.stringWidth(texte) / 2.0 + 5.0);
 
-		g2.setColor(new Color(55, 65, 80));
-		g2.drawString(multiplicite, xTexte, baseline);
+		double cx = extremite.x + direction * ux * decalageAxial + uy * decalageLateral;
+		double cy = extremite.y + direction * uy * decalageAxial - ux * decalageLateral;
+
+		int xTexte = (int) Math.round(cx - mesures.stringWidth(texte) / 2.0) + ajustementX;
+		int yTexte = (int) Math.round(cy + (mesures.getAscent() - mesures.getDescent()) / 2.0);
+
+		dessinerTexteSimple(g2, texte, xTexte, yTexte);
+	}
+
+	private void dessinerTexteSimple(Graphics2D g2, String texte, double x, double y)
+	{
+		if (texte == null || texte.isEmpty())
+		{
+			return;
+		}
+		Color ancienneCouleur = g2.getColor();
+		g2.setColor(COULEUR_ETIQUETTE);
+		g2.drawString(texte, (int) Math.round(x), (int) Math.round(y));
 		g2.setColor(ancienneCouleur);
 	}
 
-	/**
-	 * Calcule le point d'intersection d'une ligne avec les bords d'une boîte.
-	 * @param boite la boîte de référence.
-	 * @param directionX la composante horizontale de la direction.
-	 * @param directionY la composante verticale de la direction.
-	 * @return le point d'intersection.
-	 */
 	private Point2D.Double intersectionBoite(Rectangle boite, double directionX, double directionY)
 	{
-		double facteurX = directionX == 0.0 ? Double.POSITIVE_INFINITY
-			: (boite.width / 2.0) / Math.abs(directionX);
-		double facteurY = directionY == 0.0 ? Double.POSITIVE_INFINITY
-			: (boite.height / 2.0) / Math.abs(directionY);
+		double facteurX = directionX == 0.0 ? Double.POSITIVE_INFINITY : (boite.width / 2.0) / Math.abs(directionX);
+		double facteurY = directionY == 0.0 ? Double.POSITIVE_INFINITY : (boite.height / 2.0) / Math.abs(directionY);
 		double facteur = Math.min(facteurX, facteurY);
-		return new Point2D.Double(
-			boite.getCenterX() + directionX * facteur,
-			boite.getCenterY() + directionY * facteur);
+
+		return new Point2D.Double(boite.getCenterX() + directionX * facteur, boite.getCenterY() + directionY * facteur);
 	}
 }

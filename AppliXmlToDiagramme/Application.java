@@ -2,6 +2,8 @@ package AppliXmlToDiagramme;
 
 import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import AppliXmlToDiagramme.srcIhm.FrameAppli;
+import java.util.Locale;
+import javax.swing.JComponent;
 
 /* 
 SAE 3.01 | Développement d'une application
@@ -20,6 +22,8 @@ public class Application
 		ControleurPrincipal ctrl;
 		FrameAppli frame;
 
+		Locale.setDefault(Locale.FRANCE);
+		JComponent.setDefaultLocale(Locale.FRANCE);
 
 		ctrl = new ControleurPrincipal();
 
