@@ -17,6 +17,7 @@ public class FrameAppli extends JFrame
 	private JScrollPane    scrollPanel;
 	private PanelTop       panelTop;
 	private PanelPropriete panelPropriete;
+	private PanelRelation  panelRelation;
 	private PanelStructure panelStructure;
 
 	private JMenuBar menuBarDown;
@@ -41,6 +42,7 @@ public class FrameAppli extends JFrame
 		this.panel          = new PanelTravail(this);
 		this.panelTop       = new PanelTop(this);
 		this.panelPropriete = new PanelPropriete(this);
+		this.panelRelation  = new PanelRelation(this);
 		this.panelStructure = new PanelStructure(this);
 		this.scrollPanel    = new JScrollPane(
 			this.panel,
@@ -53,6 +55,7 @@ public class FrameAppli extends JFrame
 
 		this.panelStructure.setVisible(false);
 		this.panelPropriete.setVisible(false);
+		this.panelRelation .setVisible(false);
 		this.setJMenuBar(new MaBarreMenu(this));
 		this.setLayout(new BorderLayout());
 		
@@ -67,6 +70,7 @@ public class FrameAppli extends JFrame
 		this.add(this.panelTop,       BorderLayout.NORTH);
 		this.add(this.scrollPanel,    BorderLayout.CENTER);
 		this.add(this.panelPropriete, BorderLayout.EAST);
+		this.add(this.panelRelation,  BorderLayout.EAST);
 		this.add(this.panelStructure, BorderLayout.WEST);
 		this.add(this.menuBarDown,    BorderLayout.SOUTH);
 
@@ -111,6 +115,21 @@ public class FrameAppli extends JFrame
 	public void cacherProprietes()
 	{
 		this.panelPropriete.setVisible(false);
+	}
+
+	public void afficherPanelRelation()
+	{
+		this.panelRelation.afficher();
+	}
+
+	public void cacherPanelRelation()
+	{
+		this.panelRelation.cacher();
+	}
+
+	public void cacherRelation()
+	{
+		this.panelRelation.setVisible(false);
 	}
 
 	private boolean estFichierXml(File fichier)

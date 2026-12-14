@@ -105,7 +105,7 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnAjouterRelation)
 		{
-			statut.setText("Ajout de relation : bientôt disponible");
+			this.frameMere.afficherPanelRelation();
 		}
 		else if (source == btnSupprimerClasse)
 		{

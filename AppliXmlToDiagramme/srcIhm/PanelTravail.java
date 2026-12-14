@@ -133,7 +133,6 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		{
 			this.frameMere.setClasse(this.classeSelectionnee);
 		}
-		
 		else
 		{
 			this.decalageSouris = null;

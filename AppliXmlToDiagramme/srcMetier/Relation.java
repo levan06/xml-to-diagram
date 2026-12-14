@@ -42,6 +42,6 @@ public class Relation implements ElementDiagramme
 
 	private void setNom()
 	{
-		this.nom = this.source.getNom() + "To" + this.cible.getNom();
+		this.nom = this.source.getNom() + " à " + this.cible.getNom();
 	}
 }

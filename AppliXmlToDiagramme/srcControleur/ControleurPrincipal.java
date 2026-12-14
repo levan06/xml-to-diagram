@@ -1,12 +1,7 @@
 package AppliXmlToDiagramme.srcControleur;
 
-import AppliXmlToDiagramme.srcMetier.Attribut;
-import AppliXmlToDiagramme.srcMetier.ClasseUML;
-import AppliXmlToDiagramme.srcMetier.Diagramme;
-import AppliXmlToDiagramme.srcMetier.Methode;
-import AppliXmlToDiagramme.srcMetier.Parametre;
-import AppliXmlToDiagramme.srcMetier.Stereotype;
-import AppliXmlToDiagramme.srcMetier.Visibilite;
+import AppliXmlToDiagramme.srcDTO.*;
+import AppliXmlToDiagramme.srcMetier.*;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.io.File;
@@ -294,5 +289,34 @@ public class ControleurPrincipal
 			methodes.add(indexMethode, methode);
 			throw new IllegalStateException("Impossible de supprimer la méthode du fichier XML.");
 		}
+	}
+
+	public void addRelation( ExtremiteDTO dtoSource, ExtremiteDTO dtoCible, int typeRel )
+	{
+		Extremite relSrc, relCib;
+		ClasseUML classeSrc, classeCib;
+		Relation rel;
+
+		classeSrc = classeCib = null;
+
+		for ( ClasseUML classe : this.diagramme.getClasses() )
+		{
+			if ( classe.getNom().equals(dtoSource.nomClasse()) )
+				classeSrc = classe;
+			
+			if ( classe.getNom().equals(dtoCible.nomClasse()) )
+				classeCib = classe;
+		}
+		
+		if ( classeSrc == null || classeCib == null )
+			System.out.println("Erreur classe introuvable"); //afficher une erreur : classe introuvable
+		
+		
+		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), dtoSource.role(), dtoSource.navigable() );
+		relCib = new Extremite( classeCib, dtoCible .multiplicite(), dtoCible .role(), dtoCible .navigable() );
+
+		rel = new Relation( relSrc, relCib, TypeRelation.values()[typeRel] );
+
+		this.diagramme.ajouterRelation(rel);
 	}
 }
