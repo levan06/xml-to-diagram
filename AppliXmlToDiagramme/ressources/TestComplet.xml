@@ -114,4 +114,5 @@
   <relation type="association" source="AfficherClasse" cible="Classe" multipliciteSource="1" multipliciteCible="1" />
   <relation type="heritage" source="AfficherClasse" cible="Swing" />
   <relation type="implementation" source="AfficherClasse" cible="ActionListener" />
+  <relation type="association" source="Personne" cible="Personne" multipliciteSource="1" multipliciteCible="1..*" />
 </diagramme>
