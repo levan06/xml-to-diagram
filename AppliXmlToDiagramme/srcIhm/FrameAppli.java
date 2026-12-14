@@ -118,26 +118,17 @@ public class FrameAppli extends JFrame
 		this.repaint();
 	}
 
-	/***
-	 * @return Le panneau de propriétés.
-	 */
 	public void dessinerUML()
 	{
 		this.panel.dessinerUML();
 		this.panelStructure.afficherDiagramme();
 	}
 
-	/***
-	 * Affiche le panneau de propriétés.
-	 */
 	public void afficherProprietes()
 	{
 		this.panelPropriete.setVisible(true);
 	}
 
-	/***
-	 * Cache le panneau de propriétés.
-	 */
 	public void cacherProprietes()
 	{
 		this.panelPropriete.setVisible(false);

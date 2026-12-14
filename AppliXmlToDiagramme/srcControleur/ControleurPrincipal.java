@@ -117,6 +117,34 @@ public class ControleurPrincipal
 		this.diagramme.ajouterClasse(classe);
 	}
 
+	public void creerClasse(String nom, String stereo)
+	{
+		Stereotype stereotype = null;
+
+		if (stereo != null && !stereo.isBlank())
+		{
+			try
+			{
+				stereotype = Stereotype.valueOf(stereo.trim().toUpperCase());
+			}
+			catch (IllegalArgumentException e)
+			{
+				throw new IllegalArgumentException("Stéréotype invalide : " + stereo, e);
+			}
+		}
+
+		ClasseUML classe = new ClasseUML(nom);
+
+		if (stereotype != null)
+		{
+			classe.setStereotype(stereotype);
+		}
+		
+		classe.setPosition(10, 10);
+
+		this.ajouterClasse(classe);
+	}
+
 	public int getNombreClasses()
 	{
 		return this.diagramme == null ? 0 : this.diagramme.getClasses().size();

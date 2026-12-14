@@ -106,7 +106,35 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnAjouterClasse)
 		{
-			statut.setText("Ajout de classe : bientôt disponible");
+			PanelCreateClasse panelClasse = new PanelCreateClasse(this.frameMere.getCtrl());
+
+			int choix = JOptionPane.showConfirmDialog(
+					this.frameMere,
+					panelClasse,
+					"Ajouter une classe",
+					JOptionPane.OK_CANCEL_OPTION,
+					JOptionPane.PLAIN_MESSAGE
+			);
+
+			if (choix == JOptionPane.OK_OPTION)
+			{
+				String nom = panelClasse.getNomClasse().trim();
+				String stereotype = panelClasse.getStereotypeClasse().trim();
+
+				if (nom.isEmpty())
+				{
+					statut.setText("Le nom de la classe est obligatoire");
+				}
+				else
+				{
+					this.frameMere.getCtrl().creerClasse(nom, stereotype);
+				}
+			}
+
+			else
+			{
+				statut.setText("Ajout de classe annulé");
+			}
 		}
 		else if (source == btnAjouterRelation)
 		{
