@@ -4,6 +4,7 @@ import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import AppliXmlToDiagramme.srcIhm.FrameAppli;
 import java.util.Locale;
 import javax.swing.JComponent;
+import javax.swing.UIManager;
 
 /* 
 SAE 3.01 | Développement d'une application
@@ -24,9 +25,29 @@ public class Application
 
 		Locale.setDefault(Locale.FRANCE);
 		JComponent.setDefaultLocale(Locale.FRANCE);
+		configurerFileChooserFrancais();
 
 		ctrl = new ControleurPrincipal();
 
 		frame = new FrameAppli(ctrl);
+	}
+
+	private static void configurerFileChooserFrancais()
+	{
+		UIManager.put("FileChooser.openButtonText", "Ouvrir");
+		UIManager.put("FileChooser.saveButtonText", "Enregistrer");
+		UIManager.put("FileChooser.cancelButtonText", "Annuler");
+		UIManager.put("FileChooser.openDialogTitleText", "Ouvrir");
+		UIManager.put("FileChooser.saveDialogTitleText", "Enregistrer");
+		UIManager.put("FileChooser.lookInLabelText", "Regarder dans :");
+		UIManager.put("FileChooser.saveInLabelText", "Enregistrer dans :");
+		UIManager.put("FileChooser.fileNameLabelText", "Nom du fichier :");
+		UIManager.put("FileChooser.filesOfTypeLabelText", "Type de fichiers :");
+		UIManager.put("FileChooser.upFolderToolTipText", "Monter d'un niveau");
+		UIManager.put("FileChooser.homeFolderToolTipText", "Accueil");
+		UIManager.put("FileChooser.newFolderToolTipText", "Créer un nouveau dossier");
+		UIManager.put("FileChooser.listViewButtonToolTipText", "Liste");
+		UIManager.put("FileChooser.detailsViewButtonToolTipText", "Détails");
+		UIManager.put("FileChooser.acceptAllFileFilterText", "Tous les fichiers");
 	}
 }

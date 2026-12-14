@@ -11,3 +11,5 @@
 -gerer le soulignement des statique
 -locale french
 -agrandir retrecir les classes
+-redimensier quand pas pleine ecran
+-fair een sorte que les boutons de creation ne s affiche pas quand il y a pas de diagramme ouvert
