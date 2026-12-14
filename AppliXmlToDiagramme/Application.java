@@ -25,6 +25,7 @@ public class Application
 
 		Locale.setDefault(Locale.FRENCH);
 		JComponent.setDefaultLocale(Locale.FRENCH);
+		configurerFileChooserFrancais();
 
 		ctrl = new ControleurPrincipal();
 
