@@ -106,6 +106,12 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnAjouterClasse)
 		{
+			if (this.frameMere.getCtrl().getFichierCourant() == null)
+			{
+				statut.setText("Veuillez ouvrir un fichier XML avant d'ajouter une classe");
+				return;
+			}
+			
 			PanelCreateClasse panelClasse = new PanelCreateClasse(this.frameMere.getCtrl());
 
 			int choix = JOptionPane.showConfirmDialog(
@@ -142,7 +148,15 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnSupprimerClasse)
 		{
-			statut.setText("Sélectionnez une classe à supprimer");
+			if(this.frameMere.getCtrl().getFichierCourant() == null)
+			{
+				statut.setText("Veuillez ouvrir un fichier XML avant de supprimer une classe");
+				return;
+			}
+			this.frameMere.getCtrl().suprrimerClasse();
+
+			this.frameMere.dessinerUML();
+			statut.setText("Classe supprimée");
 		}
 		else if (source == btnSupprimerRelation)
 		{

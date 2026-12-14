@@ -12,8 +12,6 @@ import java.awt.Component;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-
 import javax.swing.JFileChooser;
 
 /* 
@@ -31,6 +29,7 @@ public class ControleurPrincipal
 	private Diagramme diagramme;
 	private int classeSelectionnee = -1;
 	private LecteurXML lecteurXML;
+	private ArrayList<String> classesSupprimees;
 
 	public ControleurPrincipal()
 	{
@@ -52,6 +51,7 @@ public class ControleurPrincipal
 		if (choix.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION)
 		{
 			fichierCourant = choix.getSelectedFile();
+			this.classesSupprimees = new ArrayList<>();
 			return fichierCourant;
 		}
 		return null;
@@ -80,7 +80,7 @@ public class ControleurPrincipal
 	{
 		// Le lecteur conserve aussi le document XML chargé et sait le réécrire.
 		if (this.lecteurXML == null || this.diagramme == null || fichier == null) return false;
-		if (!this.lecteurXML.sauvegarder(fichier, this.diagramme)) return false;
+		if (!this.lecteurXML.sauvegarder(fichier, this.diagramme, this.classesSupprimees)) return false;
 		this.fichierCourant = fichier;
 		return true;
 	}
@@ -93,7 +93,7 @@ public class ControleurPrincipal
 	public boolean enregistrerSous(File fichier)
 	{
 		return this.lecteurXML != null && this.diagramme != null && fichier != null
-			&& this.lecteurXML.sauvegarderSous(fichier, this.diagramme);
+			&& this.lecteurXML.sauvegarderSous(fichier, this.diagramme, this.classesSupprimees);
 	}
 	
 	/** 
@@ -119,6 +119,11 @@ public class ControleurPrincipal
 		this.diagramme.ajouterClasse(classe);
 	}
 
+	/** 
+	 * Crée une nouvelle classe.
+	 * @param nom le nom de la classe.
+	 * @param stereo le stéréotype de la classe.
+	 */
 	public void creerClasse(String nom, String stereo)
 	{
 		Stereotype stereotype = null;
@@ -145,6 +150,16 @@ public class ControleurPrincipal
 		classe.setPosition(10, 10);
 
 		this.ajouterClasse(classe);
+	}
+
+	public void suprrimerClasse()
+	{
+		if (this.classeSelectionnee >= 0 && this.classeSelectionnee < this.diagramme.getClasses().size())
+		{
+			this.classesSupprimees.add(this.classe(this.classeSelectionnee).getNom());
+			this.diagramme.supprimerClasse(this.classeSelectionnee);
+			this.classeSelectionnee = -1;
+		}
 	}
 
 	public int getNombreClasses()

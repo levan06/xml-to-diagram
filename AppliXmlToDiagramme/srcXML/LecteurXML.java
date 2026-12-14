@@ -13,6 +13,7 @@ import java.io.FileOutputStream;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ArrayList;
 import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
@@ -309,6 +310,71 @@ public class LecteurXML {
 	}
 
 	/**
+	 * @param classe la classe à ajouter.
+	 * @return true si la classe a été ajoutée avec succès, false sinon.
+	 */
+	public boolean addClasse(ClasseUML classe)
+	{
+		try
+		{
+			Document document = documentCourant();
+			if (classe == null) return false;
+
+			Element element = new Element("classe");
+			element.setAttribute("nom", classe.getNom());
+			element.setAttribute("x", String.valueOf(classe.getX()));
+			element.setAttribute("y", String.valueOf(classe.getY()));
+
+			if (classe.getStereotype() != null)
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", classe.getStereotype().getLibelle());
+				element.addContent(elementStereotype);
+			}
+
+			if (!classe.getAttributs().isEmpty())
+			{
+				for (Attribut attribut : classe.getAttributs())
+				{
+					Element elementAttribut = new Element("attribut");
+					elementAttribut.setAttribute("nom", attribut.getNom());
+					elementAttribut.setAttribute("type", attribut.getType());
+					elementAttribut.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+					element.addContent(elementAttribut);
+				}
+			}
+
+			if (!classe.getMethodes().isEmpty())
+			{
+				for (Methode methode : classe.getMethodes())
+				{
+					Element elementMethode = new Element("methode");
+					elementMethode.setAttribute("nom", methode.getNom());
+					elementMethode.setAttribute("retour", methode.getType());
+					elementMethode.setAttribute("visibilite", symbole(methode.getVisibilite()));
+
+					if (!methode.getParametres().isEmpty())
+					{
+						for (Parametre parametre : methode.getParametres())
+						{
+							Element elementParametre = new Element("parametre");
+							elementParametre.setAttribute("nom", parametre.getNom());
+							elementParametre.setAttribute("type", parametre.getType());
+							elementMethode.addContent(elementParametre);
+						}
+					}
+
+					element.addContent(elementMethode);
+				}
+			}
+
+			document.getRootElement().addContent(element);
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	/**
 	 * @param nomClasse le nom de la classe à laquelle supprimer l'attribut.
 	 * @param indexAttribut l'indice de l'attribut à supprimer.
 	 * @return true si l'attribut a été supprimé avec succès, false sinon.
@@ -412,30 +478,33 @@ public class LecteurXML {
 	/**
 	 * @param fichier le fichier dans lequel écrire les changements.
 	 * @param diagramme le diagramme à sauvegarder.
+	 * @param classesSupprimees la liste des indices des classes supprimées.
 	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
 	 */
-	public boolean sauvegarder(File fichier, Diagramme diagramme)
+	public boolean sauvegarder(File fichier, Diagramme diagramme, ArrayList<String> classesSupprimees)
 	{
-		return ecrireVers(fichier, diagramme, true);
+		return ecrireVers(fichier, diagramme, true, classesSupprimees);
 	}
 
 	/**
 	 * @param fichier le fichier dans lequel écrire les changements.
 	 * @param diagramme le diagramme à sauvegarder.
+	 * @param classesSupprimees la liste des indices des classes supprimées.
 	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
 	 */
-	public boolean sauvegarderSous(File fichier, Diagramme diagramme)
+	public boolean sauvegarderSous(File fichier, Diagramme diagramme , ArrayList<String> classesSupprimees)
 	{
-		return ecrireVers(fichier, diagramme, false);
+		return ecrireVers(fichier, diagramme, false, classesSupprimees);
 	}
 
 	/**
 	 * @param fichier le fichier dans lequel écrire les changements.
 	 * @param diagramme le diagramme à sauvegarder.
 	 * @param remplacerFichierCourant true si le fichier courant doit être remplacé, false sinon.
+	 * @param classesSupprimees la liste des indices des classes supprimées.
 	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
 	 */
-	private boolean ecrireVers(File fichier, Diagramme diagramme, boolean remplacerFichierCourant)
+	private boolean ecrireVers(File fichier, Diagramme diagramme, boolean remplacerFichierCourant, ArrayList<String> classesSupprimees)
 	{
 		// Les positions proviennent du modèle ; les autres données XML sont conservées.
 		if (this.document == null || fichier == null) return false;
@@ -447,7 +516,22 @@ public class LecteurXML {
 				classeXml.setAttribute("x", String.valueOf(classeModele.getX()));
 				classeXml.setAttribute("y", String.valueOf(classeModele.getY()));
 			}
+			if (classeXml == null)
+			{
+				this.addClasse(classeModele);
+			}
 		}
+
+		for (String nomClasse : classesSupprimees)
+		{
+			Element classeXml = trouverClasse(this.document, nomClasse);
+
+			if (classeXml != null)
+			{
+				this.document.getRootElement().removeContent(classeXml);
+			}
+		}
+
 		try (FileOutputStream sortie = new FileOutputStream(fichier))
 		{
 			new XMLOutputter(Format.getPrettyFormat()).output(this.document, sortie);
