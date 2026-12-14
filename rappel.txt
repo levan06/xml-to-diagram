@@ -10,3 +10,4 @@
 -reorganiser le code
 -gerer le soulignement des statique
 -locale french
+-agrandir retrecir les classes
