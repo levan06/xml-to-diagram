@@ -3,6 +3,7 @@ package AppliXmlToDiagramme.srcIhm;
 import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import java.awt.*;
 import java.io.File;
+import java.io.IOException;
 import javax.swing.*;
 
 /* 
@@ -122,6 +123,11 @@ public class FrameAppli extends JFrame
 	{
 		this.panel.dessinerUML();
 		this.panelStructure.afficherDiagramme();
+	}
+
+	public boolean exporterDiagramme() throws IOException
+	{
+		return this.panel.exporterDiagramme();
 	}
 
 	public void afficherProprietes()

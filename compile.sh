@@ -4,12 +4,23 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 JDOM="lib/jdom-2.0.6.jar"
+PDFBOX="lib/pdfbox-2.0.35.jar"
+FONTBOX="lib/fontbox-2.0.35.jar"
+COMMONS_LOGGING="lib/commons-logging-1.2.jar"
 BIN="bin"
 
-if [[ ! -f "$JDOM" ]]; then
-    echo "Erreur : bibliothèque JDOM introuvable : $JDOM" >&2
-    exit 1
-fi
+for LIB in "$JDOM" "$PDFBOX" "$FONTBOX" "$COMMONS_LOGGING"; do
+    if [[ ! -f "$LIB" ]]; then
+        echo "Erreur : bibliothèque introuvable : $LIB" >&2
+        exit 1
+    fi
+done
+
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) SEP=";" ;;
+    *)                    SEP=":" ;;
+esac
+CLASSPATH="$JDOM${SEP}$PDFBOX${SEP}$FONTBOX${SEP}$COMMONS_LOGGING"
 
 mkdir -p "$BIN"
 find "$BIN" -type f -name '*.class' -delete
@@ -20,12 +31,7 @@ if [[ ${#SOURCES[@]} -eq 0 ]]; then
     exit 1
 fi
 
-javac -encoding UTF-8 -cp "$JDOM" -d "$BIN" "${SOURCES[@]}"
+javac -encoding UTF-8 -cp "$CLASSPATH" -d "$BIN" "${SOURCES[@]}"
 echo "Compilation réussie."
 
-case "$(uname -s)" in
-    MINGW*|MSYS*|CYGWIN*) SEP=";" ;;
-    *)                    SEP=":" ;;
-esac
-
-java -cp "${BIN}${SEP}${JDOM}" AppliXmlToDiagramme.Application
+java -cp "${BIN}${SEP}${CLASSPATH}" AppliXmlToDiagramme.Application

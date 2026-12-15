@@ -6,6 +6,9 @@ REM Se placer dans le dossier contenant ce script
 cd /d "%~dp0"
 
 set "JDOM=lib\jdom-2.0.6.jar"
+set "PDFBOX=lib\pdfbox-2.0.35.jar"
+set "FONTBOX=lib\fontbox-2.0.35.jar"
+set "COMMONS_LOGGING=lib\commons-logging-1.2.jar"
 set "BIN=bin"
 
 REM Verifier la presence de JDOM
@@ -13,6 +16,23 @@ if not exist "%JDOM%" (
     echo Erreur : bibliotheque JDOM introuvable : %JDOM%
     exit /b 1
 )
+
+if not exist "%PDFBOX%" (
+    echo Erreur : bibliotheque PDFBox introuvable : %PDFBOX%
+    exit /b 1
+)
+
+if not exist "%FONTBOX%" (
+    echo Erreur : bibliotheque FontBox introuvable : %FONTBOX%
+    exit /b 1
+)
+
+if not exist "%COMMONS_LOGGING%" (
+    echo Erreur : bibliotheque commons-logging introuvable : %COMMONS_LOGGING%
+    exit /b 1
+)
+
+set "LIBS=%JDOM%;%PDFBOX%;%FONTBOX%;%COMMONS_LOGGING%"
 
 REM Creer le dossier bin s'il n'existe pas
 if not exist "%BIN%" mkdir "%BIN%"
@@ -38,7 +58,7 @@ for %%A in (sources.txt) do (
     )
 )
 
-javac -encoding UTF-8 -cp "%JDOM%" -d "%BIN%" @sources.txt
+javac -encoding UTF-8 -cp "%LIBS%" -d "%BIN%" @sources.txt
 
 if errorlevel 1 (
     echo.
@@ -53,6 +73,6 @@ echo.
 echo Compilation reussie !
 
 REM Lancer l'application
-java -cp "%BIN%;%JDOM%" AppliXmlToDiagramme.Application
+java -cp "%BIN%;%LIBS%" AppliXmlToDiagramme.Application
 
 endlocal
