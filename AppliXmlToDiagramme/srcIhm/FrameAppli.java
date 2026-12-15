@@ -25,10 +25,12 @@ public class FrameAppli extends JFrame
 	private PanelPropriete panelPropriete;
 	private PanelStructure panelStructure;
 
-	private JMenuBar menuBarDown;
-	private JLabel   nomFichierOuvert;
+	private JMenuBar   menuBarDown;
+	private JLabel     nomFichierOuvert;
+	private JScrollBar sbZoom;
+	private JPanel     pnlZoom;
 
-	private String fichierXML;
+	private String     fichierXML;
 
 	private ControleurPrincipal ctrl;
 
@@ -58,8 +60,10 @@ public class FrameAppli extends JFrame
 			JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
 		
 		this.menuBarDown      = new JMenuBar();
+		this.menuBarDown.setLayout(new GridLayout(1, 2));
 		this.nomFichierOuvert = new JLabel("Aucun fichier ouvert");
-		
+		this.sbZoom           = new JScrollBar(JScrollBar.HORIZONTAL);
+		this.pnlZoom          = new JPanel();
 
 		this.panelStructure.setVisible(false);
 		this.panelPropriete.setVisible(false);
@@ -72,7 +76,10 @@ public class FrameAppli extends JFrame
 		/* positionnement des composants */
 		/*-------------------------------*/
 
+		this.pnlZoom.add(new JLabel("Zoom : "), BorderLayout.WEST);
+		this.pnlZoom.add(this.sbZoom);
 		this.menuBarDown.add(this.nomFichierOuvert);
+		this.menuBarDown.add(this.pnlZoom);
 
 		this.add(this.panelTop,       BorderLayout.NORTH);
 		this.add(this.scrollPanel,    BorderLayout.CENTER);

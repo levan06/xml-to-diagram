@@ -4,5 +4,5 @@
 -commenter le code 
 -reorganiser le code
 -agrandir retrecir les classes
--redimensier quand pas pleine ecran
 -soulignement dans panel propriete
+-ajouter barre de zoom
