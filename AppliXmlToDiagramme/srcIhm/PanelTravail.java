@@ -421,7 +421,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 			if (indexSource == indexCible)
 			{
-				Cote coteLibre = choisirCoteAutoRelation(getCotesOccupes(indexSource, source, i));
+				String coteLibre = choisirCoteAutoRelation(getCotesOccupes(indexSource, source, i));
 				dessinerAutoRelation(g2, source, coteLibre, type, multipliciteSource, multipliciteCible,
 					roleSource, roleCible);
 			}
@@ -628,9 +628,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		return 3;
 	}
 
-	private Cote choisirCoteAutoRelation(boolean[] occupes)
+	private String choisirCoteAutoRelation(boolean[] occupes)
 	{
-		Cote[] ordre = { Cote.DROITE, Cote.HAUT, Cote.BAS, Cote.GAUCHE };
+		String[] ordre = {"DROITE", "HAUT", "BAS", "GAUCHE" };
 		for (int i = 0; i < ordre.length; i++)
 		{
 			if (!occupes[i])
@@ -638,7 +638,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				return ordre[i];
 			}
 		}
-		return Cote.DROITE;
+		return ordre[0];
 	}
 
 	private Stroke creerStrokeRelation(String type)
@@ -657,7 +657,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		return "HERITAGE".equals(type) || "IMPLEMENTATION".equals(type);
 	}
 
-	private void dessinerAutoRelation(Graphics2D g2, Rectangle boite, Cote cote, String type,
+	private void dessinerAutoRelation(Graphics2D g2, Rectangle boite, String cote, String type,
 		String multipliciteSource, String multipliciteCible, String roleSource, String roleCible)
 	{
 		boolean fleche = aFlecheCreuse(type);
@@ -673,7 +673,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		switch (cote)
 		{
-			case GAUCHE -> {
+			case "GAUCHE" -> {
 				double x = boite.getMinX();
 				double y1 = boite.y + boite.height * 0.24;
 				double y2 = boite.y + boite.height * 0.76;
@@ -702,7 +702,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 					dessinerTexteSimple(g2, multipliciteCible, xMultDst, y2 + ascent + 4.0);
 				}
 			}
-			case HAUT -> {
+			case "HAUT" -> {
 				double y = boite.getMinY();
 				double x1 = boite.x + boite.width * 0.25;
 				double x2 = boite.x + boite.width * 0.75;
@@ -726,7 +726,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 					dessinerTexteSimple(g2, multipliciteCible, x2 + 6.0, y - 6.0);
 				}
 			}
-			case BAS -> {
+			case "BAS" -> {
 				double y = boite.getMaxY();
 				double x1 = boite.x + boite.width * 0.25;
 				double x2 = boite.x + boite.width * 0.75;
@@ -750,7 +750,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 					dessinerTexteSimple(g2, multipliciteCible, x2 + 6.0, y + ascent + 5.0);
 				}
 			}
-			default -> { // DROITE
+			case "DROITE" -> { // DROITE
 				double x = boite.getMaxX();
 				double y1 = boite.y + boite.height * 0.24;
 				double y2 = boite.y + boite.height * 0.76;
