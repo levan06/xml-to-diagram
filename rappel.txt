@@ -14,3 +14,4 @@
 -redimensier quand pas pleine ecran
 -fair een sorte que les boutons de creation ne s affiche pas quand il y a pas de diagramme ouvert
 -faire en sorte que le final soit bien afficher dans le panel travail et panel propriete pour les attribut et les methode
+-soulignement dans panel propriete
