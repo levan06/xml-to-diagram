@@ -1,17 +1,11 @@
--gerer le cas ou la relation va sur la meme classe
--gerer le cas ou il y a plusieurs relations entre deux meme classe
 -rediger document utilisateur et programmeur
 -masquer une methode ou un attribut
--enregistrer modif dans xml
 -faire en sorte que les boutons soit actif
--exporter au PDF
 -possitionner automatiquement les classes
 -commenter le code 
 -reorganiser le code
 -gerer le soulignement des statique
--locale french
 -agrandir retrecir les classes
 -redimensier quand pas pleine ecran
--fair een sorte que les boutons de creation ne s affiche pas quand il y a pas de diagramme ouvert
--faire en sorte que le final soit bien afficher dans le panel travail et panel propriete pour les attribut et les methode
+-faire en sorte que les boutons de creation ne s affiche pas quand il y a pas de diagramme ouvert
 -soulignement dans panel propriete
