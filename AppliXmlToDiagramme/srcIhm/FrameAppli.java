@@ -193,12 +193,22 @@ public class FrameAppli extends JFrame
 		if (!estFichierXml(fichier))
 		{
 			reinitialiserSansXml("Le fichier sélectionné n'est pas un fichier XML.");
+			try
+			{
+				this.panelTop.CacherBoutons();
+			}
+			catch (Exception e){}
 			return;
 		}
 
 		if (!this.ctrl.chargerDiagramme(fichier))
 		{
 			reinitialiserSansXml("Erreur lors de la lecture du fichier XML");
+			try
+			{
+				this.panelTop.CacherBoutons();
+			}
+			catch (Exception e){}
 			return;
 		}
 
@@ -212,6 +222,8 @@ public class FrameAppli extends JFrame
 		PanelTravail nouveauPanel = new PanelTravail(this);
 		nouveauPanel.rafraichir();
 		this.changerPanel(nouveauPanel);
+
+		this.panelTop.AfficherBoutons();
 	}
 
 	/***
