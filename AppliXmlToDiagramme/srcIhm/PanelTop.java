@@ -105,7 +105,7 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnAjouterRelation)
 		{
-			this.frameMere.afficherPanelRelation();
+			this.frameMere.afficherRelation();
 		}
 		else if (source == btnSupprimerClasse)
 		{

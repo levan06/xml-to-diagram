@@ -34,4 +34,9 @@ public class ClasseUML implements ElementDiagramme
 
     public boolean isMethodesVisible()  { return this.methodesVisible;  }
     public boolean isAttributsVisible() { return this.attributsVisible; }
+
+	public boolean equals( ClasseUML classe )
+	{
+		return this.nom.equals(classe.nom);
+	}
 }

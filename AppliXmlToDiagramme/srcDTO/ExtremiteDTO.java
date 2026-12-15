@@ -1,3 +1,3 @@
 package AppliXmlToDiagramme.srcDTO;
 
-public record ExtremiteDTO(String nomClasse, String multiplicite, String role, boolean navigable) {}
+public record ExtremiteDTO(int indexClasse, String multiplicite, String role, boolean navigable) {}

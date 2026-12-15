@@ -62,11 +62,11 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		this.pnlcarte.add(this.lblTitre);
 		this.pnlcarte.add(this.lblAide);
-		add(this.pnlcarte);
+		this.add(this.pnlcarte);
 
-		addMouseListener(this);
-		addMouseMotionListener(this);
-		addMouseWheelListener(this);
+		this.addMouseListener(this);
+		this.addMouseMotionListener(this);
+		this.addMouseWheelListener(this);
 	}
 
 	@Override
@@ -75,6 +75,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		double xLogique, yLogique;
 		Rectangle boutonAttributs, boutonMethodes;
 		boolean visible;
+		int selectionPrecedente;
 		
 		if (this.frameMere.getCtrl().getNombreClasses() == 0)
 		{
@@ -112,6 +113,7 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			}
 		}
 
+		selectionPrecedente = this.classeSelectionnee;
 		this.classeSelectionnee = -1;
 		this.glisserVue = false;
 
@@ -124,19 +126,25 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				this.decalageSouris = new Point(
 					(int) Math.round(xLogique - rect.x),
 					(int) Math.round(yLogique - rect.y));
-				this.frameMere.afficherProprietes();
+				
 				break;
 			}
 		}
 
-		if (this.classeSelectionnee >= 0)
+		if ( e.isShiftDown() && selectionPrecedente >= 0 && this.classeSelectionnee >= 0 )
 		{
+			this.frameMere.afficherRelation( selectionPrecedente, this.classeSelectionnee );
+		}
+		else if (this.classeSelectionnee >= 0)
+		{
+			this.frameMere.afficherProprietes();
 			this.frameMere.setClasse(this.classeSelectionnee);
 		}
 		else
 		{
 			this.decalageSouris = null;
 			this.frameMere.cacherProprietes();
+			this.frameMere.cacherRelation();
 
 			JScrollPane sp = this.frameMere.getScrollPane();
 			if (sp != null)

@@ -69,8 +69,6 @@ public class FrameAppli extends JFrame
 
 		this.add(this.panelTop,       BorderLayout.NORTH);
 		this.add(this.scrollPanel,    BorderLayout.CENTER);
-		this.add(this.panelPropriete, BorderLayout.EAST);
-		this.add(this.panelRelation,  BorderLayout.EAST);
 		this.add(this.panelStructure, BorderLayout.WEST);
 		this.add(this.menuBarDown,    BorderLayout.SOUTH);
 
@@ -109,27 +107,39 @@ public class FrameAppli extends JFrame
 
 	public void afficherProprietes()
 	{
+		this.cacherRelation();
+		this.add(this.panelPropriete, BorderLayout.EAST);
 		this.panelPropriete.setVisible(true);
 	}
 
 	public void cacherProprietes()
 	{
 		this.panelPropriete.setVisible(false);
+		this.remove(this.panelPropriete);
+		this.revalidate();
+		this.repaint();
 	}
 
-	public void afficherPanelRelation()
+	public void afficherRelation()
 	{
+		this.cacherProprietes();
+		this.add(this.panelRelation, BorderLayout.EAST);
 		this.panelRelation.afficher();
 	}
-
-	public void cacherPanelRelation()
+	
+	public void afficherRelation( int source, int cible )
 	{
-		this.panelRelation.cacher();
+		this.cacherProprietes();
+		this.add(this.panelRelation, BorderLayout.EAST);
+		this.panelRelation.afficher( source, cible );
 	}
 
 	public void cacherRelation()
 	{
-		this.panelRelation.setVisible(false);
+		this.panelRelation.cacher();
+		this.remove(this.panelRelation);
+		this.revalidate();
+		this.repaint();
 	}
 
 	private boolean estFichierXml(File fichier)

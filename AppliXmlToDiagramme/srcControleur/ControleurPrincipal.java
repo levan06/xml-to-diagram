@@ -295,27 +295,40 @@ public class ControleurPrincipal
 	{
 		Extremite relSrc, relCib;
 		ClasseUML classeSrc, classeCib;
+		int indexClasseSrc, indexClasseCib;
+		String role;
 		Relation rel;
 
-		classeSrc = classeCib = null;
 
-		for ( ClasseUML classe : this.diagramme.getClasses() )
+		indexClasseSrc = dtoSource.indexClasse();
+		indexClasseCib = dtoCible .indexClasse();
+
+		if ( indexClasseSrc < 0 || indexClasseSrc >= this.getNombreClasses() )
 		{
-			if ( classe.getNom().equals(dtoSource.nomClasse()) )
-				classeSrc = classe;
-			
-			if ( classe.getNom().equals(dtoCible.nomClasse()) )
-				classeCib = classe;
+			System.out.println("Erreur Classe introuvable");
+			return;
 		}
 		
-		if ( classeSrc == null || classeCib == null )
-			System.out.println("Erreur classe introuvable"); //afficher une erreur : classe introuvable
+		classeSrc = this.diagramme.getClasses().get(indexClasseSrc);
+		classeCib = this.diagramme.getClasses().get(indexClasseCib);
 		
-		
-		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), dtoSource.role(), dtoSource.navigable() );
-		relCib = new Extremite( classeCib, dtoCible .multiplicite(), dtoCible .role(), dtoCible .navigable() );
+		if ( TypeRelation.values()[typeRel] == TypeRelation.ASSOCIATION )
+			role = dtoSource.role();
+		else
+			role = null;
+
+
+		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), role, dtoSource.navigable() );
+		relCib = new Extremite( classeCib, dtoCible .multiplicite(), role, dtoCible .navigable() );
+
 
 		rel = new Relation( relSrc, relCib, TypeRelation.values()[typeRel] );
+
+		if ( this.diagramme.getRelations().contains(rel) )
+		{
+			System.out.println("Erreur : Relation existante");
+			return;
+		}
 
 		this.diagramme.ajouterRelation(rel);
 	}
