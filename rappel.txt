@@ -6,3 +6,4 @@
 -agrandir retrecir les classes
 -redimensier quand pas pleine ecran
 -soulignement dans panel propriete
+-pouvoir modifier un attributs et des methode
