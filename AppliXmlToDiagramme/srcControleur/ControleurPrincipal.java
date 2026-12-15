@@ -65,6 +65,7 @@ public class ControleurPrincipal
 	public File enregistrerSous(Component parent)
 	{
 		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
+		
 		if (choix.showSaveDialog(parent) == JFileChooser.APPROVE_OPTION) {
 			return choix.getSelectedFile();
 		}
@@ -409,8 +410,7 @@ public class ControleurPrincipal
 	 * @param relationIndex l'indice de la relation.
 	 * @return l'indice de la classe source.
 	 */
-	public void addAttribut(int indexClasse, String nom, String type,
-	                        String visibiliteTexte, boolean estFinal)
+	public void addAttribut(int indexClasse, String nom, String type, String visibiliteTexte, boolean estFinal, boolean estStatic)
 	{
 		Visibilite visibilite;
 		switch (visibiliteTexte)
@@ -420,7 +420,7 @@ public class ControleurPrincipal
 			default: visibilite = Visibilite.PUBLIQUE; break;
 		}
 
-		Attribut attribut = new Attribut(nom, type, visibilite, false, true, estFinal);
+		Attribut attribut = new Attribut(nom, type, visibilite, estStatic, true, estFinal);
 		ClasseUML classe = this.classe(indexClasse);
 		classe.getAttributs().add(attribut);
 		if (this.lecteurXML != null && !this.lecteurXML.addAttribut(classe.getNom(), attribut))

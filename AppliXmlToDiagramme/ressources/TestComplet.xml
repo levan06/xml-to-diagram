@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme>
-  <classe nom="Personne" x="79" y="43" visibilite="public">
+  <classe nom="Personne" x="129" y="98" visibilite="public">
     <stereotype nom="entity" />
     <stereotype nom="serializable" />
     <propriete nom="abstract" />
@@ -117,4 +117,5 @@
   <relation type="heritage" source="AfficherClasse" cible="Swing" />
   <relation type="implementation" source="AfficherClasse" cible="ActionListener" />
   <relation type="association" source="Personne" cible="Personne" multipliciteSource="1" multipliciteCible="1..*" />
+  <classe nom="Bonjour" x="381" y="406" />
 </diagramme>
