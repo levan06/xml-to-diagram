@@ -46,6 +46,8 @@ public class PanelPropriete extends JPanel implements ActionListener
 	private JTextField txtNomMethode;
 	private JLabel     lblFinalMethode;
 	private JCheckBox  chkFinalMethode;
+	private JLabel     lblStaticMethode;
+	private JCheckBox  chkStaticMethode;
 
 	private JPanel     pnlCreationMethode;
 	private JPanel     pnlParametres;
@@ -138,6 +140,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.lblAttributs          = new JLabel("Attributs");
 		this.lblNomMethode         = new JLabel("Nom :       ");
 		this.lblFinalMethode       = new JLabel("Final :");
+		this.lblStaticMethode      = new JLabel("Static");
 		this.lblVisibiliteMethode  = new JLabel("Visibilité :");
 		this.lblStereoMethode      = new JLabel("Stéréotypes :");
 		this.lblParametres         = new JLabel("Paramètres ( séparés par des virgules ) : ");
@@ -165,6 +168,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.cbVisibiliteMethode  = new JComboBox<>(options);
 		
 		this.chkFinalMethode = new JCheckBox("");
+		this.chkStaticMethode = new JCheckBox("");
 		
 		this.modeleAttributs = new DefaultListModel<>();
 		this.modeleMethodes = new DefaultListModel<>();
@@ -207,6 +211,8 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlNomFinalStaticMethode.add(this.txtNomMethode);
 		this.pnlNomFinalStaticMethode.add(this.lblFinalMethode);
 		this.pnlNomFinalStaticMethode.add(this.chkFinalMethode);
+		this.pnlNomFinalStaticMethode.add(this.lblStaticMethode);
+		this.pnlNomFinalStaticMethode.add(this.chkStaticMethode);
 
 		this.pnlParametres.add(this.lblParametres);
 		this.pnlParametres.add(this.txtParametres);
@@ -316,6 +322,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String stereo     = this.txtStereoMethode.getText().trim();
 			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
 			boolean estFinal  = this.chkFinalMethode.isSelected();
+			boolean estStatic = this.chkStaticMethode.isSelected();
 
 			if (!nom.isEmpty())
 			{
@@ -323,7 +330,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 				try
 				{
 					this.frameMere.getCtrl().addMethode(
-						indexClasse, nom, type, visibilite, parametres, stereo
+						 indexClasse, nom, type, visibilite, parametres, estFinal, estStatic
 					);
 				}
 				catch (IllegalArgumentException erreur)

@@ -8,8 +8,8 @@ import AppliXmlToDiagramme.srcMetier.Membre;
 import AppliXmlToDiagramme.srcMetier.Parametre;
 import AppliXmlToDiagramme.srcMetier.Stereotype;
 import AppliXmlToDiagramme.srcMetier.Visibilite;
-import AppliXmlToDiagramme.srcXML.LecteurXML;
 import AppliXmlToDiagramme.srcService.ExportPDF;
+import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.io.File;
@@ -507,7 +507,7 @@ public class ControleurPrincipal
 	 * @param texteParametres le texte représentant les paramètres de la méthode.
 	 */
 	public void addMethode(int indexClasse, String nom, String type, String visibiliteTexte,
-	                       String texteParametres, String stereotypes)
+	                       String texteParametres, boolean estFinal, boolean estStatic)
 	{
 		Visibilite visibilite;
 		switch (visibiliteTexte)
@@ -517,8 +517,7 @@ public class ControleurPrincipal
 			default: visibilite = Visibilite.PUBLIQUE; break;
 		}
 
-		Methode methode = new Methode(nom, type, visibilite, false, true, false, (Parametre) null);
-		ajouterStereotypes(methode, stereotypes);
+		Methode methode = new Methode(nom, type, visibilite, estFinal, true, estStatic, (Parametre) null);
 		if (texteParametres != null && !texteParametres.trim().isEmpty())
 		{
 			// Chaque paramètre doit respecter le format « nom : type ».
