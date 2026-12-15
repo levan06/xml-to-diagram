@@ -1,5 +1,9 @@
 package AppliXmlToDiagramme.srcMetier;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 /* 
 SAE 3.01 | Développement d'une application
 * @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
@@ -14,6 +18,7 @@ public abstract class Membre implements ElementDiagramme
 	Visibilite visibilite;
 	boolean statique;
 	boolean affiche;
+	private final List<String> stereotypes = new ArrayList<>();
 
 	public Membre(String nom, String type, Visibilite visi, boolean statique, boolean affiche)
 	{
@@ -31,6 +36,7 @@ public abstract class Membre implements ElementDiagramme
     public Visibilite getVisibilite() { return this.visibilite; }
 	public boolean    isStatique   () { return this.statique;   }
 	public boolean    isAffiche    () { return this.affiche;    }
+	public List<String> getStereotypes() { return Collections.unmodifiableList(this.stereotypes); }
 
 	
 	public void setNom       (String nom)      { this.nom = nom;         }
@@ -38,6 +44,14 @@ public abstract class Membre implements ElementDiagramme
 	public void setVisibilite(Visibilite visi) { this.visibilite = visi; }
 	public void setStatique  (boolean stq)     { this.statique = stq;    }
 	public void setAffiche   (boolean afch)    { this.affiche = afch;    }
+
+	public void ajouterStereotype(String stereotype)
+	{
+		if (stereotype != null && !stereotype.trim().isEmpty())
+		{
+			this.stereotypes.add(stereotype.trim());
+		}
+	}
 
 
 }

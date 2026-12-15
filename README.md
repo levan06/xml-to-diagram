@@ -26,6 +26,7 @@ Une autre capture montre une classe sélectionnée et le panneau de propriétés
 
 - Ouverture et lecture d’un diagramme UML depuis un fichier XML.
 - Affichage graphique des classes, attributs, méthodes et relations.
+- Affichage des stéréotypes d’attributs et de méthodes dans le diagramme.
 - Navigation dans l’arborescence du diagramme et consultation des propriétés d’une classe.
 - Déplacement des classes et navigation dans la zone de travail (zoom et défilement).
 - Enregistrement du diagramme dans un fichier XML.

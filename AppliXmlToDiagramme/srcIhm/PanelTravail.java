@@ -334,12 +334,12 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			largeur = Math.max(largeur, mesures.stringWidth("«" + stereotype + "»") + 20);
 		}
 		for (String attribut : this.frameMere.getCtrl().isAttributsVisible(index)
-			? this.frameMere.getCtrl().getAttributsClasse(index) : java.util.Collections.<String>emptyList())
+			? this.frameMere.getCtrl().getAttributsDiagramme(index) : java.util.Collections.<String>emptyList())
 		{
 			largeur = Math.max(largeur, mesures.stringWidth(attribut) + 20);
 		}
 		for (String methode : this.frameMere.getCtrl().isMethodesVisible(index)
-			? this.frameMere.getCtrl().getMethodesClasse(index) : java.util.Collections.<String>emptyList())
+			? this.frameMere.getCtrl().getMethodesDiagramme(index) : java.util.Collections.<String>emptyList())
 		{
 			largeur = Math.max(largeur, mesures.stringWidth(methode) + 20);
 		}
@@ -451,9 +451,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 			String stereotype = this.frameMere.getCtrl().getStereotypeClasse(i);
 			Rectangle boite = this.boitesClasses.get(i);
 			java.util.List<String> attributs = this.frameMere.getCtrl().isAttributsVisible(i)
-				? this.frameMere.getCtrl().getAttributsClasse(i) : java.util.Collections.<String>emptyList();
+				? this.frameMere.getCtrl().getAttributsDiagramme(i) : java.util.Collections.<String>emptyList();
 			java.util.List<String> methodes = this.frameMere.getCtrl().isMethodesVisible(i)
-				? this.frameMere.getCtrl().getMethodesClasse(i) : java.util.Collections.<String>emptyList();
+				? this.frameMere.getCtrl().getMethodesDiagramme(i) : java.util.Collections.<String>emptyList();
 
 			g2.setColor(Color.WHITE);
 			g2.fillRect(boite.x, boite.y, boite.width, boite.height);
@@ -510,7 +510,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				g2.drawString(attribut, boite.x + 10, y);
 				if (this.frameMere.getCtrl().isAttributStatiqueClasse(i, indexAttribut))
 				{
-					int largeurAttribut = g2.getFontMetrics().stringWidth(attribut);
+					String attributSansStereotype = this.frameMere.getCtrl()
+						.getAttributsClasse(i).get(indexAttribut);
+					int largeurAttribut = g2.getFontMetrics().stringWidth(attributSansStereotype);
 					g2.drawLine(xAttribut, y + 3, xAttribut + largeurAttribut, y + 3);
 				}
 				y += 22;

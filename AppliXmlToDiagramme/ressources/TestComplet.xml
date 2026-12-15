@@ -12,6 +12,9 @@
     <attribut nom="nom" type="String" visibilite="private" statique="false" />
     <attribut nom="age" type="int" visibilite="private" statique="false" />
     <attribut nom="test" type="String" visibilite="+" statique="false" />
+    <attribut nom="sdfd" type="String" visibilite="+">
+      <stereotype nom="id" />
+    </attribut>
     <methode nom="parler" visibilite="public">
       <parametre nom="message" type="String" />
     </methode>
@@ -22,7 +25,7 @@
       <propriete nom="abstract" />
     </methode>
   </classe>
-  <classe nom="Etudiant" x="600" y="100" visibilite="public">
+  <classe nom="Etudiant" x="582" y="137" visibilite="public">
     <stereotype nom="entity" />
     <propriete nom="feuille" />
     <attribut nom="numeroEtudiant" type="int" visibilite="private" statique="false">
@@ -117,5 +120,4 @@
   <relation type="heritage" source="AfficherClasse" cible="Swing" />
   <relation type="implementation" source="AfficherClasse" cible="ActionListener" />
   <relation type="association" source="Personne" cible="Personne" multipliciteSource="1" multipliciteCible="1..*" />
-  <classe nom="Bonjour" x="381" y="406" />
 </diagramme>

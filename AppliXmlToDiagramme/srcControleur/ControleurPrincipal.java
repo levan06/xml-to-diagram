@@ -4,6 +4,7 @@ import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
 import AppliXmlToDiagramme.srcMetier.Methode;
+import AppliXmlToDiagramme.srcMetier.Membre;
 import AppliXmlToDiagramme.srcMetier.Parametre;
 import AppliXmlToDiagramme.srcMetier.Stereotype;
 import AppliXmlToDiagramme.srcMetier.Visibilite;
@@ -245,6 +246,11 @@ public class ControleurPrincipal
 		return attributs;
 	}
 
+	public List<String> getAttributsDiagramme(int index)
+	{
+		return formaterMembresPourDiagramme(this.classe(index).getAttributs());
+	}
+
 	/** Indique si un attribut d'une classe est statique. */
 	public boolean isAttributStatiqueClasse(int indexClasse, int indexAttribut)
 	{
@@ -264,6 +270,35 @@ public class ControleurPrincipal
 			methodes.add(methode.toString());
 		}
 		return methodes;
+	}
+
+	public List<String> getMethodesDiagramme(int index)
+	{
+		return formaterMembresPourDiagramme(this.classe(index).getMethodes());
+	}
+
+	private List<String> formaterMembresPourDiagramme(List<? extends Membre> membres)
+	{
+		List<String> lignes = new ArrayList<>();
+		for (Membre membre : membres)
+		{
+			StringBuilder ligne = new StringBuilder(membre.toString());
+			if (!membre.getStereotypes().isEmpty())
+			{
+				ligne.append(" «");
+				for (int i = 0; i < membre.getStereotypes().size(); i++)
+				{
+					if (i > 0)
+					{
+						ligne.append(", ");
+					}
+					ligne.append(membre.getStereotypes().get(i));
+				}
+				ligne.append('»');
+			}
+			lignes.add(ligne.toString());
+		}
+		return lignes;
 	}
 
 	/** 
@@ -420,7 +455,8 @@ public class ControleurPrincipal
 	 * @param relationIndex l'indice de la relation.
 	 * @return l'indice de la classe source.
 	 */
-	public void addAttribut(int indexClasse, String nom, String type, String visibiliteTexte, boolean estFinal, boolean estStatic)
+	public void addAttribut(int indexClasse, String nom, String type, String visibiliteTexte,
+		boolean estFinal, boolean estStatic, String stereotypes)
 	{
 		Visibilite visibilite;
 		switch (visibiliteTexte)
@@ -431,6 +467,7 @@ public class ControleurPrincipal
 		}
 
 		Attribut attribut = new Attribut(nom, type, visibilite, estStatic, true, estFinal);
+		ajouterStereotypes(attribut, stereotypes);
 		ClasseUML classe = this.classe(indexClasse);
 		classe.getAttributs().add(attribut);
 		if (this.lecteurXML != null && !this.lecteurXML.addAttribut(classe.getNom(), attribut))
@@ -496,12 +533,26 @@ public class ControleurPrincipal
 				methode.getParametres().add(new Parametre(morceaux[0].trim(), morceaux[1].trim()));
 			}
 		}
+
 		ClasseUML classe = this.classe(indexClasse);
 		classe.getMethodes().add(methode);
 		if (this.lecteurXML != null && !this.lecteurXML.addMethode(classe.getNom(), methode))
 		{
 			classe.getMethodes().remove(methode);
 			throw new IllegalStateException("Impossible d'enregistrer la méthode dans le fichier XML.");
+		}
+	}
+
+	private void ajouterStereotypes(Membre membre, String stereotypes)
+	{
+		if (stereotypes == null || stereotypes.trim().isEmpty())
+		{
+			return;
+		}
+
+		for (String stereotype : stereotypes.split(","))
+		{
+			membre.ajouterStereotype(stereotype);
 		}
 	}
 

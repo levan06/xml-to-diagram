@@ -294,7 +294,8 @@ public class PanelPropriete extends JPanel implements ActionListener
 				int indexClasse = this.frameMere.getClasseSelectionnee();
 				try
 				{
-					this.frameMere.getCtrl().addAttribut( indexClasse, nom, type, visibiliteTexte, estFinal, estStatic );
+					this.frameMere.getCtrl().addAttribut(
+						indexClasse, nom, type, visibiliteTexte, estFinal, estStatic, stereo);
 				}
 				catch (IllegalStateException erreur)
 				{

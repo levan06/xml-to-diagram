@@ -173,11 +173,16 @@ public class LecteurXML {
 				// Boucle sur les attribut de la classe
 				for (Element element : elementClasse.getChildren("attribut"))
 				{
-					classe.getAttributs().add(new Attribut(element.getAttributeValue("nom"),
+					Attribut attribut = new Attribut(element.getAttributeValue("nom"),
 													   element.getAttributeValue("type"),
 										   visibilite(element.getAttributeValue("visibilite")),
 										   Boolean.parseBoolean(element.getAttributeValue("statique")),
-										   true, false));
+										   true, false);
+					for (Element elementStereotype : element.getChildren("stereotype"))
+					{
+						attribut.ajouterStereotype(elementStereotype.getAttributeValue("nom"));
+					}
+					classe.getAttributs().add(attribut);
 				}
 
 				// Boucle sur les methodes de la classe
@@ -186,6 +191,11 @@ public class LecteurXML {
 					Methode methode = new Methode( element.getAttributeValue("nom"),
 											       valeur(element.getAttributeValue("retour"), "void"),
 												   valeur(element.getAttributeValue("visibilite"), ""));
+
+					for (Element elementStereotype : element.getChildren("stereotype"))
+					{
+						methode.ajouterStereotype(elementStereotype.getAttributeValue("nom"));
+					}
 
 					// Boucle sur les parametres de la methode
 					for (Element param : element.getChildren("parametre"))
@@ -301,6 +311,12 @@ public class LecteurXML {
 			element.setAttribute("nom", attribut.getNom());
 			element.setAttribute("type", attribut.getType());
 			element.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+			for (String stereotype : attribut.getStereotypes())
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", stereotype);
+				element.addContent(elementStereotype);
+			}
 			List<Element> methodes = classe.getChildren("methode");
 			if (methodes.isEmpty()) classe.addContent(element);
 			else classe.addContent(classe.indexOf(methodes.get(0)), element);
@@ -411,6 +427,12 @@ public class LecteurXML {
 			element.setAttribute("nom", methode.getNom());
 			element.setAttribute("retour", methode.getType());
 			element.setAttribute("visibilite", symbole(methode.getVisibilite()));
+			for (String stereotype : methode.getStereotypes())
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", stereotype);
+				element.addContent(elementStereotype);
+			}
 			for (Parametre parametre : methode.getParametres())
 			{
 				Element elementParametre = new Element("parametre");
