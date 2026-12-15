@@ -13,6 +13,7 @@ import java.io.FileOutputStream;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ArrayList;
 import AppliXmlToDiagramme.srcMetier.Attribut;
 import AppliXmlToDiagramme.srcMetier.ClasseUML;
 import AppliXmlToDiagramme.srcMetier.Diagramme;
@@ -24,6 +25,13 @@ import AppliXmlToDiagramme.srcMetier.TypeRelation;
 import AppliXmlToDiagramme.srcMetier.Visibilite;
 import AppliXmlToDiagramme.srcMetier.Extremite;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
+/** Lit un diagramme XML, le convertit en modèle et écrit les modifications. */
 public class LecteurXML {
 
 	private File fichierXML;
@@ -38,7 +46,7 @@ public class LecteurXML {
 	
 		String sRet = "";
 
-		// Création du lecteur XML
+		// Cette méthode produit un résumé texte ; lireDiagramme construit le modèle UML.
 		SAXBuilder saxBuilder = new SAXBuilder();
 
 		// Chemin du fichier XML depuis la racine du projet
@@ -137,7 +145,7 @@ public class LecteurXML {
 			Element racine = this.document.getRootElement();
 			Diagramme diagramme = new Diagramme(fichierXML);
 
-			// Hashmap : nom de la calsse => ClasseUML
+			// L'index par nom permet de relier ensuite les extrémités aux objets classe.
 			Map<String, ClasseUML> classes = new HashMap<>();
 
 			// Boucke sur les elements de la racine (classes)
@@ -165,9 +173,16 @@ public class LecteurXML {
 				// Boucle sur les attribut de la classe
 				for (Element element : elementClasse.getChildren("attribut"))
 				{
-					classe.getAttributs().add(new Attribut(element.getAttributeValue("nom"), 
-														   element.getAttributeValue("type"),
-										   visibilite(element.getAttributeValue("visibilite"))));
+					Attribut attribut = new Attribut(element.getAttributeValue("nom"),
+													   element.getAttributeValue("type"),
+										   visibilite(element.getAttributeValue("visibilite")),
+										   Boolean.parseBoolean(element.getAttributeValue("statique")),
+										   true, false);
+					for (Element elementStereotype : element.getChildren("stereotype"))
+					{
+						attribut.ajouterStereotype(elementStereotype.getAttributeValue("nom"));
+					}
+					classe.getAttributs().add(attribut);
 				}
 
 				// Boucle sur les methodes de la classe
@@ -176,6 +191,11 @@ public class LecteurXML {
 					Methode methode = new Methode( element.getAttributeValue("nom"),
 											       valeur(element.getAttributeValue("retour"), "void"),
 												   valeur(element.getAttributeValue("visibilite"), ""));
+
+					for (Element elementStereotype : element.getChildren("stereotype"))
+					{
+						methode.ajouterStereotype(elementStereotype.getAttributeValue("nom"));
+					}
 
 					// Boucle sur les parametres de la methode
 					for (Element param : element.getChildren("parametre"))
@@ -205,8 +225,10 @@ public class LecteurXML {
 					if (classes.containsKey(source) && classes.containsKey(cible))
 					{
 						diagramme.ajouterRelation(new Relation(
-							new Extremite(classes.get(source), valeur(element.getAttributeValue("multipliciteSource"), "1"), "", false),
-							new Extremite(classes.get(cible), valeur(element.getAttributeValue("multipliciteCible"), "1"), "", false),
+							new Extremite(classes.get(source), valeur(element.getAttributeValue("multipliciteSource"), "1"),
+								valeur(element.getAttributeValue("roleSource"), ""), false),
+							new Extremite(classes.get(cible), valeur(element.getAttributeValue("multipliciteCible"), "1"),
+								valeur(element.getAttributeValue("roleCible"), ""), false),
 							TypeRelation.valueOf(element.getAttributeValue("type").toUpperCase())
 						));
 					}
@@ -220,21 +242,40 @@ public class LecteurXML {
 		}
 	}
 
+	/**
+	 * @param valeur la valeur à convertir en entier.
+	 * @return l'entier correspondant, ou 0 si la valeur est absente ou
+	 */
 	private int entier(String valeur) 
 	{
+		// Une coordonnée absente ou invalide correspond à la position initiale (0).
 		try { return Integer.parseInt(valeur); } catch (NumberFormatException e) { return 0; }
 	}
 
+	/**
+	 * @param valeur la valeur à convertir.
+	 * @param defaut la valeur par défaut.
+	 * @return la valeur convertie, ou la valeur par défaut si celle-ci est absente.
+	 */
 	private String valeur(String valeur, String defaut) { return valeur == null ? defaut : valeur; }
 
+	/**
+	 * @param texte le texte à convertir en visibilité.
+	 * @return la visibilité correspondante, ou la visibilité publique si le texte est inconnu.
+	 */
 	private Visibilite visibilite(String texte)
 	{
+		// Les symboles UML sont conservés dans le XML ; les valeurs inconnues sont publiques.
 		if ("-".equals(texte)) return Visibilite.PRIVEE;
 		if ("#".equals(texte)) return Visibilite.PROTEGEE;
 		if ("~".equals(texte)) return Visibilite.PAQUETAGE;
 		return Visibilite.PUBLIQUE;
 	}
 
+	/**
+	 * @param texte le texte à convertir en stéréotype.
+	 * @return le stéréotype correspondant, ou null si le texte est inconnu.
+	 */
 	private Stereotype stereotype(String texte)
 	{
 		if (texte == null) return null;
@@ -253,7 +294,11 @@ public class LecteurXML {
 		}
 	}
 
-	/** Ajoute un attribut XML à la classe désignée. */
+	/**
+	 * @param nomClasse le nom de la classe à laquelle ajouter l'attribut.
+	 * @param attribut l'attribut à ajouter.
+	 * @return true si l'attribut a été ajouté avec succès, false sinon.
+	 */
 	public boolean addAttribut(String nomClasse, Attribut attribut)
 	{
 		try
@@ -266,6 +311,12 @@ public class LecteurXML {
 			element.setAttribute("nom", attribut.getNom());
 			element.setAttribute("type", attribut.getType());
 			element.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+			for (String stereotype : attribut.getStereotypes())
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", stereotype);
+				element.addContent(elementStereotype);
+			}
 			List<Element> methodes = classe.getChildren("methode");
 			if (methodes.isEmpty()) classe.addContent(element);
 			else classe.addContent(classe.indexOf(methodes.get(0)), element);
@@ -274,7 +325,76 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
-	/** Supprime l'attribut d'indice donné dans la classe désignée. */
+	/**
+	 * @param classe la classe à ajouter.
+	 * @return true si la classe a été ajoutée avec succès, false sinon.
+	 */
+	public boolean addClasse(ClasseUML classe)
+	{
+		try
+		{
+			Document document = documentCourant();
+			if (classe == null) return false;
+
+			Element element = new Element("classe");
+			element.setAttribute("nom", classe.getNom());
+			element.setAttribute("x", String.valueOf(classe.getX()));
+			element.setAttribute("y", String.valueOf(classe.getY()));
+
+			if (classe.getStereotype() != null)
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", classe.getStereotype().getLibelle());
+				element.addContent(elementStereotype);
+			}
+
+			if (!classe.getAttributs().isEmpty())
+			{
+				for (Attribut attribut : classe.getAttributs())
+				{
+					Element elementAttribut = new Element("attribut");
+					elementAttribut.setAttribute("nom", attribut.getNom());
+					elementAttribut.setAttribute("type", attribut.getType());
+					elementAttribut.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+					element.addContent(elementAttribut);
+				}
+			}
+
+			if (!classe.getMethodes().isEmpty())
+			{
+				for (Methode methode : classe.getMethodes())
+				{
+					Element elementMethode = new Element("methode");
+					elementMethode.setAttribute("nom", methode.getNom());
+					elementMethode.setAttribute("retour", methode.getType());
+					elementMethode.setAttribute("visibilite", symbole(methode.getVisibilite()));
+
+					if (!methode.getParametres().isEmpty())
+					{
+						for (Parametre parametre : methode.getParametres())
+						{
+							Element elementParametre = new Element("parametre");
+							elementParametre.setAttribute("nom", parametre.getNom());
+							elementParametre.setAttribute("type", parametre.getType());
+							elementMethode.addContent(elementParametre);
+						}
+					}
+
+					element.addContent(elementMethode);
+				}
+			}
+
+			document.getRootElement().addContent(element);
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	/**
+	 * @param nomClasse le nom de la classe à laquelle supprimer l'attribut.
+	 * @param indexAttribut l'indice de l'attribut à supprimer.
+	 * @return true si l'attribut a été supprimé avec succès, false sinon.
+	 */
 	public boolean supprimerAttribut(String nomClasse, int indexAttribut)
 	{
 		try
@@ -290,7 +410,11 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
-	/** Ajoute une méthode XML et ses paramètres à la classe désignée. */
+	/**
+	 * @param nomClasse le nom de la classe à laquelle ajouter la méthode.
+	 * @param methode la méthode à ajouter.
+	 * @return true si la méthode a été ajoutée avec succès, false sinon.
+	 */
 	public boolean addMethode(String nomClasse, Methode methode)
 	{
 		try
@@ -303,6 +427,12 @@ public class LecteurXML {
 			element.setAttribute("nom", methode.getNom());
 			element.setAttribute("retour", methode.getType());
 			element.setAttribute("visibilite", symbole(methode.getVisibilite()));
+			for (String stereotype : methode.getStereotypes())
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", stereotype);
+				element.addContent(elementStereotype);
+			}
 			for (Parametre parametre : methode.getParametres())
 			{
 				Element elementParametre = new Element("parametre");
@@ -316,7 +446,11 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
-	/** Supprime la méthode d'indice donné dans la classe désignée. */
+	/**
+	 * @param nomClasse le nom de la classe à laquelle supprimer la méthode.
+	 * @param indexMethode l'indice de la méthode à supprimer.
+	 * @return true si la méthode a été supprimée avec succès, false sinon.
+	 */
 	public boolean supprimerMethode(String nomClasse, int indexMethode)
 	{
 		try
@@ -332,6 +466,11 @@ public class LecteurXML {
 		catch (JDOMException | IOException e) { return false; }
 	}
 
+	/**
+	 * @param document le document XML.
+	 * @param nomClasse le nom de la classe à trouver.
+	 * @return l'élément XML correspondant à la classe, ou null si elle n'existe pas.
+	 */
 	private Element trouverClasse(Document document, String nomClasse)
 	{
 		for (Element classe : document.getRootElement().getChildren("classe"))
@@ -347,6 +486,10 @@ public class LecteurXML {
 		return this.document;
 	}
 
+	/**
+	 * @param document le document XML à écrire.
+	 * @return true si le document a été écrit avec succès, false sinon.
+	 */
 	private boolean ecrire(Document document) throws IOException
 	{
 		// Les éditions restent en mémoire jusqu'au clic sur « Enregistrer ».
@@ -354,20 +497,38 @@ public class LecteurXML {
 		return true;
 	}
 
-	/** Écrit les changements en mémoire dans le fichier choisi. */
-	public boolean sauvegarder(File fichier, Diagramme diagramme)
+	/**
+	 * @param fichier le fichier dans lequel écrire les changements.
+	 * @param diagramme le diagramme à sauvegarder.
+	 * @param classesSupprimees la liste des indices des classes supprimées.
+	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
+	 */
+	public boolean sauvegarder(File fichier, Diagramme diagramme, ArrayList<String> classesSupprimees)
 	{
-		return ecrireVers(fichier, diagramme, true);
+		return ecrireVers(fichier, diagramme, true, classesSupprimees);
 	}
 
-	/** Enregistre une copie sans changer le fichier actuellement ouvert. */
-	public boolean sauvegarderSous(File fichier, Diagramme diagramme)
+	/**
+	 * @param fichier le fichier dans lequel écrire les changements.
+	 * @param diagramme le diagramme à sauvegarder.
+	 * @param classesSupprimees la liste des indices des classes supprimées.
+	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
+	 */
+	public boolean sauvegarderSous(File fichier, Diagramme diagramme , ArrayList<String> classesSupprimees)
 	{
-		return ecrireVers(fichier, diagramme, false);
+		return ecrireVers(fichier, diagramme, false, classesSupprimees);
 	}
 
-	private boolean ecrireVers(File fichier, Diagramme diagramme, boolean remplacerFichierCourant)
+	/**
+	 * @param fichier le fichier dans lequel écrire les changements.
+	 * @param diagramme le diagramme à sauvegarder.
+	 * @param remplacerFichierCourant true si le fichier courant doit être remplacé, false sinon.
+	 * @param classesSupprimees la liste des indices des classes supprimées.
+	 * @return true si les changements ont été sauvegardés avec succès, false sinon.
+	 */
+	private boolean ecrireVers(File fichier, Diagramme diagramme, boolean remplacerFichierCourant, ArrayList<String> classesSupprimees)
 	{
+		// Les positions proviennent du modèle ; les autres données XML sont conservées.
 		if (this.document == null || fichier == null) return false;
 		for (ClasseUML classeModele : diagramme.getClasses())
 		{
@@ -377,7 +538,22 @@ public class LecteurXML {
 				classeXml.setAttribute("x", String.valueOf(classeModele.getX()));
 				classeXml.setAttribute("y", String.valueOf(classeModele.getY()));
 			}
+			if (classeXml == null)
+			{
+				this.addClasse(classeModele);
+			}
 		}
+
+		for (String nomClasse : classesSupprimees)
+		{
+			Element classeXml = trouverClasse(this.document, nomClasse);
+
+			if (classeXml != null)
+			{
+				this.document.getRootElement().removeContent(classeXml);
+			}
+		}
+
 		try (FileOutputStream sortie = new FileOutputStream(fichier))
 		{
 			new XMLOutputter(Format.getPrettyFormat()).output(this.document, sortie);
@@ -387,6 +563,10 @@ public class LecteurXML {
 		catch (IOException e) { return false; }
 	}
 
+	/**
+	 * @param visibilite la visibilité pour laquelle obtenir le symbole.
+	 * @return le symbole correspondant à la visibilité.
+	 */
 	private String symbole(Visibilite visibilite)
 	{
 		return String.valueOf(visibilite.getSymbole());

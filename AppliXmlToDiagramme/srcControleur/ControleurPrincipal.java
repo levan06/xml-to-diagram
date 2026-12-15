@@ -2,20 +2,33 @@ package AppliXmlToDiagramme.srcControleur;
 
 import AppliXmlToDiagramme.srcDTO.*;
 import AppliXmlToDiagramme.srcMetier.*;
+import AppliXmlToDiagramme.srcService.ExportPDF;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFileChooser;
 
-/** Coordonne les actions principales de l'application. */
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
+/** 
+ * Contrôleur principal de l'application.
+ */
 public class ControleurPrincipal
 {
 	private File fichierCourant;
 	private Diagramme diagramme;
+	private ExportPDF exportPDF;
 	private int classeSelectionnee = -1;
 	private LecteurXML lecteurXML;
+	private ArrayList<String> classesSupprimees;
 
 	public ControleurPrincipal()
 	{
@@ -24,41 +37,70 @@ public class ControleurPrincipal
 
 	public File getFichierCourant() { return fichierCourant; }
 
+	/** 
+	 * Ouvre un fichier XML.
+	 * @param parent le composant parent.
+	 * @return le fichier ouvert, ou null si l'opération est annulée.
+	 */
 	public File ouvrir(Component parent)
 	{
+		// Le sélecteur démarre dans le dossier contenant les exemples XML.
 		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
 
 		if (choix.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION)
 		{
 			fichierCourant = choix.getSelectedFile();
+			this.classesSupprimees = new ArrayList<>();
 			return fichierCourant;
 		}
 		return null;
 	}
 
+	/** 
+	 * Enregistre le diagramme dans un nouveau fichier.
+	 * @param parent le composant parent.
+	 * @return le fichier où le diagramme est enregistré, ou null si l'opération est annulée.
+	 */
 	public File enregistrerSous(Component parent)
 	{
 		JFileChooser choix = new JFileChooser(new File("./AppliXmlToDiagramme/ressources"));
+		
 		if (choix.showSaveDialog(parent) == JFileChooser.APPROVE_OPTION) {
 			return choix.getSelectedFile();
 		}
 		return null;
 	}
 
+	/** 
+	 * Enregistre le diagramme dans un fichier existant.
+	 * @param fichier le fichier où le diagramme est enregistré.
+	 * @return true si l'opération est réussie, false sinon.
+	 */
 	public boolean enregistrer(File fichier)
 	{
+		// Le lecteur conserve aussi le document XML chargé et sait le réécrire.
 		if (this.lecteurXML == null || this.diagramme == null || fichier == null) return false;
-		if (!this.lecteurXML.sauvegarder(fichier, this.diagramme)) return false;
+		if (!this.lecteurXML.sauvegarder(fichier, this.diagramme, this.classesSupprimees)) return false;
 		this.fichierCourant = fichier;
 		return true;
 	}
-
+	
+	/** 
+	 * Enregistre le diagramme dans un nouveau fichier.
+	 * @param fichier le fichier où le diagramme est enregistré.
+	 * @return true si l'opération est réussie, false sinon.
+	 */
 	public boolean enregistrerSous(File fichier)
 	{
 		return this.lecteurXML != null && this.diagramme != null && fichier != null
-			&& this.lecteurXML.sauvegarderSous(fichier, this.diagramme);
+			&& this.lecteurXML.sauvegarderSous(fichier, this.diagramme, this.classesSupprimees);
 	}
 	
+	/** 
+	 * Lit un fichier XML.
+	 * @param fichierXml le fichier XML à lire.
+	 * @return un tableau contenant le contenu lu et le nom du fichier.
+	 */
 	public String[] lireXml(File fichierXml)
 	{
 		LecteurXML lecteur = new LecteurXML(fichierXml);
@@ -68,9 +110,62 @@ public class ControleurPrincipal
 		return tab_rep;
 	}
 
+	/** 
+	 * Ajoute une classe au diagramme.
+	 * @param classe la classe à ajouter.
+	 */
 	public void ajouterClasse(ClasseUML classe)
 	{
 		this.diagramme.ajouterClasse(classe);
+	}
+
+	/** 
+	 * Crée une nouvelle classe.
+	 * @param nom le nom de la classe.
+	 * @param stereo le stéréotype de la classe.
+	 */
+	public void creerClasse(String nom, String stereo)
+	{
+		Stereotype stereotype = null;
+
+		if (stereo != null && !stereo.isBlank())
+		{
+			try
+			{
+				stereotype = Stereotype.valueOf(stereo.trim().toUpperCase());
+			}
+			catch (IllegalArgumentException e)
+			{
+				throw new IllegalArgumentException("Stéréotype invalide : " + stereo, e);
+			}
+		}
+
+		ClasseUML classe = new ClasseUML(nom);
+
+		if (stereotype != null)
+		{
+			classe.setStereotype(stereotype);
+		}
+		
+		classe.setPosition(10, 10);
+
+		this.ajouterClasse(classe);
+	}
+
+	public void suprrimerClasse()
+	{
+		if (this.classeSelectionnee >= 0 && this.classeSelectionnee < this.diagramme.getClasses().size())
+		{
+			this.classesSupprimees.add(this.classe(this.classeSelectionnee).getNom());
+			this.diagramme.supprimerClasse(this.classeSelectionnee);
+			this.classeSelectionnee = -1;
+		}
+	}
+
+	public boolean exporter(Component parent, Component composant, Dimension tailleReelle, double zoom)
+		throws IOException
+	{
+		return this.exportPDF.exporter(parent, composant, tailleReelle, zoom);
 	}
 
 	public int getNombreClasses()
@@ -78,32 +173,63 @@ public class ControleurPrincipal
 		return this.diagramme == null ? 0 : this.diagramme.getClasses().size();
 	}
 
+	/** 
+	 * Retourne le nom d'une classe.
+	 * @param index l'indice de la classe.
+	 * @return le nom de la classe.
+	 */
 	public String getNomClasse(int index)
 	{
 		return this.classe(index).getNom();
 	}
 
+	/** 
+	 * Retourne le stéréotype d'une classe.
+	 * @param index l'indice de la classe.
+	 * @return le stéréotype de la classe.
+	 */
 	public String getStereotypeClasse(int index)
 	{
 		Stereotype stereotype = this.classe(index).getStereotype();
 		return stereotype == null ? "" : stereotype.getLibelle();
 	}
 
+	/** 
+	 * Retourne la position X d'une classe.
+	 * @param index l'indice de la classe.
+	 * @return la position X de la classe.
+	 */
 	public int getXClasse(int index)
 	{
 		return this.classe(index).getX();
 	}
 
+	/** 
+	 * Retourne la position Y d'une classe.
+	 * @param index l'indice de la classe.
+	 * @return la position Y de la classe.
+	 */
 	public int getYClasse(int index)
 	{
 		return this.classe(index).getY();
 	}
 
+	/** 
+	 * Déplace une classe dans le diagramme.
+	 * @param index l'indice de la classe.
+	 * @param x la nouvelle abscisse de la classe.
+	 * @param y la nouvelle ordonnée de la classe.
+	 */
 	public void deplacerClasse(int index, int x, int y)
 	{
 		this.classe(index).setPosition(x, y);
 	}
 
+	/** 
+	 * Retourne les attributs d'une classe.
+	 * @param index l'indice de la classe.
+	 * @return une liste contenant les attributs de la classe.
+	 */
 	public List<String> getAttributsClasse(int index)
 	{
 		List<String> attributs = new ArrayList<>();
@@ -114,6 +240,22 @@ public class ControleurPrincipal
 		return attributs;
 	}
 
+	public List<String> getAttributsDiagramme(int index)
+	{
+		return formaterMembresPourDiagramme(this.classe(index).getAttributs());
+	}
+
+	/** Indique si un attribut d'une classe est statique. */
+	public boolean isAttributStatiqueClasse(int indexClasse, int indexAttribut)
+	{
+		return this.classe(indexClasse).getAttributs().get(indexAttribut).isStatic();
+	}
+
+	/** 
+	 * Retourne les méthodes d'une classe.
+	 * @param index l'indice de la classe.
+	 * @return une liste contenant les méthodes de la classe.
+	 */
 	public List<String> getMethodesClasse(int index)
 	{
 		List<String> methodes = new ArrayList<>();
@@ -124,6 +266,39 @@ public class ControleurPrincipal
 		return methodes;
 	}
 
+	public List<String> getMethodesDiagramme(int index)
+	{
+		return formaterMembresPourDiagramme(this.classe(index).getMethodes());
+	}
+
+	private List<String> formaterMembresPourDiagramme(List<? extends Membre> membres)
+	{
+		List<String> lignes = new ArrayList<>();
+		for (Membre membre : membres)
+		{
+			StringBuilder ligne = new StringBuilder(membre.toString());
+			if (!membre.getStereotypes().isEmpty())
+			{
+				ligne.append(" «");
+				for (int i = 0; i < membre.getStereotypes().size(); i++)
+				{
+					if (i > 0)
+					{
+						ligne.append(", ");
+					}
+					ligne.append(membre.getStereotypes().get(i));
+				}
+				ligne.append('»');
+			}
+			lignes.add(ligne.toString());
+		}
+		return lignes;
+	}
+
+	/** 
+	 * Sélectionne une classe dans le diagramme.
+	 * @param index l'indice de la classe.
+	 */
 	public void selectionnerClasse(int index)
 	{
 		this.classe(index);
@@ -140,35 +315,76 @@ public class ControleurPrincipal
 		return this.diagramme == null ? 0 : this.diagramme.getRelations().size();
 	}
 
+	/** 
+	 * Retourne l'indice de la classe source d'une relation.
+	 * @param relationIndex l'indice de la relation.
+	 * @return l'indice de la classe source.
+	 */
 	public int getIndexClasseSourceRelation(int relationIndex)
 	{
 		return this.diagramme.getClasses().indexOf(
 			this.diagramme.getRelations().get(relationIndex).getSource().getClasse());
 	}
 
+	/** 
+	 * Retourne l'indice de la classe cible d'une relation.
+	 * @param relationIndex l'indice de la relation.
+	 * @return l'indice de la classe cible.
+	 */
 	public int getIndexClasseCibleRelation(int relationIndex)
 	{
 		return this.diagramme.getClasses().indexOf(
 			this.diagramme.getRelations().get(relationIndex).getCible().getClasse());
 	}
 
+	/** 
+	 * Retourne le type d'une relation.
+	 * @param relationIndex l'indice de la relation.
+	 * @return le type de la relation.
+	 */
 	public String getTypeRelation(int relationIndex)
 	{
 		return this.diagramme.getRelations().get(relationIndex).getType().toString();
 	}
 
+	/** 
+	 * Retourne la multiplicité de la source d'une relation.
+	 * @param relationIndex l'indice de la relation.
+	 * @return la multiplicité de la source.
+	 */
 	public String getMultipliciteSourceRelation(int relationIndex)
 	{
 		return this.diagramme.getRelations().get(relationIndex).getSource().getMultiplicite();
 	}
 
+	/** 
+	 * Retourne la multiplicité de la cible d'une relation.
+	 * @param relationIndex l'indice de la relation.
+	 * @return la multiplicité de la cible.
+	 */
 	public String getMultipliciteCibleRelation(int relationIndex)
 	{
 		return this.diagramme.getRelations().get(relationIndex).getCible().getMultiplicite();
 	}
 
+	/**
+	 * Retourne une classe du diagramme.
+	 * @param index l'indice de la classe.
+	 * @return la classe correspondante.
+	 */
+	public String getRoleSourceRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getSource().getRole();
+	}
+
+	public String getRoleCibleRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getCible().getRole();
+	}
+
 	private ClasseUML classe(int index)
 	{
+		// Centralise la validation des indices avant tout accès au modèle.
 		if (this.diagramme == null || index < 0 || index >= this.diagramme.getClasses().size())
 		{
 			throw new IllegalArgumentException("Indice de classe invalide : " + index);
@@ -176,8 +392,14 @@ public class ControleurPrincipal
 		return this.diagramme.getClasses().get(index);
 	}
 
+	/**
+	 * Charge un diagramme à partir d'un fichier.
+	 * @param fichier le fichier contenant le diagramme.
+	 * @return true si le diagramme a été chargé avec succès, false sinon.
+	 */
 	public boolean chargerDiagramme(File fichier)
 	{
+		// Ne remplace le diagramme courant que si le nouveau fichier a été lu.
 		LecteurXML lecteur = new LecteurXML(fichier);
 		Diagramme diagrammeCharge = lecteur.lireDiagramme();
 		if (diagrammeCharge == null) return false;
@@ -191,20 +413,44 @@ public class ControleurPrincipal
 
 	public void reinitialiserDiagramme()
 	{
-		// Remet le diagramme courant à null ou vide selon la structure de ControleurPrincipal
+		// Supprime le modèle et le lecteur pour qu'aucune donnée de l'ancien fichier ne subsiste.
 		this.diagramme = null;
 		this.lecteurXML = null;
 		this.classeSelectionnee = -1;
 	}
 
+	/** 
+	 * Retourne si les méthodes d'une classe sont visibles.
+	 * @param index l'indice de la classe.
+	 * @return true si les méthodes sont visibles, false sinon.
+	 */
 	public boolean isMethodesVisible(int index) { return this.classe(index).isMethodesVisible(); }
+	/** 
+	 * Retourne si les attributs d'une classe sont visibles.
+	 * @param index l'indice de la classe.
+	 * @return true si les attributs sont visibles, false sinon.
+	 */
 	public boolean isAttributsVisible(int index) { return this.classe(index).isAttributsVisible(); }
+	/** 
+	 * Définit si les méthodes d'une classe sont visibles.
+	 * @param index l'indice de la classe.
+	 * @param visible true si les méthodes doivent être visibles, false sinon.
+	 */
 	public void setMethodesVisible(int index, boolean visible) { this.classe(index).setMethodesVisible(visible); }
+	/** 
+	 * Définit si les attributs d'une classe sont visibles.
+	 * @param index l'indice de la classe.
+	 * @param visible true si les attributs doivent être visibles, false sinon.
+	 */
 	public void setAttributsVisible(int index, boolean visible) { this.classe(index).setAttributsVisible(visible); }
 
-
-	public void addAttribut(int indexClasse, String nom, String type,
-	                        String visibiliteTexte, boolean estFinal)
+	/** 
+	 * Retourne l'indice de la classe source d'une relation.
+	 * @param relationIndex l'indice de la relation.
+	 * @return l'indice de la classe source.
+	 */
+	public void addAttribut(int indexClasse, String nom, String type, String visibiliteTexte,
+		boolean estFinal, boolean estStatic, String stereotypes)
 	{
 		Visibilite visibilite;
 		switch (visibiliteTexte)
@@ -214,7 +460,8 @@ public class ControleurPrincipal
 			default: visibilite = Visibilite.PUBLIQUE; break;
 		}
 
-		Attribut attribut = new Attribut(nom, type, visibilite, false, true, estFinal);
+		Attribut attribut = new Attribut(nom, type, visibilite, estStatic, true, estFinal);
+		ajouterStereotypes(attribut, stereotypes);
 		ClasseUML classe = this.classe(indexClasse);
 		classe.getAttributs().add(attribut);
 		if (this.lecteurXML != null && !this.lecteurXML.addAttribut(classe.getNom(), attribut))
@@ -224,6 +471,11 @@ public class ControleurPrincipal
 		}
 	}
 
+	/** 
+	 * Supprime un attribut d'une classe.
+	 * @param indexClasse l'indice de la classe.
+	 * @param indexAttribut l'indice de l'attribut à supprimer.
+	 */
 	public void supprimerAttribut(int indexClasse, int indexAttribut)
 	{
 		List<Attribut> attributs = this.classe(indexClasse).getAttributs();
@@ -240,8 +492,16 @@ public class ControleurPrincipal
 		}
 	}
 
+	/** 
+	 * Ajoute une méthode à une classe.
+	 * @param indexClasse l'indice de la classe.
+	 * @param nom le nom de la méthode.
+	 * @param type le type de retour de la méthode.
+	 * @param visibiliteTexte le texte représentant la visibilité de la méthode.
+	 * @param texteParametres le texte représentant les paramètres de la méthode.
+	 */
 	public void addMethode(int indexClasse, String nom, String type, String visibiliteTexte,
-	                       String texteParametres)
+	                       String texteParametres, boolean estFinal, boolean estStatic)
 	{
 		Visibilite visibilite;
 		switch (visibiliteTexte)
@@ -251,9 +511,10 @@ public class ControleurPrincipal
 			default: visibilite = Visibilite.PUBLIQUE; break;
 		}
 
-		Methode methode = new Methode(nom, type, visibilite, false, true, false, (Parametre) null);
+		Methode methode = new Methode(nom, type, visibilite, estFinal, true, estStatic, (Parametre) null);
 		if (texteParametres != null && !texteParametres.trim().isEmpty())
 		{
+			// Chaque paramètre doit respecter le format « nom : type ».
 			for (String texteParametre : texteParametres.split(","))
 			{
 				String[] morceaux = texteParametre.trim().split(":", 2);
@@ -266,6 +527,7 @@ public class ControleurPrincipal
 				methode.getParametres().add(new Parametre(morceaux[0].trim(), morceaux[1].trim()));
 			}
 		}
+
 		ClasseUML classe = this.classe(indexClasse);
 		classe.getMethodes().add(methode);
 		if (this.lecteurXML != null && !this.lecteurXML.addMethode(classe.getNom(), methode))
@@ -275,6 +537,24 @@ public class ControleurPrincipal
 		}
 	}
 
+	private void ajouterStereotypes(Membre membre, String stereotypes)
+	{
+		if (stereotypes == null || stereotypes.trim().isEmpty())
+		{
+			return;
+		}
+
+		for (String stereotype : stereotypes.split(","))
+		{
+			membre.ajouterStereotype(stereotype);
+		}
+	}
+
+	/** 
+	 * Supprime une méthode d'une classe.
+	 * @param indexClasse l'indice de la classe.
+	 * @param indexMethode l'indice de la méthode à supprimer.
+	 */
 	public void supprimerMethode(int indexClasse, int indexMethode)
 	{
 		List<Methode> methodes = this.classe(indexClasse).getMethodes();

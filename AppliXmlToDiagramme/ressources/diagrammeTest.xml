@@ -4,7 +4,7 @@
 <diagramme>
     <classe nom="Personne" x="100" y="100">
         <attribut nom="nom" type="String" visibilite="-"/>
-        <attribut nom="age" type="int" visibilite="-"/>
+        <attribut nom="age" type="int" visibilite="-" statique="true"/>
         <methode nom="parler" retour="void" visibilite="+">
             <parametre nom="message" type="String"/>
         </methode>

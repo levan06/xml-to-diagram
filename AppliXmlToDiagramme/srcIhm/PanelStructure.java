@@ -14,6 +14,13 @@ import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
+/** Panneau latéral qui résume les classes, leurs membres et les relations. */
 public class PanelStructure extends JPanel
 {
 	private FrameAppli frameMere;
@@ -24,6 +31,9 @@ public class PanelStructure extends JPanel
 	private JTextArea   txtAreaZoneXml;
 	private JTree       treeArbreXml;
 
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions du panneau.
+	 */
 	public PanelStructure(FrameAppli frameMere)
 	{
 		this.frameMere = frameMere;
@@ -75,6 +85,7 @@ public class PanelStructure extends JPanel
 
 	public void afficherDiagramme()
 	{
+		// Reconstruit l'arbre depuis le contrôleur pour refléter le diagramme chargé.
 		ControleurPrincipal   ctrl = this.frameMere.getCtrl();
 		DefaultMutableTreeNode racine       = new DefaultMutableTreeNode("Diagramme");
 		DefaultMutableTreeNode noeudClasses = new DefaultMutableTreeNode("Classes");

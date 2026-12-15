@@ -1,10 +1,10 @@
--gerer le cas ou la relation va sur la meme classe
--gerer le cas ou il y a plusieurs relations entre deux meme classe
 -rediger document utilisateur et programmeur
 -masquer une methode ou un attribut
--enregistrer modif dans xml
--faire en sorte que les boutons soit actif
--exporter au PDF
 -possitionner automatiquement les classes
 -commenter le code 
 -reorganiser le code
+-agrandir retrecir les classes
+-redimensier quand pas pleine ecran
+-soulignement dans panel propriete
+-pouvoir modifier un attributs et des methode
+-quand on supprime toute les classe d un diagramme les panel des cotes reste afficher 

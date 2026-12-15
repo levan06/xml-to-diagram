@@ -5,6 +5,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
 /** Modèle d'un diagramme UML. */
 public class Diagramme
 {
@@ -15,6 +21,9 @@ public class Diagramme
 	private boolean modifie;
 	private ElementDiagramme selection;
 
+	/**
+	 * @param fichier le fichier XML associé au diagramme.
+	 */
 	public Diagramme( File fichier )
 	{
 		this.fichier = fichier;
@@ -28,7 +37,6 @@ public class Diagramme
     public List<Relation>   getRelations() { return Collections.unmodifiableList(relations); }
 	public boolean          isModifie   () { return this.modifie;   }
 	public ElementDiagramme getSelection() { return this.selection; }
-
 
 	public void ajouterClasse    ( ClasseUML cls) { this.classes.add(cls);      }
 	public void ajouterRelation  ( Relation  rel) { this.relations.add(rel);    }

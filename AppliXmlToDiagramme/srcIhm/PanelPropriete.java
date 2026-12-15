@@ -17,6 +17,13 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
+/** Panneau de consultation et de modification des attributs et méthodes sélectionnés. */
 public class PanelPropriete extends JPanel implements ActionListener
 {
 	private JPanel pnlEntete;
@@ -26,17 +33,21 @@ public class PanelPropriete extends JPanel implements ActionListener
 	private JPanel pnlPropriete;
 	private JLabel lblPropriete;
 
-	private JPanel     pnlNomFinalAttribut;
+	private JPanel     pnlNomFinalStaticAttribut;
 	private JLabel     lblNomAttribut;
 	private JTextField txtNomAttribut;
 	private JLabel     lblFinalAttribut;
 	private JCheckBox  chkFinalAttribut;
+	private JLabel     lblStaticAttribut;
+	private JCheckBox  chkStaticAttribut;
 
-	private JPanel     pnlNomFinalMethode;
+	private JPanel     pnlNomFinalStaticMethode;
 	private JLabel     lblNomMethode;
 	private JTextField txtNomMethode;
 	private JLabel     lblFinalMethode;
 	private JCheckBox  chkFinalMethode;
+	private JLabel     lblStaticMethode;
+	private JCheckBox  chkStaticMethode;
 
 	private JPanel     pnlCreationMethode;
 	private JPanel     pnlParametres;
@@ -83,6 +94,9 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 	private FrameAppli frameMere;
 
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions du panneau.
+	 */
 	public PanelPropriete( FrameAppli frameMere )
 	{
 		this.frameMere = frameMere;
@@ -101,11 +115,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 		
 		this.pnlEntete                   = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlPropriete                = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-		this.pnlNomFinalAttribut         = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlNomFinalStaticAttribut   = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlBtnAttribut              = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
 		this.pnlTypeStereo               = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlVisibiliteAttribut       = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-		this.pnlNomFinalMethode          = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlNomFinalStaticMethode    = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlVisibiliteStrereoMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlParametres               = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlReturnType               = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -119,12 +133,14 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.lblPropriete          = new JLabel("Classe :");
 		this.lblNomAttribut        = new JLabel("Nom :       ");
 		this.lblFinalAttribut      = new JLabel("Final :");
+		this.lblStaticAttribut     = new JLabel("Static :");
 		this.lblType               = new JLabel("Type :      ");
 		this.lblStereo             = new JLabel("Stéréotypes :");
 		this.lblVisibiliteAttribut = new JLabel("Visibilité :");
 		this.lblAttributs          = new JLabel("Attributs");
 		this.lblNomMethode         = new JLabel("Nom :       ");
 		this.lblFinalMethode       = new JLabel("Final :");
+		this.lblStaticMethode      = new JLabel("Static");
 		this.lblVisibiliteMethode  = new JLabel("Visibilité :");
 		this.lblStereoMethode      = new JLabel("Stéréotypes :");
 		this.lblParametres         = new JLabel("Paramètres ( séparés par des virgules ) : ");
@@ -140,17 +156,19 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.txtParametres    = new JTextField(10);
 		this.cbReturnType     = new JTextField(10);
 		
-		this.btnAjouterAttribut   = new JButton("ajouter");
+		this.btnAjouterAttribut   = new JButton("Ajouter");
 		this.btnSupprimerAttribut = new JButton("Supprimer");
-		this.btnAjouterMethode    = new JButton("ajouter");
+		this.btnAjouterMethode    = new JButton("Ajouter");
 		this.btnSupprimerMethode  = new JButton("Supprimer");
 		
 		this.chkFinalAttribut = new JCheckBox("");
+		this.chkStaticAttribut = new JCheckBox("");
 		
 		this.cbVisibiliteAttribut = new JComboBox<>(options);
 		this.cbVisibiliteMethode  = new JComboBox<>(options);
 		
 		this.chkFinalMethode = new JCheckBox("");
+		this.chkStaticMethode = new JCheckBox("");
 		
 		this.modeleAttributs = new DefaultListModel<>();
 		this.modeleMethodes = new DefaultListModel<>();
@@ -175,11 +193,12 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlPropriete.add(this.lblPropriete);
 		this.pnlEntete.add(this.lblTitre);
 		
-		this.pnlNomFinalAttribut.add(this.lblNomAttribut);
-		this.pnlNomFinalAttribut.add(this.txtNomAttribut);
-		this.pnlNomFinalAttribut.add(this.lblFinalAttribut);
-		this.pnlNomFinalAttribut.add(this.chkFinalAttribut);
-
+		this.pnlNomFinalStaticAttribut.add(this.lblNomAttribut);
+		this.pnlNomFinalStaticAttribut.add(this.txtNomAttribut);
+		this.pnlNomFinalStaticAttribut.add(this.lblFinalAttribut);
+		this.pnlNomFinalStaticAttribut.add(this.chkFinalAttribut);
+		this.pnlNomFinalStaticAttribut.add(this.lblStaticAttribut);
+		this.pnlNomFinalStaticAttribut.add(this.chkStaticAttribut);
 		this.pnlTypeStereo.add(this.lblType);
 		this.pnlTypeStereo.add(this.txtType);
 		this.pnlTypeStereo.add(this.lblStereo);
@@ -188,10 +207,12 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlVisibiliteAttribut.add(this.lblVisibiliteAttribut);
 		this.pnlVisibiliteAttribut.add(this.cbVisibiliteAttribut);
 
-		this.pnlNomFinalMethode.add(this.lblNomMethode);
-		this.pnlNomFinalMethode.add(this.txtNomMethode);
-		this.pnlNomFinalMethode.add(this.lblFinalMethode);
-		this.pnlNomFinalMethode.add(this.chkFinalMethode);
+		this.pnlNomFinalStaticMethode.add(this.lblNomMethode);
+		this.pnlNomFinalStaticMethode.add(this.txtNomMethode);
+		this.pnlNomFinalStaticMethode.add(this.lblFinalMethode);
+		this.pnlNomFinalStaticMethode.add(this.chkFinalMethode);
+		this.pnlNomFinalStaticMethode.add(this.lblStaticMethode);
+		this.pnlNomFinalStaticMethode.add(this.chkStaticMethode);
 
 		this.pnlParametres.add(this.lblParametres);
 		this.pnlParametres.add(this.txtParametres);
@@ -208,11 +229,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlVisibiliteStrereoMethode.add(this.txtStereoMethode);
 
 		this.pnlCreationAttribut.add(this.pnlPropriete);
-		this.pnlCreationAttribut.add(this.pnlNomFinalAttribut);
+		this.pnlCreationAttribut.add(this.pnlNomFinalStaticAttribut);
 		this.pnlCreationAttribut.add(this.pnlTypeStereo);
 		this.pnlCreationAttribut.add(this.pnlVisibiliteAttribut);
 
-		this.pnlCreationMethode.add(this.pnlNomFinalMethode);
+		this.pnlCreationMethode.add(this.pnlNomFinalStaticMethode);
 		this.pnlCreationMethode.add(this.pnlVisibiliteStrereoMethode);
 		this.pnlCreationMethode.add(this.pnlParametres);
 		this.pnlCreationMethode.add(this.pnlReturnType);
@@ -256,22 +277,25 @@ public class PanelPropriete extends JPanel implements ActionListener
 	@Override
 	public void actionPerformed(ActionEvent e)
 	{
+		// Chaque action met à jour le modèle, puis rafraîchit la liste et le dessin.
 		if (e.getSource() == this.btnAjouterAttribut)
 		{
 			String nom             = this.txtNomAttribut.getText().trim();
 			String type            = this.txtType       .getText().trim();
 			String stereo          = this.txtStereo     .getText().trim();
 			boolean estFinal       = this.chkFinalAttribut.isSelected();
+			boolean estStatic      = this.chkStaticAttribut.isSelected();
 			String visibiliteTexte = (String) this.cbVisibiliteAttribut.getSelectedItem();
 
 			if (!nom.isEmpty())
 			{
+				if ( estFinal ) { nom = nom.toUpperCase(); }
+
 				int indexClasse = this.frameMere.getClasseSelectionnee();
 				try
 				{
 					this.frameMere.getCtrl().addAttribut(
-						indexClasse, nom, type, visibiliteTexte, estFinal
-					);
+						indexClasse, nom, type, visibiliteTexte, estFinal, estStatic, stereo);
 				}
 				catch (IllegalStateException erreur)
 				{
@@ -285,6 +309,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 				this.txtStereo.setText("");
 				this.cbVisibiliteAttribut.setSelectedIndex(0);
 				this.chkFinalAttribut.setSelected(false);
+				this.chkStaticAttribut.setSelected(false);
 				this.frameMere.dessinerUML();
 			}
 		}
@@ -297,6 +322,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String stereo     = this.txtStereoMethode.getText().trim();
 			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
 			boolean estFinal  = this.chkFinalMethode.isSelected();
+			boolean estStatic = this.chkStaticMethode.isSelected();
 
 			if (!nom.isEmpty())
 			{
@@ -304,7 +330,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 				try
 				{
 					this.frameMere.getCtrl().addMethode(
-						indexClasse, nom, type, visibilite, parametres
+						 indexClasse, nom, type, visibilite, parametres, estFinal, estStatic
 					);
 				}
 				catch (IllegalArgumentException erreur)
@@ -381,6 +407,15 @@ public class PanelPropriete extends JPanel implements ActionListener
 		}
 	}
 
+	/**
+	 * Formate un attribut selon les règles de notation UML.
+	 * @param stereo le stéréotype de l'attribut.
+	 * @param nom le nom de l'attribut.
+	 * @param type le type de l'attribut.
+	 * @param visibilite la visibilité de l'attribut.
+	 * @param estFinal indique si l'attribut est final.
+	 * @return la chaîne formatée représentant l'attribut.
+	 */
 	private String formaterAttribut(String stereo, String nom, String type, String visibilite, boolean estFinal)
 	{
 		String valeurVisibilite;
@@ -395,6 +430,16 @@ public class PanelPropriete extends JPanel implements ActionListener
 		return (stereo.isEmpty() ? "" : "<<" + stereo + ">> ") + (estFinal ? " <<gelé>>" : "") + valeurVisibilite + " " + nom + ":" + type;
 	}
 
+	/**
+	 * Formate une méthode selon les règles de notation UML.
+	 * @param stereo le stéréotype de la méthode.
+	 * @param nom le nom de la méthode.
+	 * @param type le type de retour de la méthode.
+	 * @param parametres les paramètres de la méthode.
+	 * @param visibilite la visibilité de la méthode.
+	 * @param estFinal indique si la méthode est final.
+	 * @return la chaîne formatée représentant la méthode.
+	 */
 	private String formaterMethode(String stereo, String nom, String type, String parametres, String visibilite, boolean estFinal)
 	{
 		String symbole;
@@ -408,6 +453,10 @@ public class PanelPropriete extends JPanel implements ActionListener
 		return (stereo.isEmpty() ? "" : "<<" + stereo + ">> ") + (estFinal ? " <<gelé>>" : "") + symbole + " " + nom + "(" + parametres + ") : " + type;
 	}
 
+	/**
+	 * Met à jour le panneau de propriétés pour afficher les attributs et méthodes de la classe sélectionnée.
+	 * @param indexClasse l'index de la classe sélectionnée dans le modèle.
+	 */
 	public void setClasse(int indexClasse)
 	{
 		this.modeleAttributs.clear();

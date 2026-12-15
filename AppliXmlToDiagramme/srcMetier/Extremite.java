@@ -2,6 +2,13 @@ package AppliXmlToDiagramme.srcMetier;
 
 import java.util.Objects;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
+/** Représente un bout de relation : classe associée, rôle et multiplicité. */
 public class Extremite
 {
 	private ClasseUML classe;
@@ -9,6 +16,7 @@ public class Extremite
 	private String    role;
 	private boolean   navigable;
 
+	/** Crée une extrémité de relation avec ses informations UML. */
 	public Extremite( ClasseUML classe, String multi, String role, boolean navigable)
 	{
 		this.classe       = classe;

@@ -3,9 +3,9 @@
 
 <!ELEMENT classe (stereotype*, propriete*, attribut*, methode*)>
 <!ATTLIST classe
-    nom        CDATA                                                        #REQUIRED
+    nom        CDATA                                                        #IMPLIED
+    y          CDATA                                                        #REQUIRED
     x          CDATA                                                        #IMPLIED
-    y          CDATA                                                        #IMPLIED
     visibilite (public | private | protected | package) "public"
 >
 
@@ -26,6 +26,7 @@
     type         CDATA                                                        #REQUIRED
     multiplicite CDATA                                                        #IMPLIED
     visibilite   (public | private | protected | package) "public"
+    statique     (true | false)                                                "false"
 >
 
 <!ELEMENT methode (stereotype*, propriete*, parametre*)>
@@ -48,4 +49,6 @@
     cible              CDATA                                     #REQUIRED
     multipliciteSource CDATA                                     #IMPLIED
     multipliciteCible  CDATA                                     #IMPLIED
+    roleSource         CDATA                                     #IMPLIED
+    roleCible          CDATA                                     #IMPLIED
 >

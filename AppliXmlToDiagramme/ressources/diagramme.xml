@@ -13,4 +13,7 @@
     <methode nom="passerExamen" retour="boolean" visibilite="+" />
   </classe>
   <relation type="HERITAGE" source="Etudiant" cible="Personne" />
+  <relation type="association" source="Personne" cible="Personne"
+    multipliciteSource="0..2" multipliciteCible="0..*"
+    roleSource="parent" roleCible="enfant" />
 </diagramme>

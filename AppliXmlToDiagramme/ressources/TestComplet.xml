@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme>
-  <classe nom="Personne" x="84" y="107" visibilite="public">
+  <classe nom="Personne" x="129" y="98" visibilite="public">
     <stereotype nom="entity" />
     <stereotype nom="serializable" />
     <propriete nom="abstract" />
-    <attribut nom="ID_NATIONAL" type="String" visibilite="#">
+    <attribut nom="ID_NATIONAL" type="String" visibilite="#" statique="true">
       <stereotype nom="id" />
       <propriete nom="gelé" />
     </attribut>
-    <attribut nom="nom" type="String" visibilite="private" />
-    <attribut nom="age" type="int" visibilite="private" />
-    <attribut nom="test" type="String" visibilite="+" />
+    <attribut nom="nom" type="String" visibilite="private" statique="false" />
+    <attribut nom="age" type="int" visibilite="private" statique="false" />
+    <attribut nom="test" type="String" visibilite="+" statique="false" />
+    <attribut nom="sdfd" type="String" visibilite="+">
+      <stereotype nom="id" />
+    </attribut>
     <methode nom="parler" visibilite="public">
       <parametre nom="message" type="String" />
     </methode>
@@ -22,13 +25,13 @@
       <propriete nom="abstract" />
     </methode>
   </classe>
-  <classe nom="Etudiant" x="600" y="100" visibilite="public">
+  <classe nom="Etudiant" x="582" y="137" visibilite="public">
     <stereotype nom="entity" />
     <propriete nom="feuille" />
-    <attribut nom="numeroEtudiant" type="int" visibilite="private">
+    <attribut nom="numeroEtudiant" type="int" visibilite="private" statique="false">
       <stereotype nom="id" />
     </attribut>
-    <attribut nom="notes" type="double" multiplicite="1..*" visibilite="-" />
+    <attribut nom="notes" type="double" multiplicite="1..*" visibilite="-" statique="false" />
     <methode nom="etudier" visibilite="public">
       <parametre nom="matiere" type="String" />
       <parametre nom="dureeHeures" type="int" />
@@ -39,11 +42,11 @@
   </classe>
   <classe nom="Professeur" x="100" y="600" visibilite="public">
     <stereotype nom="entity" />
-    <attribut nom="numeroProfesseur" type="int" visibilite="private">
+    <attribut nom="numeroProfesseur" type="int" visibilite="private" statique="false">
       <stereotype nom="id" />
     </attribut>
-    <attribut nom="salaire" type="int" visibilite="private" />
-    <attribut nom="matieresEnseignees" type="String" multiplicite="2..5" visibilite="-" />
+    <attribut nom="salaire" type="int" visibilite="private" statique="false" />
+    <attribut nom="matieresEnseignees" type="String" multiplicite="2..5" visibilite="-" statique="false" />
     <methode nom="faireCour" visibilite="public">
       <parametre nom="matiere" type="String" />
       <parametre nom="salle" type="String" />
@@ -56,10 +59,10 @@
     <methode nom="controleSurprise" visibilite="public" />
   </classe>
   <classe nom="Classe" x="600" y="600" visibilite="public">
-    <attribut nom="CAPACITE_MAX" type="int" visibilite="+">
+    <attribut nom="CAPACITE_MAX" type="int" visibilite="+" statique="false">
       <propriete nom="gelé" />
     </attribut>
-    <attribut nom="nombreEtudiants" type="int" visibilite="private" />
+    <attribut nom="nombreEtudiants" type="int" visibilite="private" statique="false" />
     <methode nom="cour" visibilite="public">
       <parametre nom="matiere" type="String" />
       <parametre nom="salle" type="String" />
@@ -67,18 +70,18 @@
   </classe>
   <classe nom="NiveauEtude" x="1200" y="100" visibilite="public">
     <stereotype nom="enumeration" />
-    <attribut nom="LICENCE" type="NiveauEtude" visibilite="+">
+    <attribut nom="LICENCE" type="NiveauEtude" visibilite="+" statique="false">
       <propriete nom="gelé" />
     </attribut>
-    <attribut nom="MASTER" type="NiveauEtude" visibilite="+">
+    <attribut nom="MASTER" type="NiveauEtude" visibilite="+" statique="false">
       <propriete nom="gelé" />
     </attribut>
-    <attribut nom="DOCTORAT" type="NiveauEtude" visibilite="+">
+    <attribut nom="DOCTORAT" type="NiveauEtude" visibilite="+" statique="false">
       <propriete nom="gelé" />
     </attribut>
   </classe>
   <classe nom="AfficherClasse" x="1000" y="600" visibilite="package">
-    <attribut nom="id" type="int" visibilite="private" />
+    <attribut nom="id" type="int" visibilite="private" statique="false" />
     <methode nom="afficher" visibilite="public" />
     <methode nom="actionPerformed" visibilite="public">
       <parametre nom="e" type="ActionEvent" />
@@ -87,7 +90,7 @@
   <classe nom="Swing" x="1000" y="300" visibilite="public">
     <stereotype nom="interface" />
     <propriete nom="abstract" />
-    <attribut nom="id" type="int" visibilite="private" />
+    <attribut nom="id" type="int" visibilite="private" statique="false" />
     <methode nom="afficher" visibilite="public" />
   </classe>
   <classe nom="ActionListener" x="1000" y="900" visibilite="public">
@@ -101,12 +104,14 @@
     <stereotype nom="singleton" />
     <stereotype nom="utility" />
     <propriete nom="feuille" />
-    <attribut nom="VERSION" type="String" visibilite="+">
+    <attribut nom="VERSION" type="String" visibilite="+" statique="false">
       <propriete nom="gelé" />
     </attribut>
     <methode nom="recharger" visibilite="~" />
   </classe>
   <relation type="heritage" source="Etudiant" cible="Personne" />
+  <relation type="heritage" source="Personne" cible="Etudiant" />
+  <relation type="heritage" source="Personne" cible="Etudiant" />
   <relation type="heritage" source="Professeur" cible="Personne" />
   <relation type="association" source="Classe" cible="Etudiant" multipliciteSource="1" multipliciteCible="1..*" />
   <relation type="association" source="Classe" cible="Professeur" multipliciteSource="1" multipliciteCible="1" />
@@ -114,4 +119,5 @@
   <relation type="association" source="AfficherClasse" cible="Classe" multipliciteSource="1" multipliciteCible="1" />
   <relation type="heritage" source="AfficherClasse" cible="Swing" />
   <relation type="implementation" source="AfficherClasse" cible="ActionListener" />
+  <relation type="association" source="Personne" cible="Personne" multipliciteSource="1" multipliciteCible="1..*" />
 </diagramme>

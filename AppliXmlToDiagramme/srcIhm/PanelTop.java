@@ -10,21 +10,27 @@ SAE 3.01 | Développement d'une application
 * Groupe   : 8
 */
 
+/** Barre d'actions rapides au-dessus de la zone de dessin. */
 public class PanelTop extends JPanel implements ActionListener
 {
 	private FrameAppli frameMere;
 	
-	private JButton btnOuvrir;
-	private JButton btnEnregistrer;
-	private JButton btnEnregistrerSous;
-	private JButton btnAjouterClasse;
-	private JButton btnAjouterRelation;
-	private JButton btnSupprimerClasse;
-	private JButton btnSupprimerRelation;	
-	private JButton btnPdf;
+	private JButton    btnOuvrir;
+	private JButton    btnEnregistrer;
+	private JButton    btnEnregistrerSous;
+	private JButton    btnAjouterClasse;
+	private JButton    btnAjouterRelation;
+	private JButton    btnSupprimerClasse;
+	private JButton    btnSupprimerRelation;	
+	private JButton    btnPdf;
 
-	private JLabel  statut;
+	private JPanel     actions;
+
+	private JLabel     statut;
 	
+	/**
+	 * @param frameMere La fenêtre principale de l'application, qui sera notifiée des actions du panneau.
+	 */
 	public PanelTop(FrameAppli frameMere ) 
 	{
 		this.frameMere = frameMere;
@@ -36,8 +42,8 @@ public class PanelTop extends JPanel implements ActionListener
 
 		this.setBackground(Color.WHITE);
 
-		JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-		actions.setOpaque(false);
+		this.actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+		this.actions.setOpaque(false);
 		
 		this.btnOuvrir          = new JButton("Ouvrir XML");
 		this.btnEnregistrer     = new JButton("Enregistrer");
@@ -56,15 +62,9 @@ public class PanelTop extends JPanel implements ActionListener
 			bouton.setMargin(new Insets(8, 12, 8, 12));
 		}
 		
-		actions.add(this.btnOuvrir);
-		actions.add(this.btnEnregistrer);
-		actions.add(this.btnEnregistrerSous);
-		actions.add(this.btnAjouterClasse);
-		actions.add(this.btnAjouterRelation);
-		actions.add(this.btnSupprimerClasse);
-		actions.add(this.btnSupprimerRelation);
-		actions.add(this.btnPdf);
-		this.add(actions, BorderLayout.CENTER);
+		this.actions.add(this.btnOuvrir);
+
+		this.add(this.actions, BorderLayout.CENTER);
 		this.add(this.statut, BorderLayout.EAST);
 		
 		btnOuvrir.addActionListener(this);
@@ -79,6 +79,7 @@ public class PanelTop extends JPanel implements ActionListener
 	
 	public void actionPerformed ( ActionEvent e )
 	{
+		// Certaines commandes restent des indications d'interface en attendant leur implémentation.
 		Object source = e.getSource();
 		
 		if (source == btnOuvrir)
@@ -101,7 +102,41 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnAjouterClasse)
 		{
-			statut.setText("Ajout de classe : bientôt disponible");
+			if (this.frameMere.getCtrl().getFichierCourant() == null)
+			{
+				statut.setText("Veuillez ouvrir un fichier XML avant d'ajouter une classe");
+				return;
+			}
+			
+			PanelCreateClasse panelClasse = new PanelCreateClasse(this.frameMere.getCtrl());
+
+			int choix = JOptionPane.showConfirmDialog(
+					this.frameMere,
+					panelClasse,
+					"Ajouter une classe",
+					JOptionPane.OK_CANCEL_OPTION,
+					JOptionPane.PLAIN_MESSAGE
+			);
+
+			if (choix == JOptionPane.OK_OPTION)
+			{
+				String nom = panelClasse.getNomClasse().trim();
+				String stereotype = panelClasse.getStereotypeClasse().trim();
+
+				if (nom.isEmpty())
+				{
+					statut.setText("Le nom de la classe est obligatoire");
+				}
+				else
+				{
+					this.frameMere.getCtrl().creerClasse(nom, stereotype);
+				}
+			}
+
+			else
+			{
+				statut.setText("Ajout de classe annulé");
+			}
 		}
 		else if (source == btnAjouterRelation)
 		{
@@ -109,7 +144,15 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnSupprimerClasse)
 		{
-			statut.setText("Sélectionnez une classe à supprimer");
+			if(this.frameMere.getCtrl().getFichierCourant() == null)
+			{
+				statut.setText("Veuillez ouvrir un fichier XML avant de supprimer une classe");
+				return;
+			}
+			this.frameMere.getCtrl().suprrimerClasse();
+
+			this.frameMere.dessinerUML();
+			statut.setText("Classe supprimée");
 		}
 		else if (source == btnSupprimerRelation)
 		{
@@ -117,7 +160,50 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnPdf)
 		{
-			statut.setText("Génération du PDF : bientôt disponible");
+
+			statut.setText("Choisissez où enregistrer le PDF.");
+			try
+			{
+				if (this.frameMere.exporterDiagramme())
+				{
+					statut.setText("PDF enregistré.");
+				}
+			}
+			catch (java.io.IOException ex)
+			{
+				JOptionPane.showMessageDialog(
+					this.frameMere,
+					"Erreur lors de la génération du PDF : " + ex.getMessage(),
+					"Export PDF",
+					JOptionPane.ERROR_MESSAGE
+				);
+			}
 		}
+	}
+
+	public void AfficherBoutons()
+	{
+		this.actions.add(this.btnEnregistrer);
+		this.actions.add(this.btnEnregistrerSous);
+		this.actions.add(this.btnAjouterClasse);
+		this.actions.add(this.btnAjouterRelation);
+		this.actions.add(this.btnSupprimerClasse);
+		this.actions.add(this.btnSupprimerRelation);
+		this.actions.add(this.btnPdf);
+
+		this.repaint();
+	}
+
+	public void CacherBoutons()
+	{
+		this.actions.remove(this.btnEnregistrer);
+		this.actions.remove(this.btnEnregistrerSous);
+		this.actions.remove(this.btnAjouterClasse);
+		this.actions.remove(this.btnAjouterRelation);
+		this.actions.remove(this.btnSupprimerClasse);
+		this.actions.remove(this.btnSupprimerRelation);
+		this.actions.remove(this.btnPdf);
+
+		this.repaint();
 	}
 }

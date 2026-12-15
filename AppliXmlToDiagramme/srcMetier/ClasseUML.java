@@ -3,6 +3,12 @@ package AppliXmlToDiagramme.srcMetier;
 import java.util.ArrayList;
 import java.util.List;
 
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
+
 /** Classe représentée dans le diagramme. */
 public class ClasseUML implements ElementDiagramme
 {
@@ -16,6 +22,9 @@ public class ClasseUML implements ElementDiagramme
     private boolean attributsVisible = true;
     
 
+    /**
+     * @param nom le nom de la classe.
+     */
     public ClasseUML(String nom) { this.nom = nom; }
 
 	@Override

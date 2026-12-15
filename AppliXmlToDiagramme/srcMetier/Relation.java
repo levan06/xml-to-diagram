@@ -1,6 +1,11 @@
 package AppliXmlToDiagramme.srcMetier;
 
 import java.util.Objects;
+/* 
+SAE 3.01 | Développement d'une application
+* @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
+* Groupe   : 8
+*/
 
 /** Relation entre deux classes UML. */
 public class Relation implements ElementDiagramme
@@ -42,6 +47,7 @@ public class Relation implements ElementDiagramme
 		this.type = type;
 	}
 
+	/** Met à jour le nom interne quand une extrémité change. */
 	private void setNom()
 	{
 		this.nom = this.source.getNom() + " à " + this.cible.getNom();
