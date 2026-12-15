@@ -1,5 +1,6 @@
 package AppliXmlToDiagramme.srcMetier;
 
+import java.util.Objects;
 /* 
 SAE 3.01 | Développement d'une application
 * @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
@@ -49,6 +50,54 @@ public class Relation implements ElementDiagramme
 	/** Met à jour le nom interne quand une extrémité change. */
 	private void setNom()
 	{
-		this.nom = this.source.getNom() + "To" + this.cible.getNom();
+		this.nom = this.source.getNom() + " à " + this.cible.getNom();
+	}
+
+	private static boolean memeExtremite( Extremite a, Extremite b )
+	{
+		return a.equals(b) && Objects.equals( a.getRole(), b.getRole() );
+	}
+
+	private static int hashExtremite(Extremite ext)
+	{
+		return Objects.hash( ext.hashCode(), ext.getRole());
+	}
+
+	@Override
+	public boolean equals( Object o )
+	{
+		if ( this == o ) return true;
+		
+		if (!(o instanceof Relation)) return false;
+		
+		Relation rel = (Relation)o;
+		boolean sens, sensInv;
+		
+		if ( this.type != rel.type ) return false;
+
+
+		sens    = Relation.memeExtremite(this.source, rel.source) && Relation.memeExtremite( this.cible, rel.cible );
+		sensInv = Relation.memeExtremite(this.source, rel.cible ) && Relation.memeExtremite( this.cible, rel.source);
+
+		if ( this.type == TypeRelation.ASSOCIATION )
+			return sens || sensInv;
+
+		return sens;
+	}
+
+	@Override
+	public int hashCode()
+	{
+		int hRel;
+		int hSrc = Relation.hashExtremite(source);
+		int hCib = Relation.hashExtremite(cible );
+		
+
+		if ( this.type == TypeRelation.ASSOCIATION )
+			hRel = hSrc + hCib;
+		else
+			hRel = Objects.hash(hSrc, hCib);
+
+		return Objects.hash( this.type, hRel);
 	}
 }

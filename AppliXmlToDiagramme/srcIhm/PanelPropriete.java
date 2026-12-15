@@ -480,4 +480,5 @@ public class PanelPropriete extends JPanel implements ActionListener
 			this.modeleMethodes.addElement(methode);
 		}
 	}
+	
 }

@@ -1,13 +1,7 @@
 package AppliXmlToDiagramme.srcControleur;
 
-import AppliXmlToDiagramme.srcMetier.Attribut;
-import AppliXmlToDiagramme.srcMetier.ClasseUML;
-import AppliXmlToDiagramme.srcMetier.Diagramme;
-import AppliXmlToDiagramme.srcMetier.Methode;
-import AppliXmlToDiagramme.srcMetier.Membre;
-import AppliXmlToDiagramme.srcMetier.Parametre;
-import AppliXmlToDiagramme.srcMetier.Stereotype;
-import AppliXmlToDiagramme.srcMetier.Visibilite;
+import AppliXmlToDiagramme.srcDTO.*;
+import AppliXmlToDiagramme.srcMetier.*;
 import AppliXmlToDiagramme.srcService.ExportPDF;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
@@ -575,5 +569,47 @@ public class ControleurPrincipal
 			methodes.add(indexMethode, methode);
 			throw new IllegalStateException("Impossible de supprimer la méthode du fichier XML.");
 		}
+	}
+
+	public void addRelation( ExtremiteDTO dtoSource, ExtremiteDTO dtoCible, int typeRel )
+	{
+		Extremite relSrc, relCib;
+		ClasseUML classeSrc, classeCib;
+		int indexClasseSrc, indexClasseCib;
+		String role;
+		Relation rel;
+
+
+		indexClasseSrc = dtoSource.indexClasse();
+		indexClasseCib = dtoCible .indexClasse();
+
+		if ( indexClasseSrc < 0 || indexClasseSrc >= this.getNombreClasses() )
+		{
+			System.out.println("Erreur Classe introuvable");
+			return;
+		}
+		
+		classeSrc = this.diagramme.getClasses().get(indexClasseSrc);
+		classeCib = this.diagramme.getClasses().get(indexClasseCib);
+		
+		if ( TypeRelation.values()[typeRel] == TypeRelation.ASSOCIATION )
+			role = dtoSource.role();
+		else
+			role = null;
+
+
+		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), role, dtoSource.navigable() );
+		relCib = new Extremite( classeCib, dtoCible .multiplicite(), role, dtoCible .navigable() );
+
+
+		rel = new Relation( relSrc, relCib, TypeRelation.values()[typeRel] );
+
+		if ( this.diagramme.getRelations().contains(rel) )
+		{
+			System.out.println("Erreur : Relation existante");
+			return;
+		}
+
+		this.diagramme.ajouterRelation(rel);
 	}
 }

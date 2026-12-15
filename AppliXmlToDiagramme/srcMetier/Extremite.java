@@ -1,5 +1,7 @@
 package AppliXmlToDiagramme.srcMetier;
 
+import java.util.Objects;
+
 /* 
 SAE 3.01 | Développement d'une application
 * @author  : Achafik Abdellah | Racadot Alexis | Salmon William | Simon Théo
@@ -35,6 +37,24 @@ public class Extremite
 	public void setMultiplicite( String multi)     { this.multiplicite = multi; }
 	public void setRole        ( String role)      { this.role = role;          }
 	public void setNavigable   ( boolean nav)      { this.navigable = nav;      }
+
+	@Override
+	public boolean equals(Object o)
+	{
+		if ( this == o ) return true;
+
+		if ( !(o instanceof Extremite) ) return false;
+
+		Extremite ext = (Extremite)o;
+
+		return this.classe.equals(ext.classe);
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return Objects.hashCode(this.classe.getNom());
+	}
 
 
 }
