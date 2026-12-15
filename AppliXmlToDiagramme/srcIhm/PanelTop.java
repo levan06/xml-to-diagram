@@ -164,7 +164,24 @@ public class PanelTop extends JPanel implements ActionListener
 		}
 		else if (source == btnPdf)
 		{
-			statut.setText("Génération du PDF : bientôt disponible");
+
+			statut.setText("Choisissez où enregistrer le PDF.");
+			try
+			{
+				if (this.frameMere.exporterDiagramme())
+				{
+					statut.setText("PDF enregistré.");
+				}
+			}
+			catch (java.io.IOException ex)
+			{
+				JOptionPane.showMessageDialog(
+					this.frameMere,
+					"Erreur lors de la génération du PDF : " + ex.getMessage(),
+					"Export PDF",
+					JOptionPane.ERROR_MESSAGE
+				);
+			}
 		}
 	}
 }

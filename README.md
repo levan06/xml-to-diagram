@@ -29,8 +29,9 @@ Une autre capture montre une classe sélectionnée et le panneau de propriétés
 - Navigation dans l’arborescence du diagramme et consultation des propriétés d’une classe.
 - Déplacement des classes et navigation dans la zone de travail (zoom et défilement).
 - Enregistrement du diagramme dans un fichier XML.
+- Export du diagramme en fichier PDF depuis le bouton « Générer PDF » (PDFBox).
 
-Les commandes d’ajout de classe, d’ajout de relation et de génération PDF sont présentes dans l’interface, mais leur traitement est indiqué comme à venir.
+Les commandes d’ajout de classe et d’ajout de relation sont présentes dans l’interface, mais leur traitement est indiqué comme à venir.
 
 ## Organisation du projet
 
@@ -42,6 +43,7 @@ Les commandes d’ajout de classe, d’ajout de relation et de génération PDF 
 - `AppliXmlToDiagramme/ressources/` : exemples XML et DTD.
 - `images/` : captures de l’interface présentées dans ce README.
 - `lib/jdom-2.0.6.jar` : bibliothèque JDOM utilisée pour le traitement XML.
+- `lib/pdfbox-2.0.35.jar`, `lib/fontbox-2.0.35.jar` et `lib/commons-logging-1.2.jar` : bibliothèques utilisées pour générer les PDF.
 
 ## Compiler et lancer
 

@@ -8,8 +8,11 @@ import AppliXmlToDiagramme.srcMetier.Parametre;
 import AppliXmlToDiagramme.srcMetier.Stereotype;
 import AppliXmlToDiagramme.srcMetier.Visibilite;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
+import AppliXmlToDiagramme.srcService.ExportPDF;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFileChooser;
@@ -27,6 +30,7 @@ public class ControleurPrincipal
 {
 	private File fichierCourant;
 	private Diagramme diagramme;
+	private ExportPDF exportPDF;
 	private int classeSelectionnee = -1;
 	private LecteurXML lecteurXML;
 	private ArrayList<String> classesSupprimees;
@@ -160,6 +164,12 @@ public class ControleurPrincipal
 			this.diagramme.supprimerClasse(this.classeSelectionnee);
 			this.classeSelectionnee = -1;
 		}
+	}
+
+	public boolean exporter(Component parent, Component composant, Dimension tailleReelle, double zoom)
+		throws IOException
+	{
+		return this.exportPDF.exporter(parent, composant, tailleReelle, zoom);
 	}
 
 	public int getNombreClasses()

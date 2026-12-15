@@ -8,6 +8,7 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.*;
@@ -261,6 +262,21 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	public double getZoom()
 	{
 		return this.zoom;
+	}
+
+	public boolean exporterDiagramme() throws IOException
+	{
+		if (this.frameMere == null || this.frameMere.getCtrl() == null
+			|| this.frameMere.getCtrl().getNombreClasses() == 0)
+		{
+			return false;
+		}
+
+		Dimension tailleReelle = getPreferredSize();
+		tailleReelle = new Dimension(
+			(int) Math.ceil(tailleReelle.width / this.zoom),
+			(int) Math.ceil(tailleReelle.height / this.zoom));
+		return this.frameMere.getCtrl().exporter(this.frameMere, this, tailleReelle, this.zoom);
 	}
 
 	public Dimension getPreferredSize()
