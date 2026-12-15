@@ -9,3 +9,4 @@
 -redimensier quand pas pleine ecran
 -faire en sorte que les boutons de creation ne s affiche pas quand il y a pas de diagramme ouvert
 -soulignement dans panel propriete
+-pouvoir modifier un attributs et des methode
