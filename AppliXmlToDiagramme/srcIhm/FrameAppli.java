@@ -2,6 +2,8 @@ package AppliXmlToDiagramme.srcIhm;
 
 import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.io.File;
 import java.io.IOException;
 import javax.swing.*;
@@ -78,8 +80,43 @@ public class FrameAppli extends JFrame
 		this.add(this.panelStructure, BorderLayout.WEST);
 		this.add(this.menuBarDown,    BorderLayout.SOUTH);
 
+		this.addComponentListener(new ComponentAdapter()
+		{
+			public void componentResized(ComponentEvent e)
+			{
+				redimensionnerPanel();
+			}
+		});
+
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		this.setVisible(true);
+	}
+
+	public void redimensionnerPanel()
+	{
+		int contentWidth = this.getContentPane().getWidth();
+		if (contentWidth <= 0)
+			return;
+
+		int width = (int) (contentWidth * 0.2);
+
+		boolean structureChanged = appliquerLargeurPreferee(this.panelStructure, width);
+		boolean proprieteChanged = appliquerLargeurPreferee(this.panelPropriete, width);
+
+		if (structureChanged || proprieteChanged)
+			this.getContentPane().revalidate();
+	}
+
+	private boolean appliquerLargeurPreferee(JComponent composant, int largeur)
+	{
+		if (composant == null)
+			return false;
+
+		if (composant.getPreferredSize().width == largeur)
+			return false;
+
+		composant.setPreferredSize(new Dimension(largeur, 0));
+		return true;
 	}
 
 	/***
