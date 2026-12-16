@@ -3,6 +3,7 @@ package AppliXmlToDiagramme.srcControleur;
 import AppliXmlToDiagramme.srcDTO.*;
 import AppliXmlToDiagramme.srcMetier.*;
 import AppliXmlToDiagramme.srcService.ExportPDF;
+import AppliXmlToDiagramme.srcService.ServiceDisposition;
 import AppliXmlToDiagramme.srcXML.LecteurXML;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -26,6 +27,7 @@ public class ControleurPrincipal
 	private File fichierCourant;
 	private Diagramme diagramme;
 	private ExportPDF exportPDF;
+	private final ServiceDisposition serviceDisposition = new ServiceDisposition();
 	private int classeSelectionnee = -1;
 	private LecteurXML lecteurXML;
 	private ArrayList<String> classesSupprimees;
@@ -238,6 +240,11 @@ public class ControleurPrincipal
 		this.classe(index).setPosition(x, y);
 	}
 
+	public void disposerAutomatiquement()
+	{
+		this.serviceDisposition.disposer(this.diagramme);
+	}
+
 	/** 
 	 * Retourne les attributs d'une classe.
 	 * @param index l'indice de la classe.
@@ -260,7 +267,7 @@ public class ControleurPrincipal
 
 	public List<String> getAttributsDiagramme(int index)
 	{
-		return formaterMembresPourDiagramme(this.classe(index).getAttributs());
+		return ServiceDisposition.formaterMembresPourDiagramme(this.classe(index).getAttributs());
 	}
 
 	/** Modifie l'affichage d'un attribut sans le supprimer de la classe. */
@@ -316,7 +323,7 @@ public class ControleurPrincipal
 
 	public List<String> getMethodesDiagramme(int index)
 	{
-		return formaterMembresPourDiagramme(this.classe(index).getMethodes());
+		return ServiceDisposition.formaterMembresPourDiagramme(this.classe(index).getMethodes());
 	}
 
 	/** Modifie l'affichage d'une méthode sans la supprimer de la classe. */
@@ -329,32 +336,6 @@ public class ControleurPrincipal
 	public boolean isMethodeAffiche(int indexClasse, int indexMethode)
 	{
 		return this.classe(indexClasse).getMethodes().get(indexMethode).isAffiche();
-	}
-
-	private List<String> formaterMembresPourDiagramme(List<? extends Membre> membres)
-	{
-		List<String> lignes = new ArrayList<>();
-		for (Membre membre : membres)
-		{
-			// Les membres masqués restent dans le modèle, mais ne sont pas dessinés.
-			if (!membre.isAffiche()) continue;
-			StringBuilder ligne = new StringBuilder(membre.toString());
-			if (!membre.getStereotypes().isEmpty())
-			{
-				ligne.append(" «");
-				for (int i = 0; i < membre.getStereotypes().size(); i++)
-				{
-					if (i > 0)
-					{
-						ligne.append(", ");
-					}
-					ligne.append(membre.getStereotypes().get(i));
-				}
-				ligne.append('»');
-			}
-			lignes.add(ligne.toString());
-		}
-		return lignes;
 	}
 
 	/** 

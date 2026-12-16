@@ -1,4 +1,4 @@
--rediger document utilisateur et programmeur
+-rediger document utilisateur et 	
 -possitionner automatiquement les classes
 -commenter le code 
 -reorganiser le code
