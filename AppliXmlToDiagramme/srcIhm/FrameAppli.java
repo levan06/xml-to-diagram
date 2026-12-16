@@ -170,6 +170,7 @@ public class FrameAppli extends JFrame
 	/** Revient à l'écran d'accueil après la suppression de toutes les classes. */
 	public void afficherAccueil()
 	{
+		this.panelTop.CacherBoutons();
 		this.cacherProprietes();
 		this.cacherRelation();
 		this.panelPropriete.setClasse(-1);
