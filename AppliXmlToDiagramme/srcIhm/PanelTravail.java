@@ -540,9 +540,16 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 			g2.drawLine(boite.x, y - 15, boite.x + boite.width, y - 15);
 
-			for (String methode : methodes)
+			for (int indexMethode = 0; indexMethode < methodes.size(); indexMethode++)
 			{
-				g2.drawString(methode, boite.x + 10, y);
+				String methode = methodes.get(indexMethode);
+				int xMethode = boite.x + 10;
+				g2.drawString(methode, xMethode, y);
+				if (this.frameMere.getCtrl().isMethodeStatiqueClasse(i, indexMethode))
+				{
+					int largeurMethode = g2.getFontMetrics().stringWidth(methode);
+					g2.drawLine(xMethode, y + 3, xMethode + largeurMethode, y + 3);
+				}
 				y += 22;
 			}
 		}

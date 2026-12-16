@@ -25,6 +25,7 @@ public class FrameAppli extends JFrame
 	private PanelPropriete panelPropriete;
 	private PanelRelation  panelRelation;
 	private PanelStructure panelStructure;
+	private final int largeurMinimumProprietes;
 
 	private JMenuBar menuBarDown;
 	private JLabel   nomFichierOuvert;
@@ -52,6 +53,7 @@ public class FrameAppli extends JFrame
 		this.panel          = new PanelTravail(this);
 		this.panelTop       = new PanelTop(this);
 		this.panelPropriete = new PanelPropriete(this);
+		this.largeurMinimumProprietes = this.panelPropriete.getPreferredSize().width;
 		this.panelRelation  = new PanelRelation(this);
 		this.panelStructure = new PanelStructure(this);
 		this.scrollPanel    = new JScrollPane(
@@ -103,7 +105,8 @@ public class FrameAppli extends JFrame
 		int width = (int) (contentWidth * 0.2);
 
 		boolean structureChanged = appliquerLargeurPreferee(this.panelStructure, width);
-		boolean proprieteChanged = appliquerLargeurPreferee(this.panelPropriete, width);
+		int largeurProprietes = Math.max(width, this.largeurMinimumProprietes);
+		boolean proprieteChanged = appliquerLargeurPreferee(this.panelPropriete, largeurProprietes);
 
 		if (structureChanged || proprieteChanged)
 			this.getContentPane().revalidate();
