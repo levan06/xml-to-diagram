@@ -13,6 +13,8 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.font.TextAttribute;
 import java.util.Collections;
 import javax.swing.BoxLayout;
@@ -87,11 +89,13 @@ public class PanelPropriete extends JPanel implements ActionListener
 	private JLabel lblAttributs;
 	private JPanel listeAttributs;
 	private int    indexAttributSelectionne;
+	private JPanel ligneAttributSelectionnee;
 
 	private JPanel pnlMethodes;
 	private JLabel lblMethodes;
 	private JPanel listeMethodes;
 	private int    indexMethodeSelectionnee;
+	private JPanel ligneMethodeSelectionnee;
 
 	private JPanel  pnlBtnAttribut;
 	private JButton btnAjouterAttribut;
@@ -366,8 +370,10 @@ public class PanelPropriete extends JPanel implements ActionListener
 				return;
 			}
 
-			JCheckBox caseAttribut = (JCheckBox) this.listeAttributs.getComponent(index);
-			mettreTexteCase(caseAttribut, formaterAttribut(stereo, nom, type, visibilite, estFinal), caseAttribut.isSelected());
+			JPanel ligneAttribut = (JPanel) this.listeAttributs.getComponent(index);
+			JCheckBox caseAttribut = (JCheckBox) ligneAttribut.getComponent(0);
+			JLabel texteAttribut = (JLabel) ligneAttribut.getComponent(1);
+			mettreTexteCase(texteAttribut, formaterAttribut(stereo, nom, type, visibilite, estFinal), caseAttribut.isSelected());
 			this.frameMere.dessinerUML();
 		}
 
@@ -453,21 +459,19 @@ public class PanelPropriete extends JPanel implements ActionListener
 				return;
 			}
 
-			JCheckBox caseMethode = (JCheckBox) this.listeMethodes.getComponent(index);
-			mettreTexteCase(caseMethode, formaterMethode(stereo, nom, type, parametres, visibilite, estFinal), caseMethode.isSelected());
+			JPanel ligneMethode = (JPanel) this.listeMethodes.getComponent(index);
+			JCheckBox caseMethode = (JCheckBox) ligneMethode.getComponent(0);
+			JLabel texteMethode = (JLabel) ligneMethode.getComponent(1);
+			mettreTexteCase(texteMethode, formaterMethode(stereo, nom, type, parametres, visibilite, estFinal), caseMethode.isSelected());
 			this.frameMere.dessinerUML();
 		}
 
 		if (e.getSource() == this.btnSupprimerAttribut)
 		{
 			int indexClasse = this.frameMere.getClasseSelectionnee();
-			Component[] cases = this.listeAttributs.getComponents();
-			boolean suppression = false;
-			// Suppression à rebours pour que les indices des éléments restants ne changent pas.
-			for (int index = cases.length - 1; index >= 0; index--)
+			int index = this.indexAttributSelectionne;
+			if (index >= 0)
 			{
-				JCheckBox caseAttribut = (JCheckBox) cases[index];
-				if (!caseAttribut.isSelected()) continue;
 				try
 				{
 					this.frameMere.getCtrl().supprimerAttribut(indexClasse, index);
@@ -477,11 +481,6 @@ public class PanelPropriete extends JPanel implements ActionListener
 					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
 					return;
 				}
-				this.listeAttributs.remove(caseAttribut);
-				suppression = true;
-			}
-			if (suppression)
-			{
 				this.setClasse(indexClasse);
 				this.frameMere.dessinerUML();
 			}
@@ -490,13 +489,9 @@ public class PanelPropriete extends JPanel implements ActionListener
 		if (e.getSource() == this.btnSupprimerMethode)
 		{
 			int indexClasse = this.frameMere.getClasseSelectionnee();
-			Component[] cases = this.listeMethodes.getComponents();
-			boolean suppression = false;
-			// Même traitement que pour les attributs, avec les indices des méthodes.
-			for (int index = cases.length - 1; index >= 0; index--)
+			int index = this.indexMethodeSelectionnee;
+			if (index >= 0)
 			{
-				JCheckBox caseMethode = (JCheckBox) cases[index];
-				if (!caseMethode.isSelected()) continue;
 				try
 				{
 					this.frameMere.getCtrl().supprimerMethode(indexClasse, index);
@@ -506,11 +501,6 @@ public class PanelPropriete extends JPanel implements ActionListener
 					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
 					return;
 				}
-				this.listeMethodes.remove(caseMethode);
-				suppression = true;
-			}
-			if (suppression)
-			{
 				this.setClasse(indexClasse);
 				this.frameMere.dessinerUML();
 			}
@@ -558,13 +548,13 @@ public class PanelPropriete extends JPanel implements ActionListener
 	}
 
 	/** Construit la case d'un attribut et la relie à son entrée dans le modèle. */
-	private JCheckBox creerCaseAttribut(int indexClasse, int indexAttribut, String texte, boolean affiche)
+	private JPanel creerCaseAttribut(int indexClasse, int indexAttribut, String texte, boolean affiche)
 	{
 		return creerCaseMembre(indexClasse, indexAttribut, texte, affiche, true);
 	}
 
 	/** Construit la case d'une méthode et la relie à son entrée dans le modèle. */
-	private JCheckBox creerCaseMethode(int indexClasse, int indexMethode, String texte, boolean affiche)
+	private JPanel creerCaseMethode(int indexClasse, int indexMethode, String texte, boolean affiche)
 	{
 		return creerCaseMembre(indexClasse, indexMethode, texte, affiche, false);
 	}
@@ -573,40 +563,77 @@ public class PanelPropriete extends JPanel implements ActionListener
 	 * Crée une case qui masque ou réaffiche un membre dans le diagramme.
 	 * Une case cochée signifie que le membre est masqué et doit être barré dans le panneau.
 	 */
-	private JCheckBox creerCaseMembre(int indexClasse, int indexMembre, String texte, boolean affiche, boolean attribut)
+	private JPanel creerCaseMembre(int indexClasse, int indexMembre, String texte, boolean affiche, boolean attribut)
 	{
+		JPanel ligne = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
 		JCheckBox caseMembre = new JCheckBox();
+		JLabel texteMembre = new JLabel();
 		caseMembre.setSelected(!affiche);
-		mettreTexteCase(caseMembre, texte, !affiche);
+		mettreTexteCase(texteMembre, texte, !affiche);
+		ligne.setOpaque(true);
+		ligne.add(caseMembre);
+		ligne.add(texteMembre);
 		caseMembre.addItemListener(e ->
 		{
 			boolean masquer = e.getStateChange() == ItemEvent.SELECTED;
-			mettreTexteCase(caseMembre, texte, masquer);
+			mettreTexteCase(texteMembre, texte, masquer);
 			if (attribut)
 			{
-				this.indexAttributSelectionne = indexMembre;
-				this.btnModifierAttribut.setEnabled(true);
-				remplirAttribut(indexMembre);
 				this.frameMere.getCtrl().setAttributAffiche(indexClasse, indexMembre, !masquer);
 			}
 			else
 			{
-				this.indexMethodeSelectionnee = indexMembre;
-				this.btnModifierMethode.setEnabled(true);
-				remplirMethode(indexMembre);
 				this.frameMere.getCtrl().setMethodeAffiche(indexClasse, indexMembre, !masquer);
 			}
 			this.frameMere.dessinerUML();
 		});
-		return caseMembre;
+
+		// Seul le clic sur la case change la visibilité; le texte sélectionne la ligne.
+		texteMembre.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mouseClicked(MouseEvent e)
+			{
+				selectionnerLigne(ligne, indexClasse, indexMembre, attribut);
+			}
+		});
+		return ligne;
+	}
+
+	/** Sélectionne une ligne pour les actions Modifier ou Supprimer, sans toucher à sa case. */
+	private void selectionnerLigne(JPanel ligne, int indexClasse, int indexMembre, boolean attribut)
+	{
+		if (attribut)
+		{
+			if (this.ligneAttributSelectionnee != null)
+			{
+				this.ligneAttributSelectionnee.setBackground(UIManager.getColor("Panel.background"));
+			}
+			this.ligneAttributSelectionnee = ligne;
+			this.indexAttributSelectionne = indexMembre;
+			this.btnModifierAttribut.setEnabled(true);
+			remplirAttribut(indexMembre);
+		}
+		else
+		{
+			if (this.ligneMethodeSelectionnee != null)
+			{
+				this.ligneMethodeSelectionnee.setBackground(UIManager.getColor("Panel.background"));
+			}
+			this.ligneMethodeSelectionnee = ligne;
+			this.indexMethodeSelectionnee = indexMembre;
+			this.btnModifierMethode.setEnabled(true);
+			remplirMethode(indexMembre);
+		}
+		ligne.setBackground(UIManager.getColor("List.selectionBackground"));
 	}
 
 	/** Affiche le texte normal ou barré selon l'état de visibilité du membre. */
-	private void mettreTexteCase(JCheckBox caseMembre, String texte, boolean barre)
+	private void mettreTexteCase(JLabel texteMembre, String texte, boolean barre)
 	{
 		Font policeNormale = UIManager.getFont("CheckBox.font");
-		caseMembre.setText(texte);
-		caseMembre.setFont(barre
+		texteMembre.setText(texte);
+		texteMembre.setFont(barre
 			? policeNormale.deriveFont(Collections.singletonMap(
 				TextAttribute.STRIKETHROUGH, TextAttribute.STRIKETHROUGH_ON))
 			: policeNormale);
@@ -666,6 +693,8 @@ public class PanelPropriete extends JPanel implements ActionListener
 	{
 		this.indexAttributSelectionne = -1;
 		this.indexMethodeSelectionnee = -1;
+		this.ligneAttributSelectionnee = null;
+		this.ligneMethodeSelectionnee = null;
 		this.btnModifierAttribut.setEnabled(false);
 		this.btnModifierMethode.setEnabled(false);
 		// Reconstruit les deux listes en conservant l'état de visibilité enregistré dans le modèle.
