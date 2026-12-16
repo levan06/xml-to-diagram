@@ -480,12 +480,12 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 			if (i == this.classeSelectionnee)
 			{
-				g2.setColor(new Color(220, 90, 40));
+				g2.setColor(Color.BLACK);
 				g2.setStroke(new BasicStroke(2.5f));
 			}
 			else
 			{
-				g2.setColor(new Color(75, 110, 160));
+				g2.setColor(Color.BLACK);
 				g2.setStroke(new BasicStroke(1.5f));
 			}
 			g2.drawRect(boite.x, boite.y, boite.width, boite.height);
