@@ -8,3 +8,4 @@
 -soulignement dans panel propriete
 -pouvoir modifier un attributs et des methode
 -quand on supprime toute les classe d un diagramme les panel des cotes reste afficher 
+-changer la generation du pdf pour utiliser que du java natif
