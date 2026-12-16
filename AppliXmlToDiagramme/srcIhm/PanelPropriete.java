@@ -1,5 +1,9 @@
 package AppliXmlToDiagramme.srcIhm;
 
+import AppliXmlToDiagramme.srcMetier.Attribut;
+import AppliXmlToDiagramme.srcMetier.Methode;
+import AppliXmlToDiagramme.srcMetier.Parametre;
+import AppliXmlToDiagramme.srcMetier.Visibilite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -86,10 +90,12 @@ public class PanelPropriete extends JPanel implements ActionListener
 	
 	private JPanel  pnlBtnAttribut;
 	private JButton btnAjouterAttribut;
+	private JButton btnModifierAttribut;
 	private JButton btnSupprimerAttribut;
 
 	private JPanel  pnlBtnMethode;
 	private JButton btnAjouterMethode;
+	private JButton btnModifierMethode;
 	private JButton btnSupprimerMethode;
 
 	private FrameAppli frameMere;
@@ -157,9 +163,13 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.cbReturnType     = new JTextField(10);
 		
 		this.btnAjouterAttribut   = new JButton("Ajouter");
+		this.btnModifierAttribut  = new JButton("Modifier");
 		this.btnSupprimerAttribut = new JButton("Supprimer");
 		this.btnAjouterMethode    = new JButton("Ajouter");
+		this.btnModifierMethode   = new JButton("Modifier");
 		this.btnSupprimerMethode  = new JButton("Supprimer");
+		this.btnModifierAttribut.setEnabled(false);
+		this.btnModifierMethode.setEnabled(false);
 		
 		this.chkFinalAttribut = new JCheckBox("");
 		this.chkStaticAttribut = new JCheckBox("");
@@ -239,9 +249,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlCreationMethode.add(this.pnlReturnType);
 
 		this.pnlBtnAttribut.add(this.btnAjouterAttribut);
+		this.pnlBtnAttribut.add(this.btnModifierAttribut);
 		this.pnlBtnAttribut.add(this.btnSupprimerAttribut);
 
 		this.pnlBtnMethode.add(this.btnAjouterMethode);
+		this.pnlBtnMethode.add(this.btnModifierMethode);
 		this.pnlBtnMethode.add(this.btnSupprimerMethode);
 
 		this.pnlAttributs.add(this.lblAttributs, BorderLayout.NORTH);
@@ -269,9 +281,30 @@ public class PanelPropriete extends JPanel implements ActionListener
 		/*-------------------------------*/
 
 		this.btnAjouterAttribut  .addActionListener(this);
+		this.btnModifierAttribut .addActionListener(this);
 		this.btnSupprimerAttribut.addActionListener(this);
 		this.btnAjouterMethode   .addActionListener(this);
+		this.btnModifierMethode  .addActionListener(this);
 		this.btnSupprimerMethode .addActionListener(this);
+
+		this.listeAttributs.addListSelectionListener(e ->
+		{
+			if (!e.getValueIsAdjusting())
+			{
+				int index = this.listeAttributs.getSelectedIndex();
+				this.btnModifierAttribut.setEnabled(index >= 0);
+				if (index >= 0) remplirAttribut(index);
+			}
+		});
+		this.listeMethodes.addListSelectionListener(e ->
+		{
+			if (!e.getValueIsAdjusting())
+			{
+				int index = this.listeMethodes.getSelectedIndex();
+				this.btnModifierMethode.setEnabled(index >= 0);
+				if (index >= 0) remplirMethode(index);
+			}
+		});
 	}
 
 	@Override
@@ -314,6 +347,44 @@ public class PanelPropriete extends JPanel implements ActionListener
 			}
 		}
 
+		if (e.getSource() == this.btnModifierAttribut)
+		{
+			int index = this.listeAttributs.getSelectedIndex();
+			String nom = this.txtNomAttribut.getText().trim();
+			String type = this.txtType.getText().trim();
+			String stereo = this.txtStereo.getText().trim();
+			boolean estFinal = this.chkFinalAttribut.isSelected();
+			boolean estStatic = this.chkStaticAttribut.isSelected();
+			String visibilite = (String) this.cbVisibiliteAttribut.getSelectedItem();
+
+			if (index < 0) return;
+			if (nom.isEmpty())
+			{
+				JOptionPane.showMessageDialog(this, "Le nom de l'attribut ne peut pas être vide.",
+					"Attribut invalide", JOptionPane.WARNING_MESSAGE);
+				return;
+			}
+			if (estFinal) nom = nom.toUpperCase();
+			try
+			{
+				this.frameMere.getCtrl().modifierAttribut(this.frameMere.getClasseSelectionnee(),
+					index, nom, type, visibilite, estFinal, estStatic, stereo);
+			}
+			catch (IllegalArgumentException erreur)
+			{
+				JOptionPane.showMessageDialog(this, erreur.getMessage(),
+					"Attribut invalide", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+			catch (IllegalStateException erreur)
+			{
+				JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+			this.modeleAttributs.set(index, formaterAttribut(stereo, nom, type, visibilite, estFinal));
+			this.frameMere.dessinerUML();
+		}
+
 		if (e.getSource() == this.btnAjouterMethode)
 		{
 			String nom        = this.txtNomMethode   .getText().trim();
@@ -354,6 +425,45 @@ public class PanelPropriete extends JPanel implements ActionListener
 				this.chkFinalMethode    .setSelected(false);
 				this.frameMere.dessinerUML();
 			}
+		}
+
+		if (e.getSource() == this.btnModifierMethode)
+		{
+			int index = this.listeMethodes.getSelectedIndex();
+			String nom = this.txtNomMethode.getText().trim();
+			String type = this.cbReturnType.getText().trim();
+			String parametres = this.txtParametres.getText().trim();
+			String stereo = this.txtStereoMethode.getText().trim();
+			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
+			boolean estFinal = this.chkFinalMethode.isSelected();
+			boolean estStatic = this.chkStaticMethode.isSelected();
+
+			if (index < 0) return;
+			if (nom.isEmpty())
+			{
+				JOptionPane.showMessageDialog(this, "Le nom de la méthode ne peut pas être vide.",
+					"Méthode invalide", JOptionPane.WARNING_MESSAGE);
+				return;
+			}
+			try
+			{
+				this.frameMere.getCtrl().modifierMethode(this.frameMere.getClasseSelectionnee(),
+					index, nom, type, visibilite, parametres, estFinal, estStatic, stereo);
+			}
+			catch (IllegalArgumentException erreur)
+			{
+				JOptionPane.showMessageDialog(this, erreur.getMessage(),
+					"Paramètres invalides", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+			catch (IllegalStateException erreur)
+			{
+				JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
+				return;
+			}
+			this.modeleMethodes.set(index,
+				formaterMethode(stereo, nom, type, parametres, visibilite, estFinal));
+			this.frameMere.dessinerUML();
 		}
 
 		if (e.getSource() == this.btnSupprimerAttribut)
@@ -407,6 +517,46 @@ public class PanelPropriete extends JPanel implements ActionListener
 		}
 	}
 
+	private void remplirAttribut(int index)
+	{
+		Attribut attribut = this.frameMere.getCtrl().getAttributClasse(this.frameMere.getClasseSelectionnee(), index);
+		this.txtNomAttribut.setText(attribut.getNom());
+		this.txtType.setText(attribut.getType());
+		this.txtStereo.setText(String.join(", ", attribut.getStereotypes()));
+		this.chkFinalAttribut.setSelected(attribut.isConstante());
+		this.chkStaticAttribut.setSelected(attribut.isStatique());
+		this.cbVisibiliteAttribut.setSelectedItem(texteVisibilite(attribut.getVisibilite()));
+	}
+
+	private void remplirMethode(int index)
+	{
+		Methode methode = this.frameMere.getCtrl().getMethodeClasse(this.frameMere.getClasseSelectionnee(), index);
+		this.txtNomMethode.setText(methode.getNom());
+		this.cbReturnType.setText(methode.getType());
+		this.txtStereoMethode.setText(String.join(", ", methode.getStereotypes()));
+		this.chkFinalMethode.setSelected(methode.isFinale());
+		this.chkStaticMethode.setSelected(methode.isStatique());
+		this.cbVisibiliteMethode.setSelectedItem(texteVisibilite(methode.getVisibilite()));
+
+		StringBuilder parametres = new StringBuilder();
+		for (Parametre parametre : methode.getParametres())
+		{
+			if (parametres.length() > 0) parametres.append(", ");
+			parametres.append(parametre.getNom()).append(" : ").append(parametre.getType());
+		}
+		this.txtParametres.setText(parametres.toString());
+	}
+
+	private String texteVisibilite(Visibilite visibilite)
+	{
+		switch (visibilite)
+		{
+			case PRIVEE: return "Private";
+			case PROTEGEE: return "Protected";
+			default: return "Public";
+		}
+	}
+
 	/**
 	 * Formate un attribut selon les règles de notation UML.
 	 * @param stereo le stéréotype de l'attribut.
@@ -437,7 +587,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 	 * @param type le type de retour de la méthode.
 	 * @param parametres les paramètres de la méthode.
 	 * @param visibilite la visibilité de la méthode.
-	 * @param estFinal indique si la méthode est final.
+	 * @param estFinal indique si la méthode est finale.
 	 * @return la chaîne formatée représentant la méthode.
 	 */
 	private String formaterMethode(String stereo, String nom, String type, String parametres, String visibilite, boolean estFinal)
@@ -461,6 +611,8 @@ public class PanelPropriete extends JPanel implements ActionListener
 	{
 		this.modeleAttributs.clear();
 		this.modeleMethodes .clear();
+		this.btnModifierAttribut.setEnabled(false);
+		this.btnModifierMethode.setEnabled(false);
 
 		if (indexClasse < 0 || indexClasse >= this.frameMere.getCtrl().getNombreClasses())
 		{

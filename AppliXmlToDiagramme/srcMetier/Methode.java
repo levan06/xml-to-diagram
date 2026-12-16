@@ -13,6 +13,7 @@ SAE 3.01 | Développement d'une application
 public class Methode extends Membre
 {
 	private boolean   abstraite;
+	private boolean   finale;
 	private final List<Parametre> parametres = new ArrayList<>();
 
 	/**
@@ -53,10 +54,12 @@ public class Methode extends Membre
 	}
 
 	public boolean   isAbstraite () { return this.abstraite; }
+	public boolean   isFinale    () { return this.finale;    }
 	public Parametre getParametre() { return this.parametres.isEmpty() ? null : this.parametres.get(0); }
 	public List<Parametre> getParametres() { return this.parametres; }
 
 	public void setAbstraite(boolean abs)     { this.abstraite = abs;   }
+	public void setFinale   (boolean finale)  { this.finale = finale;   }
 	public void setParametre(Parametre param) { this.parametres.clear(); if (param != null) this.parametres.add(param); }
 
 	@Override

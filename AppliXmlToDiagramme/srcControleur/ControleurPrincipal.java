@@ -240,6 +240,11 @@ public class ControleurPrincipal
 		return attributs;
 	}
 
+	public Attribut getAttributClasse(int indexClasse, int indexAttribut)
+	{
+		return this.classe(indexClasse).getAttributs().get(indexAttribut);
+	}
+
 	public List<String> getAttributsDiagramme(int index)
 	{
 		return formaterMembresPourDiagramme(this.classe(index).getAttributs());
@@ -264,6 +269,11 @@ public class ControleurPrincipal
 			methodes.add(methode.toString());
 		}
 		return methodes;
+	}
+
+	public Methode getMethodeClasse(int indexClasse, int indexMethode)
+	{
+		return this.classe(indexClasse).getMethodes().get(indexMethode);
 	}
 
 	public List<String> getMethodesDiagramme(int index)
@@ -452,16 +462,7 @@ public class ControleurPrincipal
 	public void addAttribut(int indexClasse, String nom, String type, String visibiliteTexte,
 		boolean estFinal, boolean estStatic, String stereotypes)
 	{
-		Visibilite visibilite;
-		switch (visibiliteTexte)
-		{
-			case "Private": visibilite = Visibilite.PRIVEE; break;
-			case "Protected": visibilite = Visibilite.PROTEGEE; break;
-			default: visibilite = Visibilite.PUBLIQUE; break;
-		}
-
-		Attribut attribut = new Attribut(nom, type, visibilite, estStatic, true, estFinal);
-		ajouterStereotypes(attribut, stereotypes);
+		Attribut attribut = creerAttribut(nom, type, visibiliteTexte, estFinal, estStatic, stereotypes);
 		ClasseUML classe = this.classe(indexClasse);
 		classe.getAttributs().add(attribut);
 		if (this.lecteurXML != null && !this.lecteurXML.addAttribut(classe.getNom(), attribut))
@@ -469,6 +470,34 @@ public class ControleurPrincipal
 			classe.getAttributs().remove(attribut);
 			throw new IllegalStateException("Impossible d'enregistrer l'attribut dans le fichier XML.");
 		}
+	}
+
+	public void modifierAttribut(int indexClasse, int indexAttribut, String nom, String type,
+		String visibiliteTexte, boolean estFinal, boolean estStatic, String stereotypes)
+	{
+		List<Attribut> attributs = this.classe(indexClasse).getAttributs();
+		if (indexAttribut < 0 || indexAttribut >= attributs.size())
+		{
+			throw new IllegalArgumentException("Indice d'attribut invalide : " + indexAttribut);
+		}
+
+		Attribut attribut = creerAttribut(nom, type, visibiliteTexte, estFinal, estStatic, stereotypes);
+		ClasseUML classe = this.classe(indexClasse);
+		if (this.lecteurXML != null
+			&& !this.lecteurXML.modifierAttribut(classe.getNom(), indexAttribut, attribut))
+		{
+			throw new IllegalStateException("Impossible de modifier l'attribut dans le fichier XML.");
+		}
+		attributs.set(indexAttribut, attribut);
+	}
+
+	private Attribut creerAttribut(String nom, String type, String visibiliteTexte,
+		boolean estFinal, boolean estStatic, String stereotypes)
+	{
+		Visibilite visibilite = convertirVisibilite(visibiliteTexte);
+		Attribut attribut = new Attribut(nom, type, visibilite, estStatic, true, estFinal);
+		ajouterStereotypes(attribut, stereotypes);
+		return attribut;
 	}
 
 	/** 
@@ -503,18 +532,46 @@ public class ControleurPrincipal
 	public void addMethode(int indexClasse, String nom, String type, String visibiliteTexte,
 	                       String texteParametres, boolean estFinal, boolean estStatic)
 	{
-		Visibilite visibilite;
-		switch (visibiliteTexte)
+		Methode methode = creerMethode(nom, type, visibiliteTexte, texteParametres, estFinal, estStatic);
+		ClasseUML classe = this.classe(indexClasse);
+		classe.getMethodes().add(methode);
+		if (this.lecteurXML != null && !this.lecteurXML.addMethode(classe.getNom(), methode))
 		{
-			case "Private": visibilite = Visibilite.PRIVEE; break;
-			case "Protected": visibilite = Visibilite.PROTEGEE; break;
-			default: visibilite = Visibilite.PUBLIQUE; break;
+			classe.getMethodes().remove(methode);
+			throw new IllegalStateException("Impossible d'enregistrer la méthode dans le fichier XML.");
+		}
+	}
+
+	public void modifierMethode(int indexClasse, int indexMethode, String nom, String type,
+		String visibiliteTexte, String texteParametres, boolean estFinal, boolean estStatic, String stereotypes)
+	{
+		List<Methode> methodes = this.classe(indexClasse).getMethodes();
+		if (indexMethode < 0 || indexMethode >= methodes.size())
+		{
+			throw new IllegalArgumentException("Indice de méthode invalide : " + indexMethode);
 		}
 
-		Methode methode = new Methode(nom, type, visibilite, estFinal, true, estStatic, (Parametre) null);
+		Methode ancienneMethode = methodes.get(indexMethode);
+		Methode methode = creerMethode(nom, type, visibiliteTexte, texteParametres, estFinal, estStatic);
+		methode.setAbstraite(ancienneMethode.isAbstraite());
+		ajouterStereotypes(methode, stereotypes);
+		ClasseUML classe = this.classe(indexClasse);
+		if (this.lecteurXML != null
+			&& !this.lecteurXML.modifierMethode(classe.getNom(), indexMethode, methode))
+		{
+			throw new IllegalStateException("Impossible de modifier la méthode dans le fichier XML.");
+		}
+		methodes.set(indexMethode, methode);
+	}
+
+	private Methode creerMethode(String nom, String type, String visibiliteTexte,
+		String texteParametres, boolean estFinal, boolean estStatic)
+	{
+		Methode methode = new Methode(nom, type, convertirVisibilite(visibiliteTexte),
+			estStatic, true, false, (Parametre) null);
+		methode.setFinale(estFinal);
 		if (texteParametres != null && !texteParametres.trim().isEmpty())
 		{
-			// Chaque paramètre doit respecter le format « nom : type ».
 			for (String texteParametre : texteParametres.split(","))
 			{
 				String[] morceaux = texteParametre.trim().split(":", 2);
@@ -527,13 +584,16 @@ public class ControleurPrincipal
 				methode.getParametres().add(new Parametre(morceaux[0].trim(), morceaux[1].trim()));
 			}
 		}
+		return methode;
+	}
 
-		ClasseUML classe = this.classe(indexClasse);
-		classe.getMethodes().add(methode);
-		if (this.lecteurXML != null && !this.lecteurXML.addMethode(classe.getNom(), methode))
+	private Visibilite convertirVisibilite(String texte)
+	{
+		switch (texte)
 		{
-			classe.getMethodes().remove(methode);
-			throw new IllegalStateException("Impossible d'enregistrer la méthode dans le fichier XML.");
+			case "Private": return Visibilite.PRIVEE;
+			case "Protected": return Visibilite.PROTEGEE;
+			default: return Visibilite.PUBLIQUE;
 		}
 	}
 

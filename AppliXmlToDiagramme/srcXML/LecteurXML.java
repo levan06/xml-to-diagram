@@ -177,7 +177,7 @@ public class LecteurXML {
 													   element.getAttributeValue("type"),
 										   visibilite(element.getAttributeValue("visibilite")),
 										   Boolean.parseBoolean(element.getAttributeValue("statique")),
-										   true, false);
+										   true, Boolean.parseBoolean(element.getAttributeValue("final")));
 					for (Element elementStereotype : element.getChildren("stereotype"))
 					{
 						attribut.ajouterStereotype(elementStereotype.getAttributeValue("nom"));
@@ -191,6 +191,9 @@ public class LecteurXML {
 					Methode methode = new Methode( element.getAttributeValue("nom"),
 											       valeur(element.getAttributeValue("retour"), "void"),
 												   valeur(element.getAttributeValue("visibilite"), ""));
+					methode.setStatique(Boolean.parseBoolean(element.getAttributeValue("statique")));
+					methode.setFinale(Boolean.parseBoolean(element.getAttributeValue("final")));
+					methode.setAbstraite(Boolean.parseBoolean(element.getAttributeValue("abstraite")));
 
 					for (Element elementStereotype : element.getChildren("stereotype"))
 					{
@@ -311,6 +314,8 @@ public class LecteurXML {
 			element.setAttribute("nom", attribut.getNom());
 			element.setAttribute("type", attribut.getType());
 			element.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+			element.setAttribute("statique", String.valueOf(attribut.isStatique()));
+			element.setAttribute("final", String.valueOf(attribut.isConstante()));
 			for (String stereotype : attribut.getStereotypes())
 			{
 				Element elementStereotype = new Element("stereotype");
@@ -320,6 +325,35 @@ public class LecteurXML {
 			List<Element> methodes = classe.getChildren("methode");
 			if (methodes.isEmpty()) classe.addContent(element);
 			else classe.addContent(classe.indexOf(methodes.get(0)), element);
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	/** Remplace les données d'un attribut existant sans modifier sa position dans la classe. */
+	public boolean modifierAttribut(String nomClasse, int indexAttribut, Attribut attribut)
+	{
+		try
+		{
+			Document document = documentCourant();
+			Element classe = trouverClasse(document, nomClasse);
+			if (classe == null) return false;
+			List<Element> attributs = classe.getChildren("attribut");
+			if (indexAttribut < 0 || indexAttribut >= attributs.size()) return false;
+
+			Element element = attributs.get(indexAttribut);
+			element.setAttribute("nom", attribut.getNom());
+			element.setAttribute("type", attribut.getType());
+			element.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+			element.setAttribute("statique", String.valueOf(attribut.isStatique()));
+			element.setAttribute("final", String.valueOf(attribut.isConstante()));
+			element.removeChildren("stereotype");
+			for (String stereotype : attribut.getStereotypes())
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", stereotype);
+				element.addContent(elementStereotype);
+			}
 			return ecrire(document);
 		}
 		catch (JDOMException | IOException e) { return false; }
@@ -356,6 +390,14 @@ public class LecteurXML {
 					elementAttribut.setAttribute("nom", attribut.getNom());
 					elementAttribut.setAttribute("type", attribut.getType());
 					elementAttribut.setAttribute("visibilite", symbole(attribut.getVisibilite()));
+					elementAttribut.setAttribute("statique", String.valueOf(attribut.isStatique()));
+					elementAttribut.setAttribute("final", String.valueOf(attribut.isConstante()));
+					for (String stereotype : attribut.getStereotypes())
+					{
+						Element elementStereotype = new Element("stereotype");
+						elementStereotype.setAttribute("nom", stereotype);
+						elementAttribut.addContent(elementStereotype);
+					}
 					element.addContent(elementAttribut);
 				}
 			}
@@ -368,6 +410,15 @@ public class LecteurXML {
 					elementMethode.setAttribute("nom", methode.getNom());
 					elementMethode.setAttribute("retour", methode.getType());
 					elementMethode.setAttribute("visibilite", symbole(methode.getVisibilite()));
+					elementMethode.setAttribute("statique", String.valueOf(methode.isStatique()));
+					elementMethode.setAttribute("final", String.valueOf(methode.isFinale()));
+					elementMethode.setAttribute("abstraite", String.valueOf(methode.isAbstraite()));
+					for (String stereotype : methode.getStereotypes())
+					{
+						Element elementStereotype = new Element("stereotype");
+						elementStereotype.setAttribute("nom", stereotype);
+						elementMethode.addContent(elementStereotype);
+					}
 
 					if (!methode.getParametres().isEmpty())
 					{
@@ -427,6 +478,9 @@ public class LecteurXML {
 			element.setAttribute("nom", methode.getNom());
 			element.setAttribute("retour", methode.getType());
 			element.setAttribute("visibilite", symbole(methode.getVisibilite()));
+			element.setAttribute("statique", String.valueOf(methode.isStatique()));
+			element.setAttribute("final", String.valueOf(methode.isFinale()));
+			element.setAttribute("abstraite", String.valueOf(methode.isAbstraite()));
 			for (String stereotype : methode.getStereotypes())
 			{
 				Element elementStereotype = new Element("stereotype");
@@ -441,6 +495,44 @@ public class LecteurXML {
 				element.addContent(elementParametre);
 			}
 			classe.addContent(element);
+			return ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
+	/** Remplace les données d'une méthode existante sans modifier sa position dans la classe. */
+	public boolean modifierMethode(String nomClasse, int indexMethode, Methode methode)
+	{
+		try
+		{
+			Document document = documentCourant();
+			Element classe = trouverClasse(document, nomClasse);
+			if (classe == null) return false;
+			List<Element> methodes = classe.getChildren("methode");
+			if (indexMethode < 0 || indexMethode >= methodes.size()) return false;
+
+			Element element = methodes.get(indexMethode);
+			element.setAttribute("nom", methode.getNom());
+			element.setAttribute("retour", methode.getType());
+			element.setAttribute("visibilite", symbole(methode.getVisibilite()));
+			element.setAttribute("statique", String.valueOf(methode.isStatique()));
+			element.setAttribute("final", String.valueOf(methode.isFinale()));
+			element.setAttribute("abstraite", String.valueOf(methode.isAbstraite()));
+			element.removeChildren("stereotype");
+			element.removeChildren("parametre");
+			for (String stereotype : methode.getStereotypes())
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", stereotype);
+				element.addContent(elementStereotype);
+			}
+			for (Parametre parametre : methode.getParametres())
+			{
+				Element elementParametre = new Element("parametre");
+				elementParametre.setAttribute("nom", parametre.getNom());
+				elementParametre.setAttribute("type", parametre.getType());
+				element.addContent(elementParametre);
+			}
 			return ecrire(document);
 		}
 		catch (JDOMException | IOException e) { return false; }
