@@ -275,6 +275,12 @@ public class ControleurPrincipal
 		return false;
 	}
 
+	/** Indique si une méthode d'une classe est statique. */
+	public boolean isMethodeStatiqueClasse(int indexClasse, int indexMethode)
+	{
+		return this.classe(indexClasse).getMethodes().get(indexMethode).isStatique();
+	}
+
 	/** 
 	 * Retourne les méthodes d'une classe.
 	 * @param index l'indice de la classe.
