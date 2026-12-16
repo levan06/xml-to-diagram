@@ -164,6 +164,19 @@ public class FrameAppli extends JFrame
 		this.panelStructure.afficherDiagramme();
 	}
 
+	/** Revient à l'écran d'accueil après la suppression de toutes les classes. */
+	public void afficherAccueil()
+	{
+		this.cacherProprietes();
+		this.cacherRelation();
+		this.panelPropriete.setClasse(-1);
+		this.panelStructure.effacerArborescence();
+		this.panelStructure.setVisible(false);
+		this.changerPanel(new PanelTravail(this));
+		this.revalidate();
+		this.repaint();
+	}
+
 	public boolean exporterDiagramme() throws IOException
 	{
 		return this.panel.exporterDiagramme();

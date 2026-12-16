@@ -150,9 +150,16 @@ public class PanelTop extends JPanel implements ActionListener
 				return;
 			}
 			this.frameMere.getCtrl().suprrimerClasse();
-
-			this.frameMere.dessinerUML();
-			statut.setText("Classe supprimée");
+			if (this.frameMere.getCtrl().getNombreClasses() == 0)
+			{
+				this.frameMere.afficherAccueil();
+				statut.setText("Toutes les classes ont été supprimées");
+			}
+			else
+			{
+				this.frameMere.dessinerUML();
+				statut.setText("Classe supprimée");
+			}
 		}
 		else if (source == btnSupprimerRelation)
 		{

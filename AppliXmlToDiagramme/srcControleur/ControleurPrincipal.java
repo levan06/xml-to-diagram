@@ -156,7 +156,20 @@ public class ControleurPrincipal
 	{
 		if (this.classeSelectionnee >= 0 && this.classeSelectionnee < this.diagramme.getClasses().size())
 		{
-			this.classesSupprimees.add(this.classe(this.classeSelectionnee).getNom());
+			ClasseUML classeSupprimee = this.classe(this.classeSelectionnee);
+			this.classesSupprimees.add(classeSupprimee.getNom());
+
+			// Retire les relations incidentes pour éviter qu'elles référencent une classe absente.
+			for (int i = this.diagramme.getRelations().size() - 1; i >= 0; i--)
+			{
+				Relation relation = this.diagramme.getRelations().get(i);
+				if (relation.getSource().getClasse() == classeSupprimee ||
+					relation.getCible().getClasse() == classeSupprimee)
+				{
+					this.diagramme.supprimerRelation(i);
+				}
+			}
+
 			this.diagramme.supprimerClasse(this.classeSelectionnee);
 			this.classeSelectionnee = -1;
 		}
