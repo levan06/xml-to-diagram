@@ -78,45 +78,59 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 
 		this.pnlcarte.add(this.lblTitre);
 		this.pnlcarte.add(this.lblAide);
-		add(this.pnlcarte);
+		this.add(this.pnlcarte);
 
-		addMouseListener(this);
-		addMouseMotionListener(this);
-		addMouseWheelListener(this);
+		this.addMouseListener(this);
+		this.addMouseMotionListener(this);
+		this.addMouseWheelListener(this);
 	}
 
+	@Override
 	public void mousePressed(MouseEvent e)
 	{
+		double xLogique, yLogique;
+		Rectangle boutonAttributs, boutonMethodes;
+		boolean visible;
+		int selectionPrecedente;
+		
 		// Les petits boutons M/A sont détectés avant les boîtes de classe.
 		if (this.frameMere.getCtrl().getNombreClasses() == 0)
 		{
 			return;
 		}
 
-		double xLogique = e.getX() / this.zoom;
-		double yLogique = e.getY() / this.zoom;
+		xLogique = e.getX() / this.zoom;
+		yLogique = e.getY() / this.zoom;
+
 		for (int i = 0; i < this.frameMere.getCtrl().getNombreClasses(); i++)
 		{
-			Rectangle boutonAttributs = this.boutonsAttributs.get(i);
-			Rectangle boutonMethodes = this.boutonsMethodes.get(i);
+			boutonAttributs = this.boutonsAttributs.get(i);
+			boutonMethodes  = this.boutonsMethodes .get(i);
+
 			if (boutonAttributs != null && boutonAttributs.contains(xLogique, yLogique))
 			{
-				boolean visible = this.frameMere.getCtrl().isAttributsVisible(i);
+				visible = this.frameMere.getCtrl().isAttributsVisible(i);
+				
 				this.frameMere.getCtrl().setAttributsVisible(i, !visible);
+				
 				revalidate();
 				repaint();
 				return;
 			}
+
 			if (boutonMethodes != null && boutonMethodes.contains(xLogique, yLogique))
 			{
-				boolean visible = this.frameMere.getCtrl().isMethodesVisible(i);
+				visible = this.frameMere.getCtrl().isMethodesVisible(i);
+
 				this.frameMere.getCtrl().setMethodesVisible(i, !visible);
+				
 				revalidate();
 				repaint();
 				return;
 			}
 		}
 
+		selectionPrecedente = this.classeSelectionnee;
 		this.classeSelectionnee = -1;
 		this.glisserVue = false;
 
@@ -129,19 +143,25 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 				this.decalageSouris = new Point(
 					(int) Math.round(xLogique - rect.x),
 					(int) Math.round(yLogique - rect.y));
-				this.frameMere.afficherProprietes();
+				
 				break;
 			}
 		}
 
-		if (this.classeSelectionnee >= 0)
+		if ( e.isShiftDown() && selectionPrecedente >= 0 && this.classeSelectionnee >= 0 )
 		{
+			this.frameMere.afficherRelation( selectionPrecedente, this.classeSelectionnee );
+		}
+		else if (this.classeSelectionnee >= 0)
+		{
+			this.frameMere.afficherProprietes();
 			this.frameMere.setClasse(this.classeSelectionnee);
 		}
 		else
 		{
 			this.decalageSouris = null;
 			this.frameMere.cacherProprietes();
+			this.frameMere.cacherRelation();
 
 			JScrollPane sp = this.frameMere.getScrollPane();
 			if (sp != null)
