@@ -3,5 +3,3 @@
 -commenter le code 
 -reorganiser le code
 -agrandir retrecir les classes
--redimensier quand pas pleine ecran
--quand on supprime toute les classe d un diagramme les panel des cotes reste afficher 
