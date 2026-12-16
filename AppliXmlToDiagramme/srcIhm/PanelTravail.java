@@ -375,9 +375,9 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 	{
 		String stereotype = this.frameMere.getCtrl().getStereotypeClasse(index);
 		int nombreAttributs = this.frameMere.getCtrl().isAttributsVisible(index)
-			? this.frameMere.getCtrl().getAttributsClasse(index).size() : 0;
+			? this.frameMere.getCtrl().getAttributsDiagramme(index).size() : 0;
 		int nombreMethodes = this.frameMere.getCtrl().isMethodesVisible(index)
-			? this.frameMere.getCtrl().getMethodesClasse(index).size() : 0;
+			? this.frameMere.getCtrl().getMethodesDiagramme(index).size() : 0;
 		return (stereotype.isEmpty() ? 30 : 48) + 24 + nombreAttributs * 22 + nombreMethodes * 22;
 	}
 

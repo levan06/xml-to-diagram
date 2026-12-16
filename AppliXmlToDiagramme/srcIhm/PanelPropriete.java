@@ -8,14 +8,14 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.DefaultListModel;
+import java.awt.event.ItemEvent;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -37,21 +37,17 @@ public class PanelPropriete extends JPanel implements ActionListener
 	private JPanel pnlPropriete;
 	private JLabel lblPropriete;
 
-	private JPanel     pnlNomFinalStaticAttribut;
+	private JPanel     pnlNomFinalAttribut;
 	private JLabel     lblNomAttribut;
 	private JTextField txtNomAttribut;
 	private JLabel     lblFinalAttribut;
 	private JCheckBox  chkFinalAttribut;
-	private JLabel     lblStaticAttribut;
-	private JCheckBox  chkStaticAttribut;
 
-	private JPanel     pnlNomFinalStaticMethode;
+	private JPanel     pnlNomFinalMethode;
 	private JLabel     lblNomMethode;
 	private JTextField txtNomMethode;
 	private JLabel     lblFinalMethode;
 	private JCheckBox  chkFinalMethode;
-	private JLabel     lblStaticMethode;
-	private JCheckBox  chkStaticMethode;
 
 	private JPanel     pnlCreationMethode;
 	private JPanel     pnlParametres;
@@ -80,13 +76,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 	private JPanel 					 pnlAttributs;
 	private JLabel 					 lblAttributs;
-	private DefaultListModel<String> modeleAttributs;
-	private JList<String> 			 listeAttributs;
+	private JPanel listeAttributs;
 
 	private JPanel 					 pnlMethodes;
 	private JLabel 					 lblMethodes;
-	private DefaultListModel<String> modeleMethodes;
-	private JList<String>			 listeMethodes;
+	private JPanel listeMethodes;
 	
 	private JPanel  pnlBtnAttribut;
 	private JButton btnAjouterAttribut;
@@ -121,11 +115,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 		
 		this.pnlEntete                   = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlPropriete                = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-		this.pnlNomFinalStaticAttribut   = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlNomFinalAttribut         = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlBtnAttribut              = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
 		this.pnlTypeStereo               = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlVisibiliteAttribut       = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-		this.pnlNomFinalStaticMethode    = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+		this.pnlNomFinalMethode          = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlVisibiliteStrereoMethode = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlParametres               = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
 		this.pnlReturnType               = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -139,14 +133,12 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.lblPropriete          = new JLabel("Classe :");
 		this.lblNomAttribut        = new JLabel("Nom :       ");
 		this.lblFinalAttribut      = new JLabel("Final :");
-		this.lblStaticAttribut     = new JLabel("Static :");
 		this.lblType               = new JLabel("Type :      ");
 		this.lblStereo             = new JLabel("Stéréotypes :");
 		this.lblVisibiliteAttribut = new JLabel("Visibilité :");
 		this.lblAttributs          = new JLabel("Attributs");
 		this.lblNomMethode         = new JLabel("Nom :       ");
 		this.lblFinalMethode       = new JLabel("Final :");
-		this.lblStaticMethode      = new JLabel("Static");
 		this.lblVisibiliteMethode  = new JLabel("Visibilité :");
 		this.lblStereoMethode      = new JLabel("Stéréotypes :");
 		this.lblParametres         = new JLabel("Paramètres ( séparés par des virgules ) : ");
@@ -172,19 +164,17 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.btnModifierMethode.setEnabled(false);
 		
 		this.chkFinalAttribut = new JCheckBox("");
-		this.chkStaticAttribut = new JCheckBox("");
 		
 		this.cbVisibiliteAttribut = new JComboBox<>(options);
 		this.cbVisibiliteMethode  = new JComboBox<>(options);
 		
 		this.chkFinalMethode = new JCheckBox("");
-		this.chkStaticMethode = new JCheckBox("");
 		
-		this.modeleAttributs = new DefaultListModel<>();
-		this.modeleMethodes = new DefaultListModel<>();
-		
-		this.listeAttributs = new JList<>(this.modeleAttributs);
-		this.listeMethodes  = new JList<>(this.modeleMethodes);
+		// Un panneau vertical permet d'afficher chaque membre avec sa propre case.
+		this.listeAttributs = new JPanel();
+		this.listeAttributs.setLayout(new javax.swing.BoxLayout(this.listeAttributs, javax.swing.BoxLayout.Y_AXIS));
+		this.listeMethodes = new JPanel();
+		this.listeMethodes.setLayout(new javax.swing.BoxLayout(this.listeMethodes, javax.swing.BoxLayout.Y_AXIS));
 		
 		
 		
@@ -203,12 +193,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlPropriete.add(this.lblPropriete);
 		this.pnlEntete.add(this.lblTitre);
 		
-		this.pnlNomFinalStaticAttribut.add(this.lblNomAttribut);
-		this.pnlNomFinalStaticAttribut.add(this.txtNomAttribut);
-		this.pnlNomFinalStaticAttribut.add(this.lblFinalAttribut);
-		this.pnlNomFinalStaticAttribut.add(this.chkFinalAttribut);
-		this.pnlNomFinalStaticAttribut.add(this.lblStaticAttribut);
-		this.pnlNomFinalStaticAttribut.add(this.chkStaticAttribut);
+		this.pnlNomFinalAttribut.add(this.lblNomAttribut);
+		this.pnlNomFinalAttribut.add(this.txtNomAttribut);
+		this.pnlNomFinalAttribut.add(this.lblFinalAttribut);
+		this.pnlNomFinalAttribut.add(this.chkFinalAttribut);
+
 		this.pnlTypeStereo.add(this.lblType);
 		this.pnlTypeStereo.add(this.txtType);
 		this.pnlTypeStereo.add(this.lblStereo);
@@ -217,12 +206,10 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlVisibiliteAttribut.add(this.lblVisibiliteAttribut);
 		this.pnlVisibiliteAttribut.add(this.cbVisibiliteAttribut);
 
-		this.pnlNomFinalStaticMethode.add(this.lblNomMethode);
-		this.pnlNomFinalStaticMethode.add(this.txtNomMethode);
-		this.pnlNomFinalStaticMethode.add(this.lblFinalMethode);
-		this.pnlNomFinalStaticMethode.add(this.chkFinalMethode);
-		this.pnlNomFinalStaticMethode.add(this.lblStaticMethode);
-		this.pnlNomFinalStaticMethode.add(this.chkStaticMethode);
+		this.pnlNomFinalMethode.add(this.lblNomMethode);
+		this.pnlNomFinalMethode.add(this.txtNomMethode);
+		this.pnlNomFinalMethode.add(this.lblFinalMethode);
+		this.pnlNomFinalMethode.add(this.chkFinalMethode);
 
 		this.pnlParametres.add(this.lblParametres);
 		this.pnlParametres.add(this.txtParametres);
@@ -239,11 +226,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 		this.pnlVisibiliteStrereoMethode.add(this.txtStereoMethode);
 
 		this.pnlCreationAttribut.add(this.pnlPropriete);
-		this.pnlCreationAttribut.add(this.pnlNomFinalStaticAttribut);
+		this.pnlCreationAttribut.add(this.pnlNomFinalAttribut);
 		this.pnlCreationAttribut.add(this.pnlTypeStereo);
 		this.pnlCreationAttribut.add(this.pnlVisibiliteAttribut);
 
-		this.pnlCreationMethode.add(this.pnlNomFinalStaticMethode);
+		this.pnlCreationMethode.add(this.pnlNomFinalMethode);
 		this.pnlCreationMethode.add(this.pnlVisibiliteStrereoMethode);
 		this.pnlCreationMethode.add(this.pnlParametres);
 		this.pnlCreationMethode.add(this.pnlReturnType);
@@ -317,18 +304,16 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String type            = this.txtType       .getText().trim();
 			String stereo          = this.txtStereo     .getText().trim();
 			boolean estFinal       = this.chkFinalAttribut.isSelected();
-			boolean estStatic      = this.chkStaticAttribut.isSelected();
 			String visibiliteTexte = (String) this.cbVisibiliteAttribut.getSelectedItem();
 
 			if (!nom.isEmpty())
 			{
-				if ( estFinal ) { nom = nom.toUpperCase(); }
-
 				int indexClasse = this.frameMere.getClasseSelectionnee();
 				try
 				{
 					this.frameMere.getCtrl().addAttribut(
-						indexClasse, nom, type, visibiliteTexte, estFinal, estStatic, stereo);
+						indexClasse, nom, type, visibiliteTexte, estFinal, false, stereo
+					);
 				}
 				catch (IllegalStateException erreur)
 				{
@@ -336,13 +321,16 @@ public class PanelPropriete extends JPanel implements ActionListener
 					return;
 				}
 
-				this.modeleAttributs.addElement(formaterAttribut(stereo, nom, type, visibiliteTexte, estFinal));
+				int indexAttribut = this.frameMere.getCtrl().getAttributsClasse(indexClasse).size() - 1;
+				this.listeAttributs.add(creerCaseAttribut(indexClasse, indexAttribut,
+					formaterAttribut(stereo, nom, type, visibiliteTexte, estFinal), true));
+				this.listeAttributs.revalidate();
+				this.listeAttributs.repaint();
 				this.txtNomAttribut.setText("");
 				this.txtType.setText("String");
 				this.txtStereo.setText("");
 				this.cbVisibiliteAttribut.setSelectedIndex(0);
 				this.chkFinalAttribut.setSelected(false);
-				this.chkStaticAttribut.setSelected(false);
 				this.frameMere.dessinerUML();
 			}
 		}
@@ -393,7 +381,6 @@ public class PanelPropriete extends JPanel implements ActionListener
 			String stereo     = this.txtStereoMethode.getText().trim();
 			String visibilite = (String) this.cbVisibiliteMethode.getSelectedItem();
 			boolean estFinal  = this.chkFinalMethode.isSelected();
-			boolean estStatic = this.chkStaticMethode.isSelected();
 
 			if (!nom.isEmpty())
 			{
@@ -401,7 +388,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 				try
 				{
 					this.frameMere.getCtrl().addMethode(
-						 indexClasse, nom, type, visibilite, parametres, estFinal, estStatic
+						indexClasse, nom, type, visibilite, parametres, estFinal, false
 					);
 				}
 				catch (IllegalArgumentException erreur)
@@ -416,7 +403,11 @@ public class PanelPropriete extends JPanel implements ActionListener
 					return;
 				}
 
-				this.modeleMethodes.addElement(formaterMethode(stereo, nom, type, parametres, visibilite, estFinal));
+				int indexMethode = this.frameMere.getCtrl().getMethodesClasse(indexClasse).size() - 1;
+				this.listeMethodes.add(creerCaseMethode(indexClasse, indexMethode,
+					formaterMethode(stereo, nom, type, parametres, visibilite, estFinal), true));
+				this.listeMethodes.revalidate();
+				this.listeMethodes.repaint();
 				this.txtNomMethode   .setText("");
 				this.txtParametres   .setText("");
 				this.txtStereoMethode.setText("");
@@ -468,55 +459,64 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		if (e.getSource() == this.btnSupprimerAttribut)
 		{
-			int index = this.listeAttributs.getSelectedIndex();
-
-			if (index != -1)
+			int indexClasse = this.frameMere.getClasseSelectionnee();
+			Component[] cases = this.listeAttributs.getComponents();
+			boolean suppression = false;
+			// Suppression à rebours pour que les indices des éléments restants ne changent pas.
+			for (int index = cases.length - 1; index >= 0; index--)
 			{
+				JCheckBox caseAttribut = (JCheckBox) cases[index];
+				if (!caseAttribut.isSelected()) continue;
 				try
 				{
-					this.frameMere.getCtrl().supprimerAttribut(this.frameMere.getClasseSelectionnee(), index);
+					this.frameMere.getCtrl().supprimerAttribut(indexClasse, index);
 				}
 				catch (IllegalStateException erreur)
 				{
 					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
 					return;
 				}
-				this.modeleAttributs.remove(index);
-				int nouvelleTaille = this.modeleAttributs.getSize();
-				if (nouvelleTaille > 0)
-				{
-					this.listeAttributs.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
-				}
+				this.listeAttributs.remove(caseAttribut);
+				suppression = true;
+			}
+			if (suppression)
+			{
+				this.setClasse(indexClasse);
 				this.frameMere.dessinerUML();
 			}
 		}
 
 		if (e.getSource() == this.btnSupprimerMethode)
 		{
-			int index = this.listeMethodes.getSelectedIndex();
-
-			if (index != -1)
+			int indexClasse = this.frameMere.getClasseSelectionnee();
+			Component[] cases = this.listeMethodes.getComponents();
+			boolean suppression = false;
+			// Même traitement que pour les attributs, avec les indices des méthodes.
+			for (int index = cases.length - 1; index >= 0; index--)
 			{
+				JCheckBox caseMethode = (JCheckBox) cases[index];
+				if (!caseMethode.isSelected()) continue;
 				try
 				{
-					this.frameMere.getCtrl().supprimerMethode(this.frameMere.getClasseSelectionnee(), index);
+					this.frameMere.getCtrl().supprimerMethode(indexClasse, index);
 				}
 				catch (IllegalStateException erreur)
 				{
 					JOptionPane.showMessageDialog(this, erreur.getMessage(), "Erreur XML", JOptionPane.ERROR_MESSAGE);
 					return;
 				}
-				this.modeleMethodes.remove(index);
-				int nouvelleTaille = this.modeleMethodes.getSize();
-				if (nouvelleTaille > 0)
-				{
-					this.listeMethodes.setSelectedIndex(Math.min(index, nouvelleTaille - 1));
-				}
+				this.listeMethodes.remove(caseMethode);
+				suppression = true;
+			}
+			if (suppression)
+			{
+				this.setClasse(indexClasse);
 				this.frameMere.dessinerUML();
 			}
 		}
 	}
 
+<<<<<<< HEAD
 	private void remplirAttribut(int index)
 	{
 		Attribut attribut = this.frameMere.getCtrl().getAttributClasse(this.frameMere.getClasseSelectionnee(), index);
@@ -555,6 +555,51 @@ public class PanelPropriete extends JPanel implements ActionListener
 			case PROTEGEE: return "Protected";
 			default: return "Public";
 		}
+=======
+	/** Construit la case d'un attribut et la relie à son entrée dans le modèle. */
+	private JCheckBox creerCaseAttribut(int indexClasse, int indexAttribut, String texte, boolean affiche)
+	{
+		return creerCaseMembre(indexClasse, indexAttribut, texte, affiche, true);
+	}
+
+	/** Construit la case d'une méthode et la relie à son entrée dans le modèle. */
+	private JCheckBox creerCaseMethode(int indexClasse, int indexMethode, String texte, boolean affiche)
+	{
+		return creerCaseMembre(indexClasse, indexMethode, texte, affiche, false);
+	}
+
+	/**
+	 * Crée une case qui masque ou réaffiche un membre dans le diagramme.
+	 * Une case cochée signifie que le membre est masqué et doit être barré dans le panneau.
+	 */
+	private JCheckBox creerCaseMembre(int indexClasse, int indexMembre, String texte, boolean affiche, boolean attribut)
+	{
+		JCheckBox caseMembre = new JCheckBox();
+		caseMembre.setSelected(!affiche);
+		mettreTexteCase(caseMembre, texte, !affiche);
+		caseMembre.addItemListener(e ->
+		{
+			boolean masquer = e.getStateChange() == ItemEvent.SELECTED;
+			mettreTexteCase(caseMembre, texte, masquer);
+			if (attribut)
+			{
+				this.frameMere.getCtrl().setAttributAffiche(indexClasse, indexMembre, !masquer);
+			}
+			else
+			{
+				this.frameMere.getCtrl().setMethodeAffiche(indexClasse, indexMembre, !masquer);
+			}
+			this.frameMere.dessinerUML();
+		});
+		return caseMembre;
+	}
+
+	/** Affiche le texte normal ou barré selon l'état de visibilité du membre. */
+	private void mettreTexteCase(JCheckBox caseMembre, String texte, boolean barre)
+	{
+		String texteHtml = texte.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+		caseMembre.setText("<html>" + (barre ? "<strike>" + texteHtml + "</strike>" : texteHtml) + "</html>");
+>>>>>>> 32eb49121ed90463cbbef83d31277dc853c00afb
 	}
 
 	/**
@@ -609,10 +654,16 @@ public class PanelPropriete extends JPanel implements ActionListener
 	 */
 	public void setClasse(int indexClasse)
 	{
+<<<<<<< HEAD
 		this.modeleAttributs.clear();
 		this.modeleMethodes .clear();
 		this.btnModifierAttribut.setEnabled(false);
 		this.btnModifierMethode.setEnabled(false);
+=======
+		// Reconstruit les deux listes en conservant l'état de visibilité enregistré dans le modèle.
+		this.listeAttributs.removeAll();
+		this.listeMethodes.removeAll();
+>>>>>>> 32eb49121ed90463cbbef83d31277dc853c00afb
 
 		if (indexClasse < 0 || indexClasse >= this.frameMere.getCtrl().getNombreClasses())
 		{
@@ -622,15 +673,24 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		this.lblPropriete.setText("Classe : " + this.frameMere.getCtrl().getNomClasse(indexClasse));
 
+		int indexMembre = 0;
 		for (String attribut : this.frameMere.getCtrl().getAttributsClasse(indexClasse))
 		{
-			this.modeleAttributs.addElement(attribut);
+			this.listeAttributs.add(creerCaseAttribut(indexClasse, indexMembre, attribut,
+				this.frameMere.getCtrl().isAttributAffiche(indexClasse, indexMembre)));
+			indexMembre++;
 		}
+		this.listeAttributs.revalidate();
+		this.listeAttributs.repaint();
 
+		indexMembre = 0;
 		for (String methode : this.frameMere.getCtrl().getMethodesClasse(indexClasse))
 		{
-			this.modeleMethodes.addElement(methode);
+			this.listeMethodes.add(creerCaseMethode(indexClasse, indexMembre, methode,
+				this.frameMere.getCtrl().isMethodeAffiche(indexClasse, indexMembre)));
+			indexMembre++;
 		}
+		this.listeMethodes.revalidate();
+		this.listeMethodes.repaint();
 	}
-	
 }
