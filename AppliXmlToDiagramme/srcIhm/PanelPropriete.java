@@ -516,7 +516,6 @@ public class PanelPropriete extends JPanel implements ActionListener
 		}
 	}
 
-<<<<<<< HEAD
 	private void remplirAttribut(int index)
 	{
 		Attribut attribut = this.frameMere.getCtrl().getAttributClasse(this.frameMere.getClasseSelectionnee(), index);
@@ -555,7 +554,6 @@ public class PanelPropriete extends JPanel implements ActionListener
 			case PROTEGEE: return "Protected";
 			default: return "Public";
 		}
-=======
 	/** Construit la case d'un attribut et la relie à son entrée dans le modèle. */
 	private JCheckBox creerCaseAttribut(int indexClasse, int indexAttribut, String texte, boolean affiche)
 	{
@@ -599,7 +597,6 @@ public class PanelPropriete extends JPanel implements ActionListener
 	{
 		String texteHtml = texte.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 		caseMembre.setText("<html>" + (barre ? "<strike>" + texteHtml + "</strike>" : texteHtml) + "</html>");
->>>>>>> 32eb49121ed90463cbbef83d31277dc853c00afb
 	}
 
 	/**
@@ -654,16 +651,13 @@ public class PanelPropriete extends JPanel implements ActionListener
 	 */
 	public void setClasse(int indexClasse)
 	{
-<<<<<<< HEAD
 		this.modeleAttributs.clear();
 		this.modeleMethodes .clear();
 		this.btnModifierAttribut.setEnabled(false);
 		this.btnModifierMethode.setEnabled(false);
-=======
 		// Reconstruit les deux listes en conservant l'état de visibilité enregistré dans le modèle.
 		this.listeAttributs.removeAll();
 		this.listeMethodes.removeAll();
->>>>>>> 32eb49121ed90463cbbef83d31277dc853c00afb
 
 		if (indexClasse < 0 || indexClasse >= this.frameMere.getCtrl().getNombreClasses())
 		{
