@@ -245,10 +245,29 @@ public class ControleurPrincipal
 		return formaterMembresPourDiagramme(this.classe(index).getAttributs());
 	}
 
+	/** Modifie l'affichage d'un attribut sans le supprimer de la classe. */
+	public void setAttributAffiche(int indexClasse, int indexAttribut, boolean affiche)
+	{
+		this.classe(indexClasse).getAttributs().get(indexAttribut).setAffiche(affiche);
+	}
+
+	/** Indique si l'attribut est actuellement visible dans le diagramme. */
+	public boolean isAttributAffiche(int indexClasse, int indexAttribut)
+	{
+		return this.classe(indexClasse).getAttributs().get(indexAttribut).isAffiche();
+	}
+
 	/** Indique si un attribut d'une classe est statique. */
 	public boolean isAttributStatiqueClasse(int indexClasse, int indexAttribut)
 	{
-		return this.classe(indexClasse).getAttributs().get(indexAttribut).isStatic();
+		// L'index reçu correspond à la liste filtrée affichée dans le diagramme.
+		int indexVisible = 0;
+		for (Attribut attribut : this.classe(indexClasse).getAttributs())
+		{
+			if (!attribut.isAffiche()) continue;
+			if (indexVisible++ == indexAttribut) return attribut.isStatic();
+		}
+		return false;
 	}
 
 	/** 
@@ -271,11 +290,25 @@ public class ControleurPrincipal
 		return formaterMembresPourDiagramme(this.classe(index).getMethodes());
 	}
 
+	/** Modifie l'affichage d'une méthode sans la supprimer de la classe. */
+	public void setMethodeAffiche(int indexClasse, int indexMethode, boolean affiche)
+	{
+		this.classe(indexClasse).getMethodes().get(indexMethode).setAffiche(affiche);
+	}
+
+	/** Indique si la méthode est actuellement visible dans le diagramme. */
+	public boolean isMethodeAffiche(int indexClasse, int indexMethode)
+	{
+		return this.classe(indexClasse).getMethodes().get(indexMethode).isAffiche();
+	}
+
 	private List<String> formaterMembresPourDiagramme(List<? extends Membre> membres)
 	{
 		List<String> lignes = new ArrayList<>();
 		for (Membre membre : membres)
 		{
+			// Les membres masqués restent dans le modèle, mais ne sont pas dessinés.
+			if (!membre.isAffiche()) continue;
 			StringBuilder ligne = new StringBuilder(membre.toString());
 			if (!membre.getStereotypes().isEmpty())
 			{
