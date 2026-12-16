@@ -8,10 +8,13 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
+import java.awt.font.TextAttribute;
+import java.util.Collections;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -21,6 +24,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.UIManager;
 
 /* 
 SAE 3.01 | Développement d'une application
@@ -600,8 +604,12 @@ public class PanelPropriete extends JPanel implements ActionListener
 	/** Affiche le texte normal ou barré selon l'état de visibilité du membre. */
 	private void mettreTexteCase(JCheckBox caseMembre, String texte, boolean barre)
 	{
-		String texteHtml = texte.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-		caseMembre.setText("<html>" + (barre ? "<strike>" + texteHtml + "</strike>" : texteHtml) + "</html>");
+		Font policeNormale = UIManager.getFont("CheckBox.font");
+		caseMembre.setText(texte);
+		caseMembre.setFont(barre
+			? policeNormale.deriveFont(Collections.singletonMap(
+				TextAttribute.STRIKETHROUGH, TextAttribute.STRIKETHROUGH_ON))
+			: policeNormale);
 	}
 
 	/**
