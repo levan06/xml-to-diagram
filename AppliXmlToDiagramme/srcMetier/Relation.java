@@ -22,6 +22,16 @@ public class Relation implements ElementDiagramme
 		this.cible  = cible;
 		this.type   = type;
 
+
+		if ( this.type != TypeRelation.ASSOCIATION )
+		{
+			this.source.setRole(null);
+			this.cible .setRole(null);
+
+			this.source.setMultiplicite("1");
+			this.cible .setMultiplicite("1");
+		}
+
 		this.majNom();
     }
 	
@@ -64,23 +74,39 @@ public class Relation implements ElementDiagramme
 
 	public void setMultiplicite( char ext, String multi)
 	{
-		switch (ext)
+		if ( this.type == TypeRelation.ASSOCIATION )
 		{
-			case 'S', 's' : this.source.setMultiplicite(multi);
-							break;
-			case 'C', 'c' : this.cible.setMultiplicite(multi);
-							break;
+			switch (ext)
+			{
+				case 'S', 's' : this.source.setMultiplicite(multi);
+								break;
+				case 'C', 'c' : this.cible.setMultiplicite(multi);
+								break;
+			}
+		}
+		else
+		{
+			this.source.setMultiplicite("1");
+			this.cible .setMultiplicite("1");
 		}
 	}
 
 	public void setRole( char ext, String role)
 	{
-		switch (ext)
+		if ( this.type == TypeRelation.ASSOCIATION )
 		{
-			case 'S', 's' : this.source.setRole(role);
-							break;
-			case 'C', 'c' : this.cible.setRole(role);
-							break;
+			switch (ext)
+			{
+				case 'S', 's' : this.source.setRole(role);
+								break;
+				case 'C', 'c' : this.cible.setRole(role);
+								break;
+			}
+		}
+		else
+		{
+			this.source.setRole(null);
+			this.cible .setRole(null);
 		}
 	}
 

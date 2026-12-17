@@ -56,16 +56,24 @@ public class Diagramme
 
 		this.relations.get(indexRel).setClasse(ext, classe);
 
-		this.relations.get(indexRel).setMultiplicite(ext, multi);
-
 		this.relations.get(indexRel).setType(typeRel);
+		
+		this.relations.get(indexRel).setMultiplicite(ext, multi);
 
 		this.relations.get(indexRel).setRole(ext, role);
 	}
 
+	public void supprimerRelation( int indexRel )
+	{
+		if ( indexRel < 0 || indexRel >= this.relations.size() )
+			return;
+		
+		this.relations.remove(indexRel);
+	}
+
+
 	public void supprimerClasse  ( ClasseUML cls) { this.classes.remove(cls);   }
 	public void supprimerClasse  ( int i)         { this.classes.remove(i);     }
 	public void supprimerRelation( Relation rel)  { this.relations.remove(rel); }
-	public void supprimerRelation( int i)         { this.relations.remove(i);   }
 
 }

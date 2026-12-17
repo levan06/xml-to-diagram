@@ -376,7 +376,6 @@ public class ControleurPrincipal
 	{
 		if ( indexRel < 0 || indexRel >= this.diagramme.getRelations().size() )
 		{
-			System.out.println("Index relations out of bound");
 			return "";
 		}
 
@@ -704,7 +703,6 @@ public class ControleurPrincipal
 		Extremite relSrc, relCib;
 		ClasseUML classeSrc, classeCib;
 		int indexClasseSrc, indexClasseCib;
-		String roleSrc, roleCib;
 		Relation rel;
 
 
@@ -714,29 +712,15 @@ public class ControleurPrincipal
 		if ( indexClasseSrc < 0 || indexClasseSrc >= this.getNombreClasses() ||
 		     indexClasseCib < 0 || indexClasseCib >= this.getNombreClasses()    )
 		{
-			System.out.println("index classe outOfBound");
 			return;
 		}
 		
 		classeSrc = this.diagramme.getClasses().get(indexClasseSrc);
 		classeCib = this.diagramme.getClasses().get(indexClasseCib);
-		
-		if ( TypeRelation.values()[typeRel] == TypeRelation.ASSOCIATION )
-		{
-			roleSrc = dtoSource.role();
-			roleCib = dtoCible .role();
-		}
-		else
-		{
-			roleSrc = null;
-			roleCib = null;
-		}
-
-		
 
 
-		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), roleSrc, dtoSource.navigable() );
-		relCib = new Extremite( classeCib, dtoCible .multiplicite(), roleCib, dtoCible .navigable() );
+		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), dtoSource.role(), dtoSource.navigable() );
+		relCib = new Extremite( classeCib, dtoCible .multiplicite(), dtoCible .role(), dtoCible .navigable() );
 
 		rel = new Relation( relSrc, relCib, TypeRelation.values()[typeRel] );
 
@@ -751,5 +735,10 @@ public class ControleurPrincipal
 		this.diagramme.modifierRelation( indexRel, dtoSource.indexClasse(), 'S', dtoSource.multiplicite(), typeRel, dtoSource.role());
 		this.diagramme.modifierRelation( indexRel, dtoCible .indexClasse(), 'C', dtoCible .multiplicite(), typeRel, dtoCible .role());
 		
+	}
+
+	public void supprimerRelation( int indexRel )
+	{
+		this.diagramme.supprimerRelation(indexRel);
 	}
 }
