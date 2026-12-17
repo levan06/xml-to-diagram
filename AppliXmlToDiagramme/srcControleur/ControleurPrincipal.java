@@ -149,14 +149,14 @@ public class ControleurPrincipal
 		
 		classe.setPosition(10, 10);
 
-		this.ajouterClasse(classe);
+		if ( this.lecteurXML.ajouterClasse(nom, stereo)){this.ajouterClasse(classe);}
 	}
 
 	public void suprrimerClasse()
 	{
 		if (this.classeSelectionnee >= 0 && this.classeSelectionnee < this.diagramme.getClasses().size())
 		{
-			ClasseUML classeSupprimee = this.classe(this.classeSelectionnee);
+			ClasseUML classeSupprimee = this.getClasse(this.classeSelectionnee);
 			this.classesSupprimees.add(classeSupprimee.getNom());
 
 			// Retire les relations incidentes pour éviter qu'elles référencent une classe absente.
@@ -193,7 +193,7 @@ public class ControleurPrincipal
 	 */
 	public String getNomClasse(int index)
 	{
-		return this.classe(index).getNom();
+		return this.getClasse(index).getNom();
 	}
 
 	/** 
@@ -203,7 +203,7 @@ public class ControleurPrincipal
 	 */
 	public String getStereotypeClasse(int index)
 	{
-		Stereotype stereotype = this.classe(index).getStereotype();
+		Stereotype stereotype = this.getClasse(index).getStereotype();
 		return stereotype == null ? "" : stereotype.getLibelle();
 	}
 
@@ -214,7 +214,7 @@ public class ControleurPrincipal
 	 */
 	public int getXClasse(int index)
 	{
-		return this.classe(index).getX();
+		return this.getClasse(index).getX();
 	}
 
 	/** 
@@ -224,7 +224,7 @@ public class ControleurPrincipal
 	 */
 	public int getYClasse(int index)
 	{
-		return this.classe(index).getY();
+		return this.getClasse(index).getY();
 	}
 
 	/** 
@@ -235,7 +235,7 @@ public class ControleurPrincipal
 	 */
 	public void deplacerClasse(int index, int x, int y)
 	{
-		this.classe(index).setPosition(x, y);
+		this.getClasse(index).setPosition(x, y);
 	}
 
 	/** 
@@ -246,7 +246,7 @@ public class ControleurPrincipal
 	public List<String> getAttributsClasse(int index)
 	{
 		List<String> attributs = new ArrayList<>();
-		for (Attribut attribut : this.classe(index).getAttributs())
+		for (Attribut attribut : this.getClasse(index).getAttributs())
 		{
 			attributs.add(attribut.toString());
 		}
@@ -255,24 +255,24 @@ public class ControleurPrincipal
 
 	public Attribut getAttributClasse(int indexClasse, int indexAttribut)
 	{
-		return this.classe(indexClasse).getAttributs().get(indexAttribut);
+		return this.getClasse(indexClasse).getAttributs().get(indexAttribut);
 	}
 
 	public List<String> getAttributsDiagramme(int index)
 	{
-		return formaterMembresPourDiagramme(this.classe(index).getAttributs());
+		return formaterMembresPourDiagramme(this.getClasse(index).getAttributs());
 	}
 
 	/** Modifie l'affichage d'un attribut sans le supprimer de la classe. */
 	public void setAttributAffiche(int indexClasse, int indexAttribut, boolean affiche)
 	{
-		this.classe(indexClasse).getAttributs().get(indexAttribut).setAffiche(affiche);
+		this.getClasse(indexClasse).getAttributs().get(indexAttribut).setAffiche(affiche);
 	}
 
 	/** Indique si l'attribut est actuellement visible dans le diagramme. */
 	public boolean isAttributAffiche(int indexClasse, int indexAttribut)
 	{
-		return this.classe(indexClasse).getAttributs().get(indexAttribut).isAffiche();
+		return this.getClasse(indexClasse).getAttributs().get(indexAttribut).isAffiche();
 	}
 
 	/** Indique si un attribut d'une classe est statique. */
@@ -280,7 +280,7 @@ public class ControleurPrincipal
 	{
 		// L'index reçu correspond à la liste filtrée affichée dans le diagramme.
 		int indexVisible = 0;
-		for (Attribut attribut : this.classe(indexClasse).getAttributs())
+		for (Attribut attribut : this.getClasse(indexClasse).getAttributs())
 		{
 			if (!attribut.isAffiche()) continue;
 			if (indexVisible++ == indexAttribut) return attribut.isStatic();
@@ -291,7 +291,7 @@ public class ControleurPrincipal
 	/** Indique si une méthode d'une classe est statique. */
 	public boolean isMethodeStatiqueClasse(int indexClasse, int indexMethode)
 	{
-		return this.classe(indexClasse).getMethodes().get(indexMethode).isStatique();
+		return this.getClasse(indexClasse).getMethodes().get(indexMethode).isStatique();
 	}
 
 	/** 
@@ -302,7 +302,7 @@ public class ControleurPrincipal
 	public List<String> getMethodesClasse(int index)
 	{
 		List<String> methodes = new ArrayList<>();
-		for (Methode methode : this.classe(index).getMethodes())
+		for (Methode methode : this.getClasse(index).getMethodes())
 		{
 			methodes.add(methode.toString());
 		}
@@ -311,24 +311,24 @@ public class ControleurPrincipal
 
 	public Methode getMethodeClasse(int indexClasse, int indexMethode)
 	{
-		return this.classe(indexClasse).getMethodes().get(indexMethode);
+		return this.getClasse(indexClasse).getMethodes().get(indexMethode);
 	}
 
 	public List<String> getMethodesDiagramme(int index)
 	{
-		return formaterMembresPourDiagramme(this.classe(index).getMethodes());
+		return formaterMembresPourDiagramme(this.getClasse(index).getMethodes());
 	}
 
 	/** Modifie l'affichage d'une méthode sans la supprimer de la classe. */
 	public void setMethodeAffiche(int indexClasse, int indexMethode, boolean affiche)
 	{
-		this.classe(indexClasse).getMethodes().get(indexMethode).setAffiche(affiche);
+		this.getClasse(indexClasse).getMethodes().get(indexMethode).setAffiche(affiche);
 	}
 
 	/** Indique si la méthode est actuellement visible dans le diagramme. */
 	public boolean isMethodeAffiche(int indexClasse, int indexMethode)
 	{
-		return this.classe(indexClasse).getMethodes().get(indexMethode).isAffiche();
+		return this.getClasse(indexClasse).getMethodes().get(indexMethode).isAffiche();
 	}
 
 	private List<String> formaterMembresPourDiagramme(List<? extends Membre> membres)
@@ -363,7 +363,7 @@ public class ControleurPrincipal
 	 */
 	public void selectionnerClasse(int index)
 	{
-		this.classe(index);
+		this.getClasse(index);
 		this.classeSelectionnee = index;
 	}
 
@@ -459,7 +459,7 @@ public class ControleurPrincipal
 		return this.diagramme.getRelations().get(relationIndex).getCible().getRole();
 	}
 
-	private ClasseUML classe(int index)
+	private ClasseUML getClasse(int index)
 	{
 		// Centralise la validation des indices avant tout accès au modèle.
 		if (this.diagramme == null || index < 0 || index >= this.diagramme.getClasses().size())
@@ -501,25 +501,25 @@ public class ControleurPrincipal
 	 * @param index l'indice de la classe.
 	 * @return true si les méthodes sont visibles, false sinon.
 	 */
-	public boolean isMethodesVisible(int index) { return this.classe(index).isMethodesVisible(); }
+	public boolean isMethodesVisible(int index) { return this.getClasse(index).isMethodesVisible(); }
 	/** 
 	 * Retourne si les attributs d'une classe sont visibles.
 	 * @param index l'indice de la classe.
 	 * @return true si les attributs sont visibles, false sinon.
 	 */
-	public boolean isAttributsVisible(int index) { return this.classe(index).isAttributsVisible(); }
+	public boolean isAttributsVisible(int index) { return this.getClasse(index).isAttributsVisible(); }
 	/** 
 	 * Définit si les méthodes d'une classe sont visibles.
 	 * @param index l'indice de la classe.
 	 * @param visible true si les méthodes doivent être visibles, false sinon.
 	 */
-	public void setMethodesVisible(int index, boolean visible) { this.classe(index).setMethodesVisible(visible); }
+	public void setMethodesVisible(int index, boolean visible) { this.getClasse(index).setMethodesVisible(visible); }
 	/** 
 	 * Définit si les attributs d'une classe sont visibles.
 	 * @param index l'indice de la classe.
 	 * @param visible true si les attributs doivent être visibles, false sinon.
 	 */
-	public void setAttributsVisible(int index, boolean visible) { this.classe(index).setAttributsVisible(visible); }
+	public void setAttributsVisible(int index, boolean visible) { this.getClasse(index).setAttributsVisible(visible); }
 
 	/** 
 	 * Retourne l'indice de la classe source d'une relation.
@@ -530,7 +530,7 @@ public class ControleurPrincipal
 		boolean estFinal, boolean estStatic, String stereotypes)
 	{
 		Attribut attribut = creerAttribut(nom, type, visibiliteTexte, estFinal, estStatic, stereotypes);
-		ClasseUML classe = this.classe(indexClasse);
+		ClasseUML classe = this.getClasse(indexClasse);
 		classe.getAttributs().add(attribut);
 		if (this.lecteurXML != null && !this.lecteurXML.addAttribut(classe.getNom(), attribut))
 		{
@@ -542,14 +542,14 @@ public class ControleurPrincipal
 	public void modifierAttribut(int indexClasse, int indexAttribut, String nom, String type,
 		String visibiliteTexte, boolean estFinal, boolean estStatic, String stereotypes)
 	{
-		List<Attribut> attributs = this.classe(indexClasse).getAttributs();
+		List<Attribut> attributs = this.getClasse(indexClasse).getAttributs();
 		if (indexAttribut < 0 || indexAttribut >= attributs.size())
 		{
 			throw new IllegalArgumentException("Indice d'attribut invalide : " + indexAttribut);
 		}
 
 		Attribut attribut = creerAttribut(nom, type, visibiliteTexte, estFinal, estStatic, stereotypes);
-		ClasseUML classe = this.classe(indexClasse);
+		ClasseUML classe = this.getClasse(indexClasse);
 		if (this.lecteurXML != null
 			&& !this.lecteurXML.modifierAttribut(classe.getNom(), indexAttribut, attribut))
 		{
@@ -574,14 +574,14 @@ public class ControleurPrincipal
 	 */
 	public void supprimerAttribut(int indexClasse, int indexAttribut)
 	{
-		List<Attribut> attributs = this.classe(indexClasse).getAttributs();
+		List<Attribut> attributs = this.getClasse(indexClasse).getAttributs();
 		if (indexAttribut < 0 || indexAttribut >= attributs.size())
 		{
 			throw new IllegalArgumentException("Indice d'attribut invalide : " + indexAttribut);
 		}
 		Attribut attribut = attributs.remove(indexAttribut);
 		if (this.lecteurXML != null &&
-			!this.lecteurXML.supprimerAttribut(this.classe(indexClasse).getNom(), indexAttribut))
+			!this.lecteurXML.supprimerAttribut(this.getClasse(indexClasse).getNom(), indexAttribut))
 		{
 			attributs.add(indexAttribut, attribut);
 			throw new IllegalStateException("Impossible de supprimer l'attribut du fichier XML.");
@@ -600,7 +600,7 @@ public class ControleurPrincipal
 	                       String texteParametres, boolean estFinal, boolean estStatic)
 	{
 		Methode methode = creerMethode(nom, type, visibiliteTexte, texteParametres, estFinal, estStatic);
-		ClasseUML classe = this.classe(indexClasse);
+		ClasseUML classe = this.getClasse(indexClasse);
 		classe.getMethodes().add(methode);
 		if (this.lecteurXML != null && !this.lecteurXML.addMethode(classe.getNom(), methode))
 		{
@@ -612,7 +612,7 @@ public class ControleurPrincipal
 	public void modifierMethode(int indexClasse, int indexMethode, String nom, String type,
 		String visibiliteTexte, String texteParametres, boolean estFinal, boolean estStatic, String stereotypes)
 	{
-		List<Methode> methodes = this.classe(indexClasse).getMethodes();
+		List<Methode> methodes = this.getClasse(indexClasse).getMethodes();
 		if (indexMethode < 0 || indexMethode >= methodes.size())
 		{
 			throw new IllegalArgumentException("Indice de méthode invalide : " + indexMethode);
@@ -622,7 +622,7 @@ public class ControleurPrincipal
 		Methode methode = creerMethode(nom, type, visibiliteTexte, texteParametres, estFinal, estStatic);
 		methode.setAbstraite(ancienneMethode.isAbstraite());
 		ajouterStereotypes(methode, stereotypes);
-		ClasseUML classe = this.classe(indexClasse);
+		ClasseUML classe = this.getClasse(indexClasse);
 		if (this.lecteurXML != null
 			&& !this.lecteurXML.modifierMethode(classe.getNom(), indexMethode, methode))
 		{
@@ -684,14 +684,14 @@ public class ControleurPrincipal
 	 */
 	public void supprimerMethode(int indexClasse, int indexMethode)
 	{
-		List<Methode> methodes = this.classe(indexClasse).getMethodes();
+		List<Methode> methodes = this.getClasse(indexClasse).getMethodes();
 		if (indexMethode < 0 || indexMethode >= methodes.size())
 		{
 			throw new IllegalArgumentException("Indice de méthode invalide : " + indexMethode);
 		}
 		Methode methode = methodes.remove(indexMethode);
 		if (this.lecteurXML != null &&
-			!this.lecteurXML.supprimerMethode(this.classe(indexClasse).getNom(), indexMethode))
+			!this.lecteurXML.supprimerMethode(this.getClasse(indexClasse).getNom(), indexMethode))
 		{
 			methodes.add(indexMethode, methode);
 			throw new IllegalStateException("Impossible de supprimer la méthode du fichier XML.");

@@ -1,19 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE diagramme SYSTEM "diagramme.dtd">
 <diagramme>
-  <classe nom="Personne" x="100" y="100" visibilite="public">
-    <attribut nom="nom" type="String" visibilite="-" />
-    <attribut nom="age" type="int" visibilite="-" />
-    <attribut nom="test" type="String" visibilite="+" />
+  <classe nom="Personne" x="347" y="514" visibilite="public">
+    <attribut nom="nom" type="String" visibilite="-" statique="false" />
+    <attribut nom="age" type="int" visibilite="-" statique="false" />
+    <attribut nom="test" type="String" visibilite="+" statique="false" />
     <methode nom="testAtt" retour="String" visibilite="+" />
   </classe>
   <classe nom="Etudiant" x="300" y="250" visibilite="public">
-    <attribut nom="numeroEtudiant" type="int" visibilite="-" />
+    <attribut nom="numeroEtudiant" type="int" visibilite="-" statique="false" />
     <methode nom="etudier" retour="void" visibilite="+" />
     <methode nom="passerExamen" retour="boolean" visibilite="+" />
   </classe>
   <relation type="HERITAGE" source="Etudiant" cible="Personne" />
-  <relation type="association" source="Personne" cible="Personne"
-    multipliciteSource="0..2" multipliciteCible="0..*"
-    roleSource="parent" roleCible="enfant" />
+  <relation type="association" source="Personne" cible="Personne" multipliciteSource="0..2" multipliciteCible="0..*" roleSource="parent" roleCible="enfant" />
 </diagramme>

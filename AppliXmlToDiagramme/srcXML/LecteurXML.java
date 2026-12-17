@@ -297,6 +297,33 @@ public class LecteurXML {
 		}
 	}
 
+	public boolean ajouterClasse(String nomClasse, String stereotype)
+	{
+		try
+		{
+			Document document = documentCourant();
+			Element classe = trouverClasse(document, nomClasse);
+			if (classe != null) return false;
+
+			Element element = new Element("classe");
+			element.setAttribute("nom", nomClasse);
+			element.setAttribute("y", "10");
+			element.setAttribute("x", "10");
+			element.setAttribute("visibilite", "public");
+			document.getRootElement().addContent(element);
+
+			if (!stereotype.equals(""))
+			{
+				Element elementStereotype = new Element("stereotype");
+				elementStereotype.setAttribute("nom", stereotype);
+				element.addContent(elementStereotype);
+			}		
+
+			return this.ecrire(document);
+		}
+		catch (JDOMException | IOException e) { return false; }
+	}
+
 	/**
 	 * @param nomClasse le nom de la classe à laquelle ajouter l'attribut.
 	 * @param attribut l'attribut à ajouter.
@@ -325,7 +352,7 @@ public class LecteurXML {
 			List<Element> methodes = classe.getChildren("methode");
 			if (methodes.isEmpty()) classe.addContent(element);
 			else classe.addContent(classe.indexOf(methodes.get(0)), element);
-			return ecrire(document);
+			return this.ecrire(document);
 		}
 		catch (JDOMException | IOException e) { return false; }
 	}
@@ -578,10 +605,6 @@ public class LecteurXML {
 		return this.document;
 	}
 
-	/**
-	 * @param document le document XML à écrire.
-	 * @return true si le document a été écrit avec succès, false sinon.
-	 */
 	private boolean ecrire(Document document) throws IOException
 	{
 		// Les éditions restent en mémoire jusqu'au clic sur « Enregistrer ».

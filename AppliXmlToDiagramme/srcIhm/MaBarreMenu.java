@@ -102,15 +102,16 @@ public class MaBarreMenu extends JMenuBar implements ActionListener
 		
 		if (source == this.menuiFichierEnregistrer)
 		{
-			if (this.frameMere.getCtrl().getFichierCourant() == null)
-			{
-				this.frameMere.getCtrl().enregistrerSous(this.frameMere);
-			}
+			java.io.File fichier = this.frameMere.getCtrl().getFichierCourant();
+
+			if (fichier == null) fichier = this.frameMere.getCtrl().enregistrerSous(frameMere);
+			if (fichier != null) this.frameMere.getCtrl().enregistrer(fichier);
 		}
 		
 		if (source == this.menuiFichierEnregistrerSous)
 		{
-			this.frameMere.getCtrl().enregistrerSous(this.frameMere);
+			java.io.File fichier = this.frameMere.getCtrl().enregistrerSous(frameMere);
+			if (fichier != null) this.frameMere.getCtrl().enregistrerSous(fichier);
 		}
 		
 		if (source == this.menuiAide)
