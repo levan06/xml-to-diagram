@@ -143,7 +143,7 @@ public class LecteurXML {
 			// Recupere la racine du diagramme
 			this.document = new SAXBuilder().build(fichierXML);
 			Element racine = this.document.getRootElement();
-			Diagramme diagramme = new Diagramme(fichierXML);
+			Diagramme diagramme = new Diagramme();
 
 			// L'index par nom permet de relier ensuite les extrémités aux objets classe.
 			Map<String, ClasseUML> classes = new HashMap<>();
