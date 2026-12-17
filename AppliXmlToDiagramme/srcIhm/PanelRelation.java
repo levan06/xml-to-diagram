@@ -220,8 +220,14 @@ public class PanelRelation extends JPanel implements ActionListener, ListSelecti
 
 			this.frameMere.dessinerUML();
 			this.acutaliserListRelation();
+		}
 
-			System.out.println("Enregistrer");
+		if ( e.getSource() == this.btnSupprimer && this.jLstRelation.getSelectedIndex() >= 0 )
+		{
+			this.supprimerRelation();
+			
+			this.frameMere.dessinerUML();
+			this.acutaliserListRelation();
 		}
 		
 
@@ -384,5 +390,12 @@ public class PanelRelation extends JPanel implements ActionListener, ListSelecti
 
 
 		this.ctrl.modifierRelation(indexRel, dtoSource, dtoCible, typeRel);
+	}
+
+	private void supprimerRelation()
+	{
+		int indexRel = this.jLstRelation.getAnchorSelectionIndex();
+
+		this.ctrl.supprimerRelation(indexRel);
 	}
 }

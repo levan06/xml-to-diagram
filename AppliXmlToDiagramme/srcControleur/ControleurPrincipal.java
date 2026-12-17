@@ -314,7 +314,6 @@ public class ControleurPrincipal
 	{
 		if ( indexRel < 0 || indexRel >= this.diagramme.getRelations().size() )
 		{
-			System.out.println("Index relations out of bound");
 			return "";
 		}
 
@@ -602,7 +601,6 @@ public class ControleurPrincipal
 		if ( indexClasseSrc < 0 || indexClasseSrc >= this.getNombreClasses() ||
 		     indexClasseCib < 0 || indexClasseCib >= this.getNombreClasses()    )
 		{
-			System.out.println("index classe outOfBound");
 			return;
 		}
 		
@@ -639,5 +637,10 @@ public class ControleurPrincipal
 		this.diagramme.modifierRelation( indexRel, dtoSource.indexClasse(), 'S', dtoSource.multiplicite(), typeRel, dtoSource.role());
 		this.diagramme.modifierRelation( indexRel, dtoCible .indexClasse(), 'C', dtoCible .multiplicite(), typeRel, dtoCible .role());
 		
+	}
+
+	public void supprimerRelation( int indexRel )
+	{
+		this.diagramme.supprimerRelation(indexRel);
 	}
 }
