@@ -1,6 +1,5 @@
 package AppliXmlToDiagramme.srcMetier;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -17,17 +16,14 @@ public class Diagramme
     private final List<ClasseUML> classes;
     private final List<Relation>  relations;
 	
-	private File fichier;
 	private boolean modifie;
 	private ElementDiagramme selection;
 
 	/**
 	 * @param fichier le fichier XML associé au diagramme.
 	 */
-	public Diagramme( File fichier )
+	public Diagramme()
 	{
-		this.fichier = fichier;
-		
 		this.classes   = new ArrayList<>();
 		this.relations = new ArrayList<>();
 	}
@@ -39,7 +35,33 @@ public class Diagramme
 	public ElementDiagramme getSelection() { return this.selection; }
 
 	public void ajouterClasse    ( ClasseUML cls) { this.classes.add(cls);      }
-	public void ajouterRelation  ( Relation  rel) { this.relations.add(rel);    }
+
+	public void ajouterRelation  ( Relation  rel)
+	{ 
+		if ( this.relations.contains(rel) )
+			return;
+
+		this.relations.add(rel);
+	}
+
+	public void modifierRelation( int indexRel, int indexClasse, char ext, String multi, TypeRelation typeRel, String role)
+	{
+		if ( indexRel < 0 || indexRel >= this.relations.size() )
+			return;
+		
+		if ( indexClasse < 0 || indexClasse >= this.classes.size() )
+			return;
+		
+		ClasseUML classe = this.classes.get(indexClasse);
+
+		this.relations.get(indexRel).setClasse(ext, classe);
+
+		this.relations.get(indexRel).setMultiplicite(ext, multi);
+
+		this.relations.get(indexRel).setType(typeRel);
+
+		this.relations.get(indexRel).setRole(ext, role);
+	}
 
 	public void supprimerClasse  ( ClasseUML cls) { this.classes.remove(cls);   }
 	public void supprimerClasse  ( int i)         { this.classes.remove(i);     }

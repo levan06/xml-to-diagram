@@ -32,7 +32,7 @@ public class ControleurPrincipal
 
 	public ControleurPrincipal()
 	{
-		this.diagramme = new Diagramme(null);
+		this.diagramme = new Diagramme();
 	}
 
 	public File getFichierCourant() { return fichierCourant; }
@@ -372,6 +372,17 @@ public class ControleurPrincipal
 		return this.classeSelectionnee;
 	}
 
+	public String getNomRelation(int indexRel)
+	{
+		if ( indexRel < 0 || indexRel >= this.diagramme.getRelations().size() )
+		{
+			System.out.println("Index relations out of bound");
+			return "";
+		}
+
+		return this.diagramme.getRelations().get(indexRel).getNom();
+	}
+
 	public int getNombreRelations()
 	{
 		return this.diagramme == null ? 0 : this.diagramme.getRelations().size();
@@ -407,6 +418,11 @@ public class ControleurPrincipal
 	public String getTypeRelation(int relationIndex)
 	{
 		return this.diagramme.getRelations().get(relationIndex).getType().toString();
+	}
+
+	public int getIndexTypeRelation(int relationIndex)
+	{
+		return this.diagramme.getRelations().get(relationIndex).getType().ordinal();
 	}
 
 	/** 
@@ -683,21 +699,22 @@ public class ControleurPrincipal
 		}
 	}
 
-	public void addRelation( ExtremiteDTO dtoSource, ExtremiteDTO dtoCible, int typeRel )
+	public void ajouterRelation( ExtremiteDTO dtoSource, ExtremiteDTO dtoCible, int typeRel )
 	{
 		Extremite relSrc, relCib;
 		ClasseUML classeSrc, classeCib;
 		int indexClasseSrc, indexClasseCib;
-		String role;
+		String roleSrc, roleCib;
 		Relation rel;
 
 
 		indexClasseSrc = dtoSource.indexClasse();
 		indexClasseCib = dtoCible .indexClasse();
 
-		if ( indexClasseSrc < 0 || indexClasseSrc >= this.getNombreClasses() )
+		if ( indexClasseSrc < 0 || indexClasseSrc >= this.getNombreClasses() ||
+		     indexClasseCib < 0 || indexClasseCib >= this.getNombreClasses()    )
 		{
-			System.out.println("Erreur Classe introuvable");
+			System.out.println("index classe outOfBound");
 			return;
 		}
 		
@@ -705,23 +722,34 @@ public class ControleurPrincipal
 		classeCib = this.diagramme.getClasses().get(indexClasseCib);
 		
 		if ( TypeRelation.values()[typeRel] == TypeRelation.ASSOCIATION )
-			role = dtoSource.role();
+		{
+			roleSrc = dtoSource.role();
+			roleCib = dtoCible .role();
+		}
 		else
-			role = null;
+		{
+			roleSrc = null;
+			roleCib = null;
+		}
+
+		
 
 
-		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), role, dtoSource.navigable() );
-		relCib = new Extremite( classeCib, dtoCible .multiplicite(), role, dtoCible .navigable() );
-
+		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), roleSrc, dtoSource.navigable() );
+		relCib = new Extremite( classeCib, dtoCible .multiplicite(), roleCib, dtoCible .navigable() );
 
 		rel = new Relation( relSrc, relCib, TypeRelation.values()[typeRel] );
 
-		if ( this.diagramme.getRelations().contains(rel) )
-		{
-			System.out.println("Erreur : Relation existante");
-			return;
-		}
-
 		this.diagramme.ajouterRelation(rel);
+	}
+
+	public void modifierRelation( int indexRel, ExtremiteDTO dtoSource, ExtremiteDTO dtoCible, int indexTypeRel )
+	{
+
+		TypeRelation typeRel = TypeRelation.values()[indexTypeRel];
+
+		this.diagramme.modifierRelation( indexRel, dtoSource.indexClasse(), 'S', dtoSource.multiplicite(), typeRel, dtoSource.role());
+		this.diagramme.modifierRelation( indexRel, dtoCible .indexClasse(), 'C', dtoCible .multiplicite(), typeRel, dtoCible .role());
+		
 	}
 }

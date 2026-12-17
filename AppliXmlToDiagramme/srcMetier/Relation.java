@@ -22,7 +22,7 @@ public class Relation implements ElementDiagramme
 		this.cible  = cible;
 		this.type   = type;
 
-		this.setNom();
+		this.majNom();
     }
 	
 	
@@ -32,23 +32,60 @@ public class Relation implements ElementDiagramme
     public Extremite    getCible () { return this.cible;  }
     public TypeRelation getType  () { return this.type;   }
 
-	public void setSource(Extremite source)
-	{
-		this.source = source;
-		this.setNom(); 
-	}
-	public void setCible(Extremite cible)
-	{
-		this.cible = cible;
-		this.setNom();
-	} 
 	public void setType(TypeRelation type)
 	{
 		this.type = type;
+
+		if ( this.type == TypeRelation.ASSOCIATION )
+		{
+			this.source.setNavigable(true);
+			this.cible .setNavigable(true);
+		}
+		else
+		{
+			this.source.setNavigable(false);
+			this.cible .setNavigable(true);
+		}
+
+	}
+
+	public void setClasse( char ext, ClasseUML classe)
+	{
+		switch (ext)
+		{
+			case 'S', 's' : this.source.setClasse(classe);
+							break;
+			case 'C', 'c' : this.cible.setClasse(classe);
+							break;
+		}
+
+		this.majNom();
+	}
+
+	public void setMultiplicite( char ext, String multi)
+	{
+		switch (ext)
+		{
+			case 'S', 's' : this.source.setMultiplicite(multi);
+							break;
+			case 'C', 'c' : this.cible.setMultiplicite(multi);
+							break;
+		}
+	}
+
+	public void setRole( char ext, String role)
+	{
+		switch (ext)
+		{
+			case 'S', 's' : this.source.setRole(role);
+							break;
+			case 'C', 'c' : this.cible.setRole(role);
+							break;
+		}
 	}
 
 	/** Met à jour le nom interne quand une extrémité change. */
-	private void setNom()
+	private void majNom()
 	{
 		this.nom = this.source.getNom() + " à " + this.cible.getNom();
 	}
