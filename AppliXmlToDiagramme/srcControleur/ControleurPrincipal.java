@@ -591,7 +591,6 @@ public class ControleurPrincipal
 		Extremite relSrc, relCib;
 		ClasseUML classeSrc, classeCib;
 		int indexClasseSrc, indexClasseCib;
-		String roleSrc, roleCib;
 		Relation rel;
 
 
@@ -606,23 +605,10 @@ public class ControleurPrincipal
 		
 		classeSrc = this.diagramme.getClasses().get(indexClasseSrc);
 		classeCib = this.diagramme.getClasses().get(indexClasseCib);
-		
-		if ( TypeRelation.values()[typeRel] == TypeRelation.ASSOCIATION )
-		{
-			roleSrc = dtoSource.role();
-			roleCib = dtoCible .role();
-		}
-		else
-		{
-			roleSrc = null;
-			roleCib = null;
-		}
-
-		
 
 
-		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), roleSrc, dtoSource.navigable() );
-		relCib = new Extremite( classeCib, dtoCible .multiplicite(), roleCib, dtoCible .navigable() );
+		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), dtoSource.role(), dtoSource.navigable() );
+		relCib = new Extremite( classeCib, dtoCible .multiplicite(), dtoCible .role(), dtoCible .navigable() );
 
 		rel = new Relation( relSrc, relCib, TypeRelation.values()[typeRel] );
 

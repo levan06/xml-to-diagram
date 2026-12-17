@@ -56,9 +56,9 @@ public class Diagramme
 
 		this.relations.get(indexRel).setClasse(ext, classe);
 
-		this.relations.get(indexRel).setMultiplicite(ext, multi);
-
 		this.relations.get(indexRel).setType(typeRel);
+		
+		this.relations.get(indexRel).setMultiplicite(ext, multi);
 
 		this.relations.get(indexRel).setRole(ext, role);
 	}
