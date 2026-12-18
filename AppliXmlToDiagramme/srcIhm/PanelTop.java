@@ -105,7 +105,7 @@ public class PanelTop extends JPanel implements ActionListener
 				return;
 			}
 			
-			PanelCreateClasse panelClasse = new PanelCreateClasse(this.frameMere.getCtrl());
+			PanelCreateClasse panelClasse = new PanelCreateClasse();
 
 			int choix = JOptionPane.showConfirmDialog(
 					this.frameMere,

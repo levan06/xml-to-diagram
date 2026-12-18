@@ -322,11 +322,9 @@ public class PanelRelation extends JPanel implements ActionListener, ListSelecti
 
 		this.jLstRelation.clearSelection();
 		
-		//this.cbSrcClasse.setSelectedIndex(0);
 		this.cbSrcMulti .setSelectedIndex(0);
 		this.txtFldSrcRole.setText("");
 		
-		//this.cbCibClasse.setSelectedIndex(0);
 		this.cbCibMulti .setSelectedIndex(0);
 		this.txtFldCibRole.setText("");
 	}
@@ -339,24 +337,20 @@ public class PanelRelation extends JPanel implements ActionListener, ListSelecti
 		String srcMulti,  cibMulti,
 		       srcRole,   cibRole;
 		
-		boolean srcNav, cibNav;
-		
 
 		typeRel = this.cbTypeRel.getSelectedIndex();
 		
 		srcClasse = this.cbSrcClasse.getSelectedIndex();
 		srcMulti  = (String)this.cbSrcMulti .getSelectedItem();
 		srcRole   = this.txtFldSrcRole.getText();
-		srcNav    = typeRel == 0;
 
 
 		cibClasse = this.cbCibClasse.getSelectedIndex();
 		cibMulti  = (String)this.cbCibMulti .getSelectedItem();
 		cibRole   = this.txtFldCibRole.getText();
-		cibNav    = true;
 
-		srcRelation = new ExtremiteDTO( srcClasse, srcMulti, srcRole, srcNav);
-		cibRelation = new ExtremiteDTO( cibClasse, cibMulti, cibRole, cibNav);
+		srcRelation = new ExtremiteDTO( srcClasse, srcMulti, srcRole );
+		cibRelation = new ExtremiteDTO( cibClasse, cibMulti, cibRole );
 		
 		
 
@@ -385,8 +379,8 @@ public class PanelRelation extends JPanel implements ActionListener, ListSelecti
 		roleSrc = this.txtFldSrcRole.getText();
 		roleCib = this.txtFldCibRole.getText();
 
-		dtoSource = new ExtremiteDTO( indexClasseSrc, multiSrc, roleSrc, false);
-		dtoCible  = new ExtremiteDTO( indexClasseCib, multiCib, roleCib, false);
+		dtoSource = new ExtremiteDTO( indexClasseSrc, multiSrc, roleSrc );
+		dtoCible  = new ExtremiteDTO( indexClasseCib, multiCib, roleCib );
 
 
 		this.ctrl.modifierRelation(indexRel, dtoSource, dtoCible, typeRel);

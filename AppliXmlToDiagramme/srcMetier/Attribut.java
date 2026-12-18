@@ -25,30 +25,10 @@ public class Attribut extends Membre
 		this.constante = constante;
     }
 
-    /**
-	 * @param nom le nom de l'attribut.
-	 * @param type le type de l'attribut.
-	 * @param visibilite la visibilité de l'attribut.
-	 */
-	public Attribut(String nom, String type, Visibilite visibilite )
-	{
-		this ( nom, type, visibilite, false, true, false);
-	}
-
 	public boolean isConstante() { return this.constante; }
 
-	/**
-	 * Définit si l'attribut est constant.
-	 * @param constante indique si l'attribut est constant.
-	 */
-	public void setConstante(boolean constante) { this.constante = constante; }
-
-	public boolean isStatic()
-	{
-		return super.statique;
-	}
-
 	/** Formate l'attribut comme une ligne UML avec son symbole de visibilité. */
+	@Override
 	public String toString(){ 
 		switch (this.visibilite)
 		{

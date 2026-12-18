@@ -15,9 +15,7 @@ public class Diagramme
 {
     private final List<ClasseUML> classes;
     private final List<Relation>  relations;
-	
-	private boolean modifie;
-	private ElementDiagramme selection;
+
 
 	/**
 	 * @param fichier le fichier XML associé au diagramme.
@@ -31,9 +29,7 @@ public class Diagramme
 
     public List<ClasseUML>  getClasses  () { return Collections.unmodifiableList(classes);   }
     public List<Relation>   getRelations() { return Collections.unmodifiableList(relations); }
-	public boolean          isModifie   () { return this.modifie;   }
-	public ElementDiagramme getSelection() { return this.selection; }
-
+	
 	public void ajouterClasse    ( ClasseUML cls) { this.classes.add(cls);      }
 
 	public void ajouterRelation  ( Relation  rel)

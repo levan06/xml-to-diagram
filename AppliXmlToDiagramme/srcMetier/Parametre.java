@@ -22,7 +22,4 @@ public class Parametre
     public String getNom () { return nom;  }
     public String getType() { return type; }
 
-	public void setNom (String nom)  { this.nom = nom;   }
-	public void setType(String type) { this.type = type; }
-
 }

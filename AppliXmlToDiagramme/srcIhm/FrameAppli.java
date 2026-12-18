@@ -125,14 +125,6 @@ public class FrameAppli extends JFrame
 	}
 
 	/***
-	 * @return Le panneau de travail.
-	 */
-	public JScrollPane getPanel()
-	{
-		return this.scrollPanel;
-	}
-
-	/***
 	 * @return Le panneau de défilement.
 	 */
 	public JScrollPane getScrollPane()

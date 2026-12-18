@@ -1,10 +1,9 @@
 package AppliXmlToDiagramme.srcIhm;
 
-import AppliXmlToDiagramme.srcControleur.ControleurPrincipal;
 import java.awt.GridLayout;
-import javax.swing.JTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 
 public class PanelCreateClasse extends JPanel
@@ -12,7 +11,7 @@ public class PanelCreateClasse extends JPanel
     private final JTextField choixNom;
     private final JTextField choixStereotype;
 
-    public PanelCreateClasse(ControleurPrincipal ctrl)
+    public PanelCreateClasse()
     {
         super(new GridLayout(2, 2, 8, 8));
         this.choixNom = new JTextField(10);

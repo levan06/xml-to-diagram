@@ -11,7 +11,7 @@ SAE 3.01 | Développement d'une application
 */
 
 /** Informations partagées par les attributs et les méthodes d'une classe. */
-public abstract class Membre implements ElementDiagramme
+public abstract class Membre
 {
 	String nom;
 	String type;
@@ -30,7 +30,6 @@ public abstract class Membre implements ElementDiagramme
 	}
 
 
-	@Override
 	public String     getNom       () { return this.nom;        }
     public String     getType      () { return this.type;       }
     public Visibilite getVisibilite() { return this.visibilite; }
@@ -39,9 +38,6 @@ public abstract class Membre implements ElementDiagramme
 	public List<String> getStereotypes() { return Collections.unmodifiableList(this.stereotypes); }
 
 	
-	public void setNom       (String nom)      { this.nom = nom;         }
-	public void setType      (String type)     { this.type = type;       }
-	public void setVisibilite(Visibilite visi) { this.visibilite = visi; }
 	public void setStatique  (boolean stq)     { this.statique = stq;    }
 	public void setAffiche   (boolean afch)    { this.affiche = afch;    }
 

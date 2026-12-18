@@ -95,20 +95,6 @@ public class ControleurPrincipal
 		return this.lecteurXML != null && this.diagramme != null && fichier != null
 			&& this.lecteurXML.sauvegarderSous(fichier, this.diagramme, this.classesSupprimees);
 	}
-	
-	/** 
-	 * Lit un fichier XML.
-	 * @param fichierXml le fichier XML à lire.
-	 * @return un tableau contenant le contenu lu et le nom du fichier.
-	 */
-	public String[] lireXml(File fichierXml)
-	{
-		LecteurXML lecteur = new LecteurXML(fichierXml);
-		String[] tab_rep = new String[2];
-		tab_rep[0] = lecteur.lireXml();
-		tab_rep[1] = fichierXml.getName();
-		return tab_rep;
-	}
 
 	/** 
 	 * Ajoute une classe au diagramme.
@@ -283,7 +269,7 @@ public class ControleurPrincipal
 		for (Attribut attribut : this.getClasse(indexClasse).getAttributs())
 		{
 			if (!attribut.isAffiche()) continue;
-			if (indexVisible++ == indexAttribut) return attribut.isStatic();
+			if (indexVisible++ == indexAttribut) return attribut.isStatique();
 		}
 		return false;
 	}
@@ -719,8 +705,8 @@ public class ControleurPrincipal
 		classeCib = this.diagramme.getClasses().get(indexClasseCib);
 
 
-		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), dtoSource.role(), dtoSource.navigable() );
-		relCib = new Extremite( classeCib, dtoCible .multiplicite(), dtoCible .role(), dtoCible .navigable() );
+		relSrc = new Extremite( classeSrc, dtoSource.multiplicite(), dtoSource.role() );
+		relCib = new Extremite( classeCib, dtoCible .multiplicite(), dtoCible .role() );
 
 		rel = new Relation( relSrc, relCib, TypeRelation.values()[typeRel] );
 

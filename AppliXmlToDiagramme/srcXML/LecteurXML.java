@@ -42,97 +42,6 @@ public class LecteurXML {
 		this.fichierXML = fichier;
 	}
 
-	public String lireXml(){
-	
-		String sRet = "";
-
-		// Cette méthode produit un résumé texte ; lireDiagramme construit le modèle UML.
-		SAXBuilder saxBuilder = new SAXBuilder();
-
-		// Chemin du fichier XML depuis la racine du projet
-
-		try {
-
-			// Vérifier l'existence du fichier
-			if (this.fichierXML == null) { return null; }
-
-			// Lecture du fichier XML
-			Document document = saxBuilder.build(this.fichierXML);
-
-			// Récupération de la racine
-			Element racine = document.getRootElement();
-
-			sRet += "===== DIAGRAMME UML ===== \n";
-
-			// Récupération des classes
-			List<Element> classes = racine.getChildren("classe");
-
-			for (Element classe : classes) {
-
-				String nomClasse = classe.getAttributeValue("nom");
-				String x = classe.getAttributeValue("x");
-				String y = classe.getAttributeValue("y");
-
-				sRet += "\nClasse : " + nomClasse + "\n";
-				sRet += "Position : X=" + x + ", Y=" + y + "\n";
-
-				// Récupération des attributs
-				List<Element> attributs =
-					classe.getChildren("attribut");
-
-				sRet += "Attributs :\n";
-
-				for (Element attribut : attributs) {
-
-					String nom = attribut.getAttributeValue("nom");
-					String type = attribut.getAttributeValue("type");
-					String visibilite =
-						attribut.getAttributeValue("visibilite");
-
-					sRet += "  " + visibilite + " " + nom + " : " + type + "\n";
-				}
-
-				// Récupération des méthodes
-				List<Element> methodes =
-					classe.getChildren("methode");
-
-				sRet += "Méthodes :\n";
-
-				for (Element methode : methodes) {
-
-					String nom = methode.getAttributeValue("nom");
-					String retour = methode.getAttributeValue("retour");
-					String visibilite =
-						methode.getAttributeValue("visibilite");
-
-					sRet += "  " + visibilite + " " + nom + "() : " + retour + "\n";
-				}
-			}
-
-			// Récupération des relations
-			List<Element> relations = racine.getChildren("relation");
-
-			sRet += "\n===== RELATIONS ===== \n";
-
-			for (Element relation : relations) {
-
-				String type = relation.getAttributeValue("type");
-				String source = relation.getAttributeValue("source");
-				String cible = relation.getAttributeValue("cible");
-
-				sRet += source + " --(" + type + ")--> " + cible + "\n";
-			}
-
-			sRet += "\nLecture XML terminée avec succès !\n";
-
-		} catch (JDOMException | IOException e) {
-
-			return null;
-		}
-
-		return sRet;
-	}
-
 	/** Construit le modèle du diagramme à partir du fichier XML. */
 	public Diagramme lireDiagramme()
 	{
@@ -227,11 +136,24 @@ public class LecteurXML {
 				{
 					if (classes.containsKey(source) && classes.containsKey(cible))
 					{
+						Extremite extSource, extCible;
+
+						extSource = new Extremite(
+							classes.get(source),
+							valeur(element.getAttributeValue("multipliciteSource"), "1"),
+							valeur(element.getAttributeValue("roleSource"        ), "" )
+						);
+						
+						extCible  = new Extremite(
+							classes.get(cible),
+							valeur(element.getAttributeValue("multipliciteCible"), "1"),
+							valeur(element.getAttributeValue("roleCible"        ), "" )
+						);
+
+
 						diagramme.ajouterRelation(new Relation(
-							new Extremite(classes.get(source), valeur(element.getAttributeValue("multipliciteSource"), "1"),
-								valeur(element.getAttributeValue("roleSource"), ""), false),
-							new Extremite(classes.get(cible), valeur(element.getAttributeValue("multipliciteCible"), "1"),
-								valeur(element.getAttributeValue("roleCible"), ""), false),
+							extSource,
+							extCible ,
 							TypeRelation.valueOf(element.getAttributeValue("type").toUpperCase())
 						));
 					}
@@ -381,88 +303,6 @@ public class LecteurXML {
 				elementStereotype.setAttribute("nom", stereotype);
 				element.addContent(elementStereotype);
 			}
-			return ecrire(document);
-		}
-		catch (JDOMException | IOException e) { return false; }
-	}
-
-	/**
-	 * @param classe la classe à ajouter.
-	 * @return true si la classe a été ajoutée avec succès, false sinon.
-	 */
-	public boolean addClasse(ClasseUML classe)
-	{
-		try
-		{
-			Document document = documentCourant();
-			if (classe == null) return false;
-
-			Element element = new Element("classe");
-			element.setAttribute("nom", classe.getNom());
-			element.setAttribute("x", String.valueOf(classe.getX()));
-			element.setAttribute("y", String.valueOf(classe.getY()));
-
-			if (classe.getStereotype() != null)
-			{
-				Element elementStereotype = new Element("stereotype");
-				elementStereotype.setAttribute("nom", classe.getStereotype().getLibelle());
-				element.addContent(elementStereotype);
-			}
-
-			if (!classe.getAttributs().isEmpty())
-			{
-				for (Attribut attribut : classe.getAttributs())
-				{
-					Element elementAttribut = new Element("attribut");
-					elementAttribut.setAttribute("nom", attribut.getNom());
-					elementAttribut.setAttribute("type", attribut.getType());
-					elementAttribut.setAttribute("visibilite", symbole(attribut.getVisibilite()));
-					elementAttribut.setAttribute("statique", String.valueOf(attribut.isStatique()));
-					elementAttribut.setAttribute("final", String.valueOf(attribut.isConstante()));
-					for (String stereotype : attribut.getStereotypes())
-					{
-						Element elementStereotype = new Element("stereotype");
-						elementStereotype.setAttribute("nom", stereotype);
-						elementAttribut.addContent(elementStereotype);
-					}
-					element.addContent(elementAttribut);
-				}
-			}
-
-			if (!classe.getMethodes().isEmpty())
-			{
-				for (Methode methode : classe.getMethodes())
-				{
-					Element elementMethode = new Element("methode");
-					elementMethode.setAttribute("nom", methode.getNom());
-					elementMethode.setAttribute("retour", methode.getType());
-					elementMethode.setAttribute("visibilite", symbole(methode.getVisibilite()));
-					elementMethode.setAttribute("statique", String.valueOf(methode.isStatique()));
-					elementMethode.setAttribute("final", String.valueOf(methode.isFinale()));
-					elementMethode.setAttribute("abstraite", String.valueOf(methode.isAbstraite()));
-					for (String stereotype : methode.getStereotypes())
-					{
-						Element elementStereotype = new Element("stereotype");
-						elementStereotype.setAttribute("nom", stereotype);
-						elementMethode.addContent(elementStereotype);
-					}
-
-					if (!methode.getParametres().isEmpty())
-					{
-						for (Parametre parametre : methode.getParametres())
-						{
-							Element elementParametre = new Element("parametre");
-							elementParametre.setAttribute("nom", parametre.getNom());
-							elementParametre.setAttribute("type", parametre.getType());
-							elementMethode.addContent(elementParametre);
-						}
-					}
-
-					element.addContent(elementMethode);
-				}
-			}
-
-			document.getRootElement().addContent(element);
 			return ecrire(document);
 		}
 		catch (JDOMException | IOException e) { return false; }
@@ -653,10 +493,7 @@ public class LecteurXML {
 				classeXml.setAttribute("x", String.valueOf(classeModele.getX()));
 				classeXml.setAttribute("y", String.valueOf(classeModele.getY()));
 			}
-			if (classeXml == null)
-			{
-				this.addClasse(classeModele);
-			}
+
 		}
 
 		for (String nomClasse : classesSupprimees)
@@ -668,6 +505,7 @@ public class LecteurXML {
 				this.document.getRootElement().removeContent(classeXml);
 			}
 		}
+		classesSupprimees.clear();
 
 		try (FileOutputStream sortie = new FileOutputStream(fichier))
 		{

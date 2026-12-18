@@ -279,11 +279,6 @@ public class PanelTravail extends JPanel implements MouseListener, MouseMotionLi
 		repaint();
 	}
 
-	public double getZoom()
-	{
-		return this.zoom;
-	}
-
 	public boolean exporterDiagramme() throws IOException
 	{
 		if (this.frameMere == null || this.frameMere.getCtrl() == null

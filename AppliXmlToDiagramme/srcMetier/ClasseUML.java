@@ -10,7 +10,7 @@ SAE 3.01 | Développement d'une application
 */
 
 /** Classe représentée dans le diagramme. */
-public class ClasseUML implements ElementDiagramme
+public class ClasseUML
 {
     private String nom;
     private int x;
@@ -27,7 +27,6 @@ public class ClasseUML implements ElementDiagramme
      */
     public ClasseUML(String nom) { this.nom = nom; }
 
-	@Override
     public String getNom() { return nom; }
     public int getX() { return x; }
     public int getY() { return y; }
@@ -35,7 +34,6 @@ public class ClasseUML implements ElementDiagramme
     public List<Attribut> getAttributs() { return attributs; }
     public List<Methode> getMethodes() { return methodes; }
 
-    public void setNom(String nom) { this.nom = nom; }
     public void setPosition(int x, int y) { this.x = x; this.y = y; }
     public void setStereotype(Stereotype stereotype) { this.stereotype = stereotype; }
     public void setMethodesVisible(Boolean visible)  { this.methodesVisible = visible; }

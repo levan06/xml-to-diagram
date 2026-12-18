@@ -8,7 +8,7 @@ SAE 3.01 | Développement d'une application
 */
 
 /** Relation entre deux classes UML. */
-public class Relation implements ElementDiagramme
+public class Relation
 {
     private String       nom;
 	private Extremite    source;
@@ -36,7 +36,6 @@ public class Relation implements ElementDiagramme
     }
 	
 	
-	@Override
 	public String       getNom   () { return this.nom;    }
     public Extremite    getSource() { return this.source; }
     public Extremite    getCible () { return this.cible;  }
@@ -45,18 +44,6 @@ public class Relation implements ElementDiagramme
 	public void setType(TypeRelation type)
 	{
 		this.type = type;
-
-		if ( this.type == TypeRelation.ASSOCIATION )
-		{
-			this.source.setNavigable(true);
-			this.cible .setNavigable(true);
-		}
-		else
-		{
-			this.source.setNavigable(false);
-			this.cible .setNavigable(true);
-		}
-
 	}
 
 	public void setClasse( char ext, ClasseUML classe)
